@@ -1,0 +1,23 @@
+/**
+ * Tree grid
+ */
+.tq-treegrid .tq-treegrid-col {
+	border: none;
+}
+
+.tq-treegrid .tq-treegrid-icons {
+	float: left;
+}
+
+.tq-treegrid .x-tree-node-el {
+	line-height: 13px;
+	padding: 1px 3px 1px 5px;
+}
+
+.tq-treegrid .tq-treegrid-static .x-tree-ec-icon {
+	display: none;
+}
+
+.tq-treegrid .tq-treegrid-static .x-tree-node-el {
+	cursor: default;
+}

@@ -1,0 +1,22 @@
+# SECURITY (added during the PHP 8.3 migration)
+# Block direct download of source/config fragments, database dumps, backups and deployment archives.
+<FilesMatch "\.(inc|sql|zip|7z|rar|bak|bat|md|log|ini|sh)$">
+	<IfModule mod_authz_core.c>
+		Require all denied
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		Order allow,deny
+		Deny from all
+	</IfModule>
+</FilesMatch>
+
+# Developer test scripts (they modify data in the database) must not be reachable.
+<FilesMatch "^(test[0-9]*\.php|test\.html|log\.txt|LogForScanRecorder\.txt|TODO)$">
+	<IfModule mod_authz_core.c>
+		Require all denied
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		Order allow,deny
+		Deny from all
+	</IfModule>
+</FilesMatch>

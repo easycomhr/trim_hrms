@@ -1,0 +1,2 @@
+
+2011-08-25: File name: 'C:\Program Files (x86)\HDTEK\Keico Data Collector\LOG\20110823.txt',Scaned 0 record, dupblicate 30 record, error 0 record.

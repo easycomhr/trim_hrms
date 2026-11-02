@@ -1,0 +1,58 @@
+.reception-LoginWindow .x-window-body {
+	background-color: #fff;
+	background-repeat: no-repeat;
+	background-position: left bottom;
+}
+
+.reception-LoginWindow-softwareLabel {
+	font-weight: bold;
+	font-size: 12px;
+	text-align: left;
+	padding: 5px 10px 0 10px;
+	color: #2D5094;
+}
+
+.reception-LoginWindow-editionLabel {
+	font-size: 11px;
+	text-align: right;
+	padding: 5px 10px 0 10px;
+	color: #2D5094;
+}
+
+.reception-LoginWindow .formIntro {
+	width: 300px;
+	margin: -10px 0 0 10px;
+}
+
+.util-FormIntro-container {
+	padding-left: 5px;
+}
+
+.util-FormIntro-label {
+	margin-left: -5px;
+	float: left;
+	padding-right: 5px;
+	color: #15428b;
+	font-weight: bold;
+}
+
+.util-FormIntro-outersep {
+	position: relative;
+}
+
+.util-FormIntro-description {
+	padding: 5px 0 5px 0;
+}
+
+.reception-LoginWindow-formPanel {
+	width: 300px;
+	margin: 10px 0 0 10px;
+}
+
+.reception-LoginWindow-versionLabel {
+	position: absolute;
+	bottom: 55px;
+	right: 15px;
+	font-size: 11px;
+	color: #2D5094;
+}

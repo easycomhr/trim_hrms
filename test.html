@@ -1,0 +1,20 @@
+<html>
+<head>
+<script>
+function goToPage(page){
+alert(document.frm.sel.value);
+	window.location.href = page + "?sel=" + document.frm.sel.value;
+
+}
+</script>
+</head>
+<body>
+<form name='frm' method='post'>
+<select name='sel'>
+<option value='abc'>abc</option>
+<option value='def'>def</option>
+</select>
+<a href='javascript:goToPage("test.php")'>link</a>
+</form>
+</body>
+</html>

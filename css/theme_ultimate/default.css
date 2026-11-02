@@ -1,0 +1,537 @@
+
+body {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 10px;
+	margin-left: 10px;
+	margin-top: 5px;
+	margin-bottom: 0px;
+	margin-right: 10px;
+	padding: 0px;
+}
+img {border:none;}
+
+a {
+	color: #3F3F3F;
+    font-family: Arial,Verdana,Helvetica;
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+a:hover {
+	color: #0000AA;
+	text-decoration: underline;
+}
+
+.dpTbl {
+	border: solid navy 1px;
+}
+
+div.centre {
+  margin: 0 auto;
+  text-align:center;
+}
+
+td {
+	font-family: Verdana, Arial, Helvetica;
+	font-size: 12px;
+	text-align: left;
+}
+.dpTD {
+	border: 0;
+	width:20px;
+	background-color: #EEEEEE;	
+	text-align:right;
+	cursor:pointer;	
+}
+.dpDayHighlight {
+	border: 0;
+	width:20px;
+	background-color: yellow;
+	text-align:right;
+	cursor:pointer;	
+}
+.dpTDHover {
+	border: 0;
+	width:20px;
+	background-color: #CCCCCC;
+	text-align:right;
+	cursor:pointer;	
+}
+td.number {
+	text-align: right;
+}
+div.error {
+	background-color:#fddbdb;
+	color: red;
+	border: 1px solid red;
+}
+
+div.warn {
+	background-color:#f5dbfd;
+	color: maroon;
+	border: 1px solid maroon;
+}
+
+div.success {
+	background-color:#b9ecb4;
+	color: darkgreen;
+	border: 1px solid darkgreen;
+}
+
+div.info {
+	background-color:#c7ccf6;
+	color: navy;
+	border: 1px solid navy;
+}
+
+.EvenTableRows {
+	background-color: #CCCCCC;
+}
+
+.OddTableRows {
+	background-color: #EEEEEE;
+}
+
+th {
+	font-weight: normal;
+	background-color: #cccce5;
+	font-size: 12px;
+	color: #330000;
+	text-align: center;
+}
+
+input {
+	font-family: Verdana, Arial, Helvetica;
+	font-size: 12px;
+}
+input.number{
+	text-align: right;
+}
+select {
+	font-family: Verdana, Arial, Helvetica;
+	font-size: 12px;
+}
+
+
+#topMenu {
+	width: 100%;
+	color: black;
+	background-color: white;
+	border: none;
+}
+
+#trim {
+	background: "white";
+}
+
+#page {
+	width: 100%;
+	color: black;
+	font-size: 10px;
+	white-space: nowrap;
+	border: none;
+}
+
+#menuImg {
+	vertical-align: top;
+	text-align: center;
+	margin: 0px;
+	padding: 10px;
+}
+
+#mainMenu {
+	width: 100%;
+	color: black;
+	background-color: white;
+	border: none;
+	margin: 0px;
+	padding: 0px;
+}
+
+.header {
+	background-image: url("");
+	background-repeat: no-repeat;
+	background-attachment: fixed;
+	border: none;
+	margin: 0px;
+	padding: 0px;
+}
+
+.login {
+	background-color: white;
+	border: none;
+}
+
+.callout_main {
+	font-family: Verdana, Arial, Helvetica;
+	background-color: white;
+	border: none;
+	width: 100%;
+	margin: 0px;
+	padding: 0px;
+}
+
+.main_page {
+	background-color: white;
+	border: none;
+	width: 100%;
+	margin: 0px;
+	padding: 0px;
+ 	font-size: 12px;
+}
+.quick_menu {
+	background-color: #ccc;
+	border: none;
+	margin: 0px;
+	padding: 0px;
+ 	color: #fff;
+	border: none;
+
+}
+
+.quick_menu_left {
+	background: url("images/t_bg.png") repeat-x scroll 0 50% transparent;
+    border-left: 1px solid #AAAAAA;
+    border-top: 1px solid #AAAAAA;
+    color: #3F3F3F;
+    font-family: Arial,Verdana,Helvetica;
+    font-size: 12px;
+    font-weight: bold;
+    height: 39px;
+    margin: 0;
+    padding-left: 5px;
+    white-space: nowrap;
+}
+
+.quick_menu_right {
+	background: url("images/t_bg.png") repeat-x scroll 0 50% transparent;
+    border-top: 1px solid #AAAAAA;
+    color: #3F3F3F;
+    font-family: Arial,Verdana,Helvetica;
+    font-size: 11px;
+    font-weight: bold;
+    margin: 0;
+    padding-left: 5px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.quick_menu_tabs{
+	background: url("images/t_bg.png") repeat-x scroll 0 -1px #CCCCCC; 
+    border-right: 1px solid #AAAAAA;   
+    border-left: 1px solid #AAAAAA;
+    border-top: 1px solid #AAAAAA;
+    height: 28pt;
+    padding-left: 10px;
+    padding-right: 10px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.quick_menu_tab1{
+	color: #FFFFFF;
+	height:28pt;
+	white-space: nowrap;
+	padding-left: 10px;
+	padding-right: 10px;
+	text-align: right;
+}
+
+.system_menu_tabs {
+	background-color: white;
+	white-space: nowrap;
+	border: none;
+	margin-left: 6px;
+	margin-right: 6px;
+	margin-top: 0px;
+	margin-bottom: 0px;
+	padding: 0px;
+	text-align: center;
+}
+
+.system_menu_tabs a {
+	font-size: 12px;
+   color: black;
+}
+
+.system_menu_tabs a:hover {
+	font-size: 12px;
+	color: black;
+}
+
+.main_area {
+	border: none;
+	width: 100%;
+	background-color: white;
+}
+
+.main_menu {
+	border: 0px;
+	background: #709EC4;
+}
+
+.main_menu table {
+	margin-top:5px;
+	border: 0px;
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.main_menu_unselected {
+	background: url("images/tabrightF1.png") repeat-x scroll transparent;
+	border: 1px solid #777;
+	text-align: center;	
+	font-weight: bold;
+	white-space: nowrap;
+	
+}
+
+.main_menu_unselected:hover{
+	background: url("images/tabrightF.png") repeat-x scroll transparent;
+}
+
+.main_menu_unselected a{
+	color: #fff;
+}
+
+.main_menu_unselected a:hover{
+	color: #0df;
+	text-decoration: none;
+}
+
+.main_menu_selected {
+	background: url("images/tabrightF.png") repeat-x scroll transparent;
+	border: 1px solid #888;
+	text-align: center;
+	height:18pt;
+	white-space: nowrap;
+}
+
+.main_menu_selected a{
+	color: #fff;
+}
+
+.main_menu_selected a:hover{
+	color: #0df;
+	text-decoration: none;
+}
+
+span.main_menu_nolink {
+	font-family: Verdana, Arial, Helvetica;
+	font-size: 12px;
+	font-weight: bold;
+	color: #777777;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.menu_group_img {
+	background-color: #CCCCCC;
+	text-align: center;
+	width: 90px;
+	position: relative;
+	left: 3px;
+}
+
+.menu_group_img img{
+	position: relative;
+	top: 10px;
+}
+
+.menu_group_area {
+  border: none
+}
+
+.blank_area table {
+	border: 0px;
+	width: 100%;
+}
+
+.menu_group_headers {
+	
+  background: url("images/item_bg.png") repeat-x scroll 0 0 transparent;
+  height:20pt;
+}
+
+.menu_group_headers table{
+  
+}
+
+.menu_group_headers_text {
+	font-family: Verdana, Arial, Helvetica;
+	font-size: 12px;
+	font-weight: bold;
+	color: black;
+	padding-bottom:5px;
+	
+}
+
+.menu_group_items {
+	vertical-align: top;
+	border: none;
+	padding: 10px;
+}
+
+.menu_group_item li {
+    background: url("images/arrow_sub.png") no-repeat scroll 0 2px transparent;
+    list-style: none outside none;
+    padding-left: 13px;
+}
+
+.menu_group_item {
+	
+	padding-top: 2px;
+	padding-bottom: 2px;
+}
+
+span.menu_group_nolink {
+	font-family: Verdana, Arial, Helvetica;
+	font-size: 12px;
+	font-weight: normal;
+	color: #777777;
+	text-decoration: none;
+}
+
+.menu_group_item a {
+}
+
+.menu_group_items a:hover {
+	color: #0060C6;
+	text-decoration: none;
+}
+
+#footer {
+	border-top: solid 1px #aaa;
+	border-bottom: solid 1px #aaa;
+	background: #ccc url(images/menu_bg_grey.png) 0px 0px repeat-x;
+	position: relative;
+	bottom: -3px;
+}
+
+.footer {
+	font-family: Verdana, Arial, Helvetica;
+	color: black;
+	font-weight: normal;
+	font-size: 8px;
+	text-align: center;
+}
+.legal {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 9px;
+	color: #333333;
+}
+
+.box1 {
+	border-color: #CCCCCC #333333 #333333 #CCCCCC;
+	border-width: medium;
+	border-style: ridge;
+}
+
+.promo {
+	font-family: "Times New Roman", Times, serif;
+	color: #000033;
+}
+
+.titlebar {
+	font-family: "Times New Roman", Times, serif;
+	font-size: 9px;
+	color: white;
+  	background-color: #336699;
+}
+
+.dingbat {
+	font-family: Arial, Helvetica, sans-serif;
+	background-color: #99CC99;
+  color: #006666;
+	font-weight: bolder;
+	font-size: medium;
+}
+
+
+input.big {
+	width: 100px;
+}
+
+input.small {
+	width: 50px;
+}
+
+input.inputerror {
+	background-color: #fddbdb;
+}
+
+textarea.texterror {
+	background-color: #fddbdb;
+}
+
+select.selecterror {
+	background-color: #fddbdb;
+}
+
+.tableheader {
+	font-weight: normal;
+	background-color: #cccce5;
+	color: #330000;
+}
+
+.notavailable {
+	font-weight:light;
+	font-style:italic;
+	color:#555555;
+}
+.label {
+	font-weight:bold;
+	font-style:normal;
+	font-size:12px;
+	color:black;
+	background-color:#cccccc;
+}
+
+.OsRow {
+	background-color: #234567;
+	color: white;
+}
+
+.page_title_text {
+        font-family: Verdana, Arial, Helvetica;
+        padding-top: 2px;
+        padding-bottom: 2px;
+        font-weight: bold;
+        font-size: 12px;
+        color: black;
+        TEXT-ALIGN:center;
+}
+
+DIV.page_help_text {
+        BORDER: #a52a2a 1px solid;
+        PADDING-LEFT: 3px;
+        Z-INDEX: 1;
+        width: 50%;
+        FLOAT: none;
+        VISIBILITY: visible;
+        MARGIN: 0 auto;
+        POSITION: static;
+        background-color: lightgray;
+        font-family: Verdana, Arial, Helvetica;
+        padding-top: 1px;
+        padding-bottom: 1px;
+        font-weight: normal;
+        font-size: 10px;
+        color: black;
+        TEXT-ALIGN:center;
+}
+
+.footer_line {
+    background: url("images/menu_bg_blue1.png") repeat-x scroll 0 0 #CCCCCC;
+    border: 1px solid #777777;
+    height: 20px;
+    position: relative;
+}
+
+.echo{
+	align:center;
+	text-align:center;
+	width:100%;
+	
+}

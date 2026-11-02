@@ -1,0 +1,1 @@
+This folder to store temporary upload files, image files.

@@ -1,0 +1,120 @@
+<?php
+
+//TODAY
+$TO_DAY = date('Y-m-d');
+
+//TA LOG PATH
+$TA_LOG_PATH = "E:\\xampp\\htdocs\\trim\\log\\LogTA.txt";
+$ANNUAL_LOG_PATH = "E:\\xampp\\htdocs\\trim\\log\\LogAnnual.txt";
+
+//OFFICE ID
+$HN_OFFICE_ID = 6;
+$BD_OFFICE_ID = 5;
+$HCM_OFFICE_ID = 4;
+
+//WORKING STATUS ID
+$WORKING_STATUS_ID = 8;
+
+//TERMINATE STATUS ID
+$TERMINATE_STATUS_ID = 9;
+$ARR_TERMINATE_STATUS_ID = array(
+    9
+);
+
+//UNEXPECTED ANNUAL LEAVE ID
+$UNEXPECTED_ANNUAL_LEAVE_ID = 5;
+
+//UNEXPECTED UNPAID LEAVE ID
+$UNEXPECTED_LEAVE_ID = 6;
+
+//VSIP SHIFT ID
+$ARR_SHIFT_BY_OFFICE = array(
+    4 => 1,     //TPHCM
+    5 => 3,     //VSIP
+    6 => 2      //HN
+);
+
+//DRIVER SHIFT
+$DRIVER_SHIFT_ID = 4;
+
+//ANNUAL LEAVE TYPE ID
+$ARR_ANNUAL_LEAVE_TYPE = array(1,5,14);
+$ANNUAL_LEAVE_TYPE = '(1,5,14)';
+
+//ANNUAL LEAVE TYPE ID
+$ARR_UNPAID_LEAVE_TYPE = array(3,4,6);
+$UNPAID_LEAVE_TYPE = '(3,4,6)';
+
+//MATERNITY STATUS
+$MATERNITY_STATUS_ID = 1;
+
+//AFTER MATERNITY STATUS
+$AFTER_MATERNITY_STATUS_ID = 2;
+
+$ARR_LONG_LEAVE_STATUS_ID = array(
+    1,  //TS
+    10  //LL
+);
+
+$ARR_NORMAL_WORKING_STATUS_ID = array(
+    2, //HS
+    8  //NW
+);
+
+//DAY OFF
+$DAY_OFF = array(
+    7 //Sunday
+);
+
+//DAY OFF/HOLIDAY SHIFT ID
+$DAY_OFF_SHIFT_ID = 0;
+$HOLIDAY_SHIFT_ID = 10;
+
+//CLEANER HCM POSITION ID
+$CLEANER_POS_ID = 21;
+
+//DRIVER SG
+$DRIVER_SG_POS_ID = 20;
+$DRIVER_XT_POS_ID = 22;
+$DRIVER_BD_POS_ID = 23;
+
+//SENIOR ALLOW
+$SENIOR_ALLOWANCE_ID = 2;
+
+//LIST UNCALC MAX LEAVE PER DAY
+$ARR_UNCALC_MAX_LEAVE = array(
+    7, //Che do
+    8, //Cong tac
+    9, //Nghi tang
+    10, //Nuoi con
+    11, //Cuoi
+    12  //85%
+);
+
+//VIOLATE ID LIMITED TIME
+$ARR_VIOLATE_LEAVE_LIMITED = array(2);
+$VIOLATE_LEAVE_LIMITED = '(2)';
+
+//LEAVE ID LIMITED TIME
+$ARR_LEAVE_LIMITED = array(14,15);
+$LEAVE_LIMITED = '(14,15)';
+
+//PERFECT ALLOWANCE ID
+$PERFECT_ALLOWANCE_ID = 9;
+
+//PROBATION CONTRACT ID
+$PROBATION_CONTRACT_ID = 3;
+
+//REMINDER
+//Type id of reminder
+$arrReminderTypeId = array(
+    1 => 'HĐLĐ hết hạn'
+);
+
+//Type name of reminder
+$arrReminderTypeName = array(
+    'HĐLĐ hết hạn' => 1
+);
+
+$ANNUAL_LEAVE_TYPE_ID = 1;
+$WOMAN_LEAVE_TYPE_ID = 20;

@@ -1,0 +1,10 @@
+# SECURITY: uploaded files must never be executed as scripts.
+<FilesMatch "\.(php[0-9]?|phtml|phar|pht|inc|cgi|pl|py|asp|aspx|jsp|sh|bat|exe)$">
+	<IfModule mod_authz_core.c>
+		Require all denied
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		Order allow,deny
+		Deny from all
+	</IfModule>
+</FilesMatch>

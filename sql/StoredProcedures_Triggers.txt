@@ -1,0 +1,1454 @@
+
+###################################################################################################
+# MySQL doesn't accept empty IF THEN END IF; like
+#
+# IF condition THEN
+# END IF;
+#
+# You need at least one command inside IF THEN END IF;
+#
+###################################################################################################
+
+# Note on 2009-05-29:
+# In use in NIDEC
+#
+DELIMITER $$
+DROP FUNCTION IF EXISTS IsDate$$
+
+CREATE FUNCTION IsDate(sIn varchar(1024)) RETURNS INT
+BEGIN
+  DECLARE ret INT;
+
+  IF LENGTH(DATE(sIn)) IS NOT NULL THEN
+     SET ret = 1;
+  ELSE
+     SET ret = 0;
+  END IF;
+  
+  RETURN ret;
+  
+END$$
+DELIMITER ;
+
+# Note on 2009-06-11:
+# In use in NIDEC
+#
+DELIMITER $$
+DROP TRIGGER IF EXISTS `tbluserworkhours_beforeupdate_trigger` $$
+
+CREATE TRIGGER `tbluserworkhours_beforeupdate_trigger` BEFORE UPDATE ON `tbluserworkhours`
+FOR EACH ROW BEGIN
+    DECLARE timeOnly TIME;
+    DECLARE dateOnly DATE;
+    
+    SET timeOnly = TIME(NEW.fromdatetime);
+    SET dateOnly = DATE(NEW.fromdatetime);
+    IF (dateOnly <> '0000-00-00') AND (timeOnly='00:00:00') THEN
+       SET NEW.fromdatetime = '0000-00-00 00:00:00';
+    END IF;
+    
+    SET timeOnly = TIME(NEW.todatetime);
+    SET dateOnly = DATE(NEW.todatetime);
+    IF (dateOnly <> '0000-00-00') AND (timeOnly='00:00:00') THEN
+       SET NEW.todatetime = '0000-00-00 00:00:00';
+    END IF;
+    
+END $$
+DELIMITER ; 
+
+
+
+# Note on 2009-05-29:
+# In use in NIDEC
+#
+DELIMITER $$
+DROP TRIGGER IF EXISTS `tbltimerecorderlog_beforeinsert_trigger` $$
+
+CREATE TRIGGER `tbltimerecorderlog_beforeinsert_trigger` BEFORE INSERT ON `tbltimerecorderlog`
+ # direction: 1 is in, 2 is out, 0 is internal entrance like entering Canteen.
+ # Step 1: Determine direction of time recorder
+ # Step 2: Looking for userID
+ # Step 3: Scan on TimeRecorder in Canteen.
+ # Step 4: Search for the-same-direction record to detect duplicate. Interval of Duplicate must less than 10 minutes
+ # Step 5: Create dummy work day.
+ #
+ # NOTE: We can not make matching between In and Out at this time, until ShiftKey is enter. So that create record
+ #       in tbluserworkhours will be done by trigger of tblshiftkey
+ #
+ FOR EACH ROW BEGIN
+    DECLARE machineDirection TINYINT(2) UNSIGNED;
+    DECLARE counter TINYINT(2) UNSIGNED;
+    DECLARE ofUserID VARCHAR(20);
+    DECLARE atDateTime DATETIME;
+    DECLARE checkFromDateTime DATETIME;
+    DECLARE checkToDateTime DATETIME;
+    DECLARE nightOut BIGINT;
+    DECLARE previousDate DATE;
+    
+    SET atDateTime = CONCAT(NEW.ondate,' ',NEW.attime);
+    SET NEW.atdatetime = atDateTime;
+    SET checkToDateTime = DATE_ADD(atDateTime,INTERVAL -1 SECOND);
+    
+    # Step 1: Determine direction of time recorder
+    SET machineDirection = 0;
+    SELECT direction INTO machineDirection FROM tbltimerecorders WHERE (machineno = NEW.machineno) LIMIT 0,1;
+    
+    # Step 2: Looking for userID
+    SET ofUserID = getUserIDByCardID(NEW.employeecardid,NEW.ondate);
+    IF (ofUserID<>'') THEN
+       SET NEW.userid = ofUserID;
+    END IF;
+    
+    IF (machineDirection=0) THEN
+       # Step 3: Scan on TimeRecorder in Canteen.
+       
+       # TimeRecorder in Canteen has shorter duration to check duplicate than other TimeRecorder
+       SET checkFromDateTime = DATE_ADD(atDateTime,INTERVAL -5 MINUTE);
+       SET counter = 0;
+       SELECT COUNT(*) INTO counter FROM tbltimerecorderlog WHERE ((tbltimerecorderlog.employeecardid=NEW.employeecardid) AND (tbltimerecorderlog.direction=NEW.direction) AND (tbltimerecorderlog.atdatetime BETWEEN checkFromDateTime AND checkToDateTime));
+       IF (counter>0) THEN
+          SET NEW.duplicatescan = 1; # Because of duplicate, I still save it to tbltimerecorderlog, but not update to tbluserworkhours
+       END IF;
+              
+       IF (ofUserID<>'') THEN
+          IF (NEW.duplicatescan=0) THEN
+             # Search to see whether this record has been added before (due to re-import log)
+	         SET counter = 0;
+             SELECT COUNT(*) INTO counter FROM tblmeals WHERE ((userid=ofUserID) AND (mealdate=NEW.atdatetime));
+             IF (counter=0) THEN
+                INSERT INTO tblmeals (userid,mealdate) VALUES (ofUserID,NEW.atdatetime);
+             END IF;
+          END IF;
+       END IF;
+           
+    ELSE
+       SET NEW.direction = machineDirection;
+    
+       # Step 4: Search for the-same-direction record to detect duplicate. Interval of Duplicate must less than 10 minutes
+       SET checkFromDateTime = DATE_ADD(atDateTime,INTERVAL -10 MINUTE);
+       SET counter = 0;
+       SELECT COUNT(*) INTO counter FROM tbltimerecorderlog WHERE ((tbltimerecorderlog.employeecardid=NEW.employeecardid) AND (tbltimerecorderlog.direction=NEW.direction) AND (tbltimerecorderlog.atdatetime BETWEEN checkFromDateTime AND checkToDateTime));
+       IF (counter>0) THEN
+          SET NEW.duplicatescan = 1; # Because of duplicate, I still save it to tbltimerecorderlog, but not update to tbluserworkhours
+       
+       ELSE 
+          # Step 5: Create dummy work day.
+          IF (ofUserID<>'') THEN
+             # Searching tbluserworkhours, if not exist, add it.
+             SET counter = 0;
+             SELECT COUNT(*) INTO counter FROM tbluserworkhours WHERE ((userid=ofUserID) AND (dateworked=NEW.ondate));
+             
+             CASE machineDirection
+                  WHEN 1 THEN
+                       
+                       IF (counter=0) THEN
+                          INSERT INTO tbluserworkhours (userid,dateworked,fromdatetime,fromdatetime_byrecorder) VALUES (ofUserID,NEW.ondate,atDateTime,atDateTime);
+                       ELSE
+                          UPDATE tbluserworkhours SET fromdatetime=atDateTime, fromdatetime_byrecorder=atDateTime ((userid=ofUserID) AND (dateworked=NEW.ondate) AND (fromdatetime='0000-00-00'));
+                       END IF;
+                  WHEN 2 THEN
+                                             
+                       IF (counter=0) THEN
+                          INSERT INTO tbluserworkhours (userid,dateworked) VALUES (ofUserID,NEW.ondate);
+                       END IF;
+                       
+                       SET nightOut = TIME_TO_SEC(TIMEDIFF('08:00:00',NEW.attime));
+                       
+                       IF (nightOut>0) THEN
+                           UPDATE tbluserworkhours SET todatetime=atDateTime, todatetime_byrecorder=atDateTime WHERE ((userid=ofUserID) AND (dateworked=NEW.ondate) AND (fromdatetime<atDateTime) AND (todatetime='0000-00-00 00:00:00'));
+                       ELSE
+                          # If this is the first Out record and before 08:00:00, it can be Out of night shift.
+                          SET counter = 0;
+                          SELECT COUNT(timerecorderlogid) INTO counter FROM tbltimerecorderlog  WHERE ((ondate=NEW.ondate) AND (duplicatescan=0) AND (direction=1) AND (userid=ofUserID) AND (atdatetime<atDateTime));
+                          
+                          IF ($counter=0) THEN
+                             SET previousDate = DATE_ADD(NEW.ondate,INTERVAL -1 DAY);
+                             UPDATE tbluserworkhours SET todatetime=atDateTime, todatetime_byrecorder=atDateTime WHERE ((userid=ofUserID) AND (dateworked=previousDate) AND (fromdatetime<atDateTime) AND (todatetime='0000-00-00 00:00:00'));
+
+                          ELSE 
+                             # There is valid In record of this day, so that this is Out record. Employee get out very soon
+                             UPDATE tbluserworkhours SET todatetime=atDateTime, todatetime_byrecorder=atDateTime WHERE ((userid=ofUserID) AND (dateworked=NEW.ondate) AND (fromdatetime<atDateTime) AND (todatetime='0000-00-00 00:00:00'));
+						  END IF;
+                       END IF;
+             END CASE;
+             
+          END IF;         
+       END IF; 
+      
+    END IF;
+END $$
+
+DELIMITER ;
+
+ 
+
+
+# Note on 2009-05-29
+# This stored procedure is still in NidecHR, but not yet in use since the trigger calling it is not in use.
+#
+DELIMITER $$
+DROP PROCEDURE IF EXISTS onShiftKeyInput$$
+
+CREATE PROCEDURE onShiftKeyInput(shiftKeyShiftID INT,checkOnThisDate DATE, ofUserID VARCHAR(20))
+ # Step 1: If shiftid < 0. Auto-update tbluserleave.
+ # 
+ # Step 2: If shiftid = 0. This is the time staff not yet join the company or the time of last month but the staff has left. 
+ #         Delete any records in tbluserworkhours, tbluserleaves.
+ #
+ # Step 3: If shiftid > 0. 
+ #  Step 3.1: Look at standard shift time from tblworkshifts
+ #  Step 3.2: Look fron In/Out time of staff from tbltimesheetrecordlogs. Add or update tbluserworkhours
+ #  Step 3.3: Check Early/Late. Add record to tblshiftdurationcheck if applicable.
+ #  Step 3.4: Check OT. Add record to tblovertimelist if applicable.
+ #
+ # NOTE: tbluserworkhours has ShiftID default = NULL. 
+BEGIN
+     DECLARE counter TINYINT(2) UNSIGNED;
+     DECLARE leaveTypeID INT UNSIGNED;
+     DECLARE shiftStartTime TIME;
+     DECLARE shiftEndTime TIME;
+     DECLARE fromDateTimeOfUser DATETIME;
+     DECLARE toDateTimeOfUser DATETIME;
+     DECLARE exitEarly DOUBLE DEFAULT 0;
+     DECLARE goInLate DOUBLE DEFAULT 0;
+     DECLARE otEarly DOUBLE DEFAULT 0;
+     DECLARE otLate DOUBLE DEFAULT 0;
+     DECLARE otEarlyID INT UNSIGNED DEFAULT 0;
+     DECLARE otLateID INT UNSIGNED DEFAULT 0;
+     DECLARE txtComment VARCHAR(100) DEFAULT '';
+     DECLARE constRoundedOT INT UNSIGNED DEFAULT 1800; # 1800 is 30 minutes.
+     
+     # Step 1
+     # This is absence. Automatically approve. It is better that recorded in paper, then approve again on software.
+     IF (shiftKeyShiftID<0) THEN
+        # Insert into tbluserleaves, automatically approved.
+        SET leaveTypeID = -shiftKeyShiftID;
+        SET counter = 0;
+        SELECT COUNT(*) INTO counter FROM tbluserleaves WHERE ((userid=ofUserID) AND (leavedate=checkOnThisDate));
+        IF (counter=0) THEN
+           INSERT INTO tbluserleaves (userid,leavedate,leaveamount,leavetypeid,approved) VALUES (ofUserID,checkOnThisDate,8,leaveTypeID,1);
+        ELSE 
+           UPDATE tbluserleaves SET leavetypeid = leaveTypeID, approved=1 WHERE ((userid=ofUserID) AND (leavedate=checkOnThisDate));
+        END IF;   
+     END IF;
+     
+     # Step 2    
+     IF (shiftKeyShiftID=0) THEN
+        # Staff is absence in the case that not yet join or already resign. Remove relevant record in tbluserworkhours
+        # Because NIDEC wants to pre-create all record of day of working staff, despite that 
+        #DELETE FROM tbluserworkhours WHERE ((userid=ofUserID) AND (dateworked=checkOnThisDate));
+            
+        # Delete on tbluserleaves if any
+        DELETE FROM tbluserleaves WHERE ((userid=ofUserID) AND (leavedate=checkOnThisDate));
+        
+        # Delete from tblshiftdurationcheck if any (early/late table)
+        DELETE FROM tblshiftdurationcheck WHERE ((iodate=checkOnThisDate) AND (userid=ofUserID));   
+        
+        # And delete OT as well. shiftid<>0 because I don't want to delete some record manually added by Nidec staff during migrating progress
+        DELETE FROM tblovertimelist WHERE ((userid=ofUserID) AND (otdate=checkOnThisDate) AND (shiftid<>0));
+     END IF;
+     
+     # Step 3
+     SET txtComment = 'Comment:';
+     IF (shiftKeyShiftID>0) THEN
+        # Step 3.1: Looking for standard shift time
+        # shiftid in WHERE clause in below command is not Primary Key of tblworkshifts. I take LIMIT 0, 1 to avoid problem that user can make duplicate shiftid
+        SELECT workstart,workend,defaultotearlyid,defaultotlateid INTO shiftStartTime,shiftEndTime,otEarlyID,otLateID FROM tblworkshifts WHERE (shiftid=shiftKeyShiftID) LIMIT 0,1;
+        
+        SET txtComment = CONCAT(txtComment,' shiftid=',shiftKeyShiftID,' ',shiftStartTime,'-',shiftEndTime);
+        
+        # Look fron In/Out record from tbltimerecordlog to insert into tbluserworkhours
+        # shiftStartTime,shiftEndTime has format of HH:MM:SS
+        IF (shiftStartTime<=shiftEndTime) THEN
+           # This is the case that whole shift is within one day.
+           
+           # Step 3.2: 
+           # direction field has following value and its meaning: 0 is internal entrance, 1 is incoming, 2 is outgoing
+           SELECT atdatetime INTO fromDateTimeOfUser FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (onDate=checkOnThisDate) AND (direction=1) AND (duplicatescan=0)) LIMIT 0,1;
+           SELECT atdatetime INTO toDateTimeOfUser FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (onDate=checkOnThisDate) AND (direction=2) AND (duplicatescan=0)) LIMIT 0,1;
+           
+           SET txtComment = CONCAT(txtComment,' staff: IN=',IFNULL(fromDateTimeOfUser,''),'-OUT=',IFNULL(toDateTimeOfUser,''));
+           
+           # Searching tbluserworkhours, if not exist, add it.
+           SET counter = 0;
+           SELECT COUNT(*) INTO counter FROM tbluserworkhours WHERE ((userid=ofUserID) AND (dateworked=checkOnThisDate));
+             
+           IF (counter=0) THEN
+              # admintype = 1 to denote that this record is created by this trigger.
+              # IFNULL will adjust the case time recorder log missing, then add the standard time of shift, but keep what we search from time recorder to _byrecorder fields.
+              INSERT INTO tbluserworkhours (userid,dateworked,fromdatetime,fromdatetime_byrecorder,todatetime,todatetime_byrecorder,shiftid,admintype) VALUES (ofUserID,checkOnThisDate,IFNULL(fromDateTimeOfUser,CONCAT(checkOnThisDate,' ',shiftStartTime)),fromDateTimeOfUser,IFNULL(toDateTimeOfUser,CONCAT(checkOnThisDate,' ', shiftEndTime)),toDateTimeOfUser,shiftKeyShiftID,1);
+               
+           ELSE
+              # No need to update _byrecorder fields.
+              UPDATE tbluserworkhours SET fromdatetime=IFNULL(fromDateTimeOfUser,CONCAT(checkOnThisDate,' ',shiftStartTime)),todatetime=IFNULL(toDateTimeOfUser,CONCAT(checkOnThisDate,' ',shiftEndTime)),shiftid=shiftKeyShiftID WHERE ((userid=ofUserID) AND (dateworked=checkOnThisDate));
+           END IF;
+           
+           # Step 3.3: Check Early/Late. Add record to tblshiftdurationcheck if applicable.
+           IF ISNULL(toDateTimeOfUser) THEN
+              # Can not determine by TimeRecorder whether this employee leave early or not. He/she can leave early and do not scan card. HR will check later.
+              SET exitEarly = 0; 
+           ELSE 
+              IF (shiftEndTime>TIME(toDateTimeOfUser)) THEN
+                 # Leave Earlier. Check duration that employee leaves early.
+                 
+                 SET exitEarly = TIME_TO_SEC(TIMEDIFF(shiftEndTime,TIME(toDateTimeOfUser)));
+                 # Only consider leave early if more than 30 minutes.
+                 IF (exitEarly>constRoundedOT) THEN
+                    SET exitEarly = ROUND((exitEarly-MOD(exitEarly,constRoundedOT))/3600,1);
+                 ELSE 
+                    SET exitEarly = 0;
+                 END IF;
+              ELSE 
+                 # Leave Later. Check duration that employee leave later to see whether he/she has OT or not.
+                 
+                 SET otLate = TIME_TO_SEC(TIMEDIFF(TIME(toDateTimeOfUser),shiftEndTime));
+                 # Only consider leave later than 30 minutes.
+                 IF (otLate>constRoundedOT) THEN
+                    SET otLate = ROUND((otLate-MOD(otLate,constRoundedOT))/3600,1);
+                 ELSE 
+                    SET otLate = 0;
+                 END IF;
+              END IF;
+           END IF;
+           
+           IF ISNULL(fromDateTimeOfUser) THEN
+              # Can not determine by TimeRecorder whether this employee go to work late or not. He/she can go in late and do not scan card. HR will check later.
+              SET goInLate = 0; 
+           ELSE 
+              IF (TIME(fromDateTimeOfUser)>shiftStartTime) THEN
+                 # Go in later than shift defines.
+                 
+                 SET goInLate = TIME_TO_SEC(TIMEDIFF(TIME(fromDateTimeOfUser),shiftStartTime));
+                 # Only consider go in late if more than 30 minutes.
+                 IF (goInLate>constRoundedOT) THEN
+                    SET goInLate = ROUND((goInLate-MOD(goInLate,constRoundedOT))/3600,1);
+                 ELSE
+                    SET goInLate = 0;
+                 END IF;
+              ELSE
+                 # Go to work earlier than shift dfines. Check to see whether employee has OT Earlier.
+                 
+                 SET otEarly = TIME_TO_SEC(TIMEDIFF(shiftStartTime,TIME(fromDateTimeOfUser)));
+                 # Only consider go in earlier to have OT Earlier if more than 30 minutes.
+                 IF (otEarly>constRoundedOT) THEN
+                    SET otEarly = ROUND((otEarly-MOD(otEarly,constRoundedOT))/3600,1);
+                 ELSE
+                    SET otEarly = 0;
+                 END IF;             
+              
+              END IF;   
+           END IF;
+           
+           IF ((exitEarly<>0) OR (goInLate<>0)) THEN
+              SET counter = 0;
+              SELECT COUNT(*) INTO counter FROM tblshiftdurationcheck WHERE ((iodate=checkOnThisDate) AND (userid=ofUserID));
+              IF (counter=0) THEN
+                 # shiftstart,shiftend has format of YYYY-MM-DD HH:MM:SS
+                 INSERT INTO tblshiftdurationcheck (iodate,userid,shiftid,shiftstart,shiftend,early,late) VALUES(checkOnThisDate,ofUserID,shiftKeyShiftID,IFNULL(fromDateTimeOfUser,'0000-00-00 00:00:00'),IFNULL(toDateTimeOfUser,'0000-00-00 00:00:00'),exitEarly,goInLate);
+              ELSE 
+                 UPDATE tblshiftdurationcheck SET shiftid=shiftKeyShiftID,shiftstart=IFNULL(fromDateTimeOfUser,'0000-00-00 00:00:00'),shiftend=IFNULL(toDateTimeOfUser,'0000-00-00 00:00:00'),early=exitEarly,late=goInLate WHERE ((iodate=checkOnThisDate) AND (userid=ofUserID));
+              END IF;  
+           ELSE
+              # DELETE relevant recrod from tblshiftdurationcheck if any. This is the case of changing shiftid in tblshiftkeys
+              DELETE FROM tblshiftdurationcheck WHERE ((iodate=checkOnThisDate) AND (userid=ofUserID));   
+           END IF;
+
+           # Step 3.4: Check OT and may add relevant record
+           IF ((otEarly<>0) OR (otLate<>0)) THEN
+              SET counter = 0;
+              SELECT COUNT(*) INTO counter FROM tblovertimelist WHERE ((userid=ofUserID) AND (otdate=checkOnThisDate));
+              
+              IF (otEarly>0) THEN
+                 # otEarlyID has been assigned in Step 3.1. Just check whether this is SUN day or not.
+                 # 1 = Sunday, 2 = Monday, …, 7 = Saturday
+                 IF (DAYOFWEEK(checkOnThisDate)=1) THEN
+                    SET otEarlyID = 3; # Check tblovertime. I hardcode here but perhaps improve tblovertime to mark one OT for Day Off
+                 END IF;   
+              END IF;
+              
+              IF (otLate>0) THEN   
+                 # otLateID has been assigned in Step 3.1. Just check whether this is SUN day or not.
+                 # 1 = Sunday, 2 = Monday, …, 7 = Saturday
+                 IF (DAYOFWEEK(checkOnThisDate)=1) THEN
+                    SET otLateID = 3; # Check tblovertime. I hardcode here but perhaps improve tblovertime to mark one OT for Day Off
+                 END IF;   
+              END IF;
+              
+              IF (counter=0) THEN
+                 # Turn on autoupdatable
+                 INSERT INTO tblovertimelist (userid,otdate,overtimeearly,overtimeearlytypeid,overtimelate,overtimelatetypeid,shiftid,comment,autoupdatable) VALUES (ofUserID,checkOnThisDate,otEarly,otEarlyID,otLate,otLateID,shiftKeyShiftID,txtComment,1);
+              ELSE
+                 # Our software will write shiftid. So that shiftid<>0. Old software let shiftid=0.
+                 # During migration time, there are some OT records done by Fujitsu program which Nidec wants to bring them to, that records
+                 # when migrated has shiftid = 0.
+                 #
+                 # Update due to ShiftKey changed, we do not care about autoupdatable, but keep it 1
+                 # Ref: update because of OT Policy changed, we must update only record which has autoupdatable = 1
+                 UPDATE tblovertimelist SET overtimeearly=otEarly,overtimelate=otLate,overtimeearlytypeid=otEarlyID,overtimelatetypeid=otLateID,comment=txtComment,autoupdatable=1 WHERE ((userid=ofUserID) AND (otdate=checkOnThisDate) AND (shiftid<>0));
+              END IF;
+           ELSE 
+              # DELETE tblovertimelist if any. This is the case of changing shiftid. The previous shiftid creates this record in tblovertimelist, this new shiftid has not OT
+              # During migration time, there are some OT records done by Fujitsu program which Nidec wants to bring them to, that records
+              # when migrated has shiftid = 0.
+              DELETE FROM tblovertimelist WHERE ((userid=ofUserID) AND (otdate=checkOnThisDate) AND (shiftid<>0));
+              
+           END IF;
+                      
+        ELSE 
+           # This is the case of Overnight shift.
+           
+           # Step 3.2: 
+           # Direction has: 0 is internal entrance, 1 is incoming, 2 is outgoing
+           # Out must be in next day. Please pay attention on the command to search out record.
+           SELECT atdatetime INTO fromDateTimeOfUser FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (onDate=checkOnThisDate) AND (direction=1) AND (duplicatescan=0)) LIMIT 0,1;
+           SELECT atdatetime INTO toDateTimeOfUser FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (onDate=DATE_ADD(checkOnThisDate, INTERVAL 1 DAY)) AND (direction=2) AND (duplicatescan=0)) LIMIT 0,1;
+
+           # Searching tbluserworkhours, if not exist, add it.
+           SET counter = 0;
+           SELECT COUNT(*) INTO counter FROM tbluserworkhours WHERE ((userid=ofUserID) AND (dateworked=checkOnThisDate)) LIMIT 0,1;
+             
+           IF (counter=0) THEN
+              # admintype = 1 to denote that this record is created by this trigger.
+              # IFNULL will adjust the case time recorder log missing, then add the standard time of shift, but keep what we search from time recorder to _byrecorder fields.
+              INSERT INTO tbluserworkhours (userid,dateworked,fromdatetime,fromdatetime_byrecorder,todatetime,todatetime_byrecorder,shiftid,admintype) VALUES (ofUserID,checkOnThisDate,IFNULL(fromDateTimeOfUser,CONCAT(checkOnThisDate,' ',shiftStartTime)),fromDateTimeOfUser,IFNULL(toDateTimeOfUser,CONCAT(DATE_ADD(checkOnThisDate, INTERVAL 1 DAY),' ', shiftEndTime)),toDateTimeOfUser,shiftKeyShiftID,1);
+               
+           ELSE
+              # No need to update _byrecorder fields.
+              UPDATE tbluserworkhours SET fromdatetime=IFNULL(fromDateTimeOfUser,CONCAT(checkOnThisDate,' ',shiftStartTime)),todatetime=IFNULL(toDateTimeOfUser,CONCAT(DATE_ADD(checkOnThisDate, INTERVAL 1 DAY),' ',shiftEndTime)),shiftid=shiftKeyShiftID WHERE ((userid=ofUserID) AND (dateworked=checkOnThisDate));
+           END IF;
+           
+           # Step 3.3: Check Early/Late. Add record to tblshiftdurationcheck if applicable.
+           IF ISNULL(toDateTimeOfUser) THEN
+              # Let HR determine whether exit Earlier
+              SET exitEarly = 0;
+           ELSE 
+              IF (shiftEndTime>TIME(toDateTimeOfUser)) THEN
+                 SET exitEarly = TIME_TO_SEC(TIMEDIFF(shiftEndTime,TIME(toDateTimeOfUser)));
+                 # Only consider leave early if more than 30 minutes.
+                 IF (exitEarly>constRoundedOT) THEN
+                    SET exitEarly = ROUND((exitEarly-MOD(exitEarly,constRoundedOT))/3600,1);
+                 ELSE 
+                    SET exitEarly = 0;
+                 END IF;
+              ELSE
+                  # Leave Later. Check duration that employee leave later to see whether he/she has OT or not.
+                 
+                 SET otLate = TIME_TO_SEC(TIMEDIFF(TIME(toDateTimeOfUser),shiftEndTime));
+                 # Only consider leave later than 30 minutes.
+                 IF (otLate>constRoundedOT) THEN
+                    SET otLate = ROUND((otLate-MOD(otLate,constRoundedOT))/3600,1);
+                 ELSE 
+                    SET otLate = 0;
+                 END IF;             
+              END IF;   
+           END IF;
+           
+           IF ISNULL(fromDateTimeOfUser) THEN
+              # Let HR determine whether go to work late
+              SET goInLate = 0;
+           ELSE 
+              IF (TIME(fromDateTimeOfUser)>shiftStartTime) THEN
+                 # Go in later than shift defines.
+  
+                 SET goInLate = TIME_TO_SEC(TIMEDIFF(TIME(fromDateTimeOfUser),shiftStartTime));
+                 # Only consider go in late if more than 30 minutes.
+                 IF (goInLate>constRoundedOT) THEN
+                    SET goInLate = ROUND((goInLate-MOD(goInLate,constRoundedOT))/3600,1);
+                 ELSE
+                    SET goInLate = 0;
+                 END IF;
+              ELSE 
+                 # Go to work earlier than shift defines. Check to see whether employee has OT Earlier.
+                 SET otEarly = TIME_TO_SEC(TIMEDIFF(shiftStartTime,TIME(fromDateTimeOfUser)));
+                 # Only consider go in earlier to have OT Earlier if more than 30 minutes.
+                 IF (otEarly>constRoundedOT) THEN
+                    SET otEarly = ROUND((otEarly-MOD(otEarly,constRoundedOT))/3600,1);
+                 ELSE
+                    SET otEarly = 0;
+                 END IF;
+                               
+              END IF;  
+           END IF;
+           
+           IF ((exitEarly<>0) OR (goInLate<>0)) THEN
+              SET counter = 0;
+              SELECT COUNT(*) INTO counter FROM tblshiftdurationcheck WHERE ((iodate=checkOnThisDate) AND (userid=ofUserID));
+              IF (counter=0) THEN
+                 # shiftstart,shiftend has format of YYYY-MM-DD HH:MM:SS
+                 INSERT INTO tblshiftdurationcheck (iodate,userid,shiftid,shiftstart,shiftend,early,late) VALUES(checkOnThisDate,ofUserID,shiftKeyShiftID,IFNULL(fromDateTimeOfUser,'0000-00-00 00:00:00'),IFNULL(toDateTimeOfUser,'0000-00-00 00:00:00'),exitEarly,goInLate);
+              ELSE 
+                 UPDATE tblshiftdurationcheck SET shiftid=shiftKeyShiftID,shiftstart=IFNULL(fromDateTimeOfUser,'0000-00-00 00:00:00'),shiftend=IFNULL(toDateTimeOfUser,'0000-00-00 00:00:00'),early=exitEarly,late=goInLate WHERE ((iodate=checkOnThisDate) AND (userid=ofUserID));
+              END IF;
+           ELSE 
+              # DELETE relevant recrod from tblshiftdurationcheck if any. This is the case of changing shiftid in tblshiftkeys
+              DELETE FROM tblshiftdurationcheck WHERE ((iodate=checkOnThisDate) AND (userid=ofUserID));
+           END IF;
+           
+           # Step 3.4: Check OT and may add relevant record
+           IF ((otEarly<>0) OR (otLate<>0)) THEN
+              SET counter = 0;
+              SELECT COUNT(*) INTO counter FROM tblovertimelist WHERE ((userid=ofUserID) AND (otdate=checkOnThisDate));
+              
+              IF (otEarly>0) THEN
+                 # otEarlyID has been assigned in Step 3.1. Just check whether this is SUN day or not.
+                 # 1 = Sunday, 2 = Monday, …, 7 = Saturday
+                 IF (DAYOFWEEK(checkOnThisDate)=1) THEN
+                    SET otEarlyID = 3; # Check tblovertime. I hardcode here but perhaps improve tblovertime to mark one OT for Day Off
+                 END IF;   
+              END IF;
+              
+              IF (otLate>0) THEN   
+                 # otLateID has been assigned in Step 3.1. Just check whether this is SUN day or not.
+                 # 1 = Sunday, 2 = Monday, …, 7 = Saturday
+                 IF (DAYOFWEEK(DATE_ADD(checkOnThisDate, INTERVAL 1 DAY))=1) THEN
+                    SET otLateID = 3; # Check tblovertime. I hardcode here but perhaps improve tblovertime to mark one OT for Day Off
+                 END IF;   
+              END IF;
+              
+              IF (counter=0) THEN
+                 # Turn on autoupdatable
+                 INSERT INTO tblovertimelist (userid,otdate,overtimeearly,overtimeearlytypeid,overtimelate,overtimelatetypeid,shiftid,comment,autoupdatable) VALUES (ofUserID,checkOnThisDate,otEarly,otEarlyID,otLate,otLateID,shiftKeyShiftID,txtComment,1);
+              ELSE
+                 # Our software will write shiftid.
+                 # During migration time, there are some OT records done by Fujitsu program which Nidec wants to bring them to, that records
+                 # when migrated has shiftid = 0.
+                 #
+                 # Update due to ShiftKey changed, we do not care about autoupdatable, but keep it is 1. 
+                 # Ref: update because of OT Policy changed, we must update only record which has autoupdatable = 1
+                 UPDATE tblovertimelist SET overtimeearly=otEarly,overtimelate=otLate,overtimeearlytypeid=otEarlyID,overtimelatetypeid=otLateID,comment=txtComment,autoupdatable=1 WHERE ((userid=ofUserID) AND (otdate=checkOnThisDate) AND (shiftid<>0));
+              END IF;
+           ELSE
+              # DELETE tblovertimelist if any. This is the case of changing shiftid. The previous shiftid creates this record in tblovertimelist, this new shiftid has not OT
+              # During migration time, there are some OT records done by Fujitsu program which Nidec wants to bring them to, that records
+              # when migrated has shiftid = 0.
+              DELETE FROM tblovertimelist WHERE ((userid=ofUserID) AND (otdate=checkOnThisDate) AND (shiftid<>0));
+              
+           END IF;
+           
+        END IF;
+     END IF;  
+END$$
+DELIMITER ;
+
+
+
+
+
+# Note on 2009-05-29:
+# Not in use in Nidec
+#
+DELIMITER $$
+DROP TRIGGER IF EXISTS `tblovertimelist_beforeupdate_trigger` $$
+CREATE TRIGGER `tblovertimelist_beforeupdate_trigger` BEFORE UPDATE ON `tblovertimelist`
+
+ FOR EACH ROW BEGIN
+     IF ISNULL(NEW.autoupdatable) THEN
+        SET NEW.autoupdatable = 0;
+     END IF;
+ END $$
+
+DELIMITER ;
+
+DELIMITER $$
+
+
+
+
+
+# Note on 2009-05-25:
+# Not in use in NIDEC
+#
+DELIMITER $$
+DROP TRIGGER IF EXISTS `tblworkshifts_beforeupdate_trigger` $$
+CREATE TRIGGER `tblworkshifts_beforeupdate_trigger` BEFORE UPDATE ON `tblworkshifts`
+
+ FOR EACH ROW BEGIN
+     IF ((NEW.defaultotearlyid<>OLD.defaultotearlyid) AND (NEW.defaultotlateid<>OLD.defaultotlateid)) THEN
+         UPDATE tblovertimelist SET overtimeearlytypeid=NEW.defaultotearlyid, overtimelatetypeid=NEW.defaultotlateid, autoupdatable=1 WHERE ((tblovertimelist.shiftid=NEW.shiftid) AND (autoupdatable=1) AND (approved=0));
+     
+     ELSE 
+         IF (NEW.defaultotearlyid<>OLD.defaultotearlyid) THEN
+            UPDATE tblovertimelist SET overtimeearlytypeid=NEW.defaultotearlyid, autoupdatable=1 WHERE ((tblovertimelist.shiftid=NEW.shiftid) AND (autoupdatable=1) AND (approved=0));
+         END IF;
+         
+         IF (NEW.defaultotlateid<>OLD.defaultotlateid) THEN
+             UPDATE tblovertimelist SET overtimelatetypeid=NEW.defaultotlateid, autoupdatable=1 WHERE ((tblovertimelist.shiftid=NEW.shiftid) AND (autoupdatable=1) AND (approved=0));
+         END IF;
+     END IF;  
+ END $$
+
+DELIMITER ;
+
+DELIMITER $$
+
+
+
+
+
+# Note on 2009-05-25:
+# Not in use in NIDEC
+#
+DELIMITER $$
+DROP TRIGGER IF EXISTS `tblshiftkeys_afterinsert_trigger` $$
+# The first 15 days is of next month (comparing with ofMonth-ofYear field). For example, ofMonth=3, ofYear=2009, this
+# is salary of Mar 2009, but from d01 to d15 is Shift of Feb.
+#
+# NIDEC has two Shift Key files in Excel. Shift 1 has days ranging from 16 to 31 and Month/Year of previous month
+# When importing Shift 1, remember to increate month-year to 1.
+CREATE TRIGGER `tblshiftkeys_afterinsert_trigger` AFTER INSERT ON `tblshiftkeys`
+
+ FOR EACH ROW BEGIN
+     DECLARE checkOnThisDate DATE;
+     DECLARE shiftKeyShiftID INT;
+     DECLARE strValue VARCHAR(50);
+          
+     # DAY 01
+     IF (NOT ISNULL(NEW.d01)) THEN
+        SET shiftKeyShiftID = NEW.d01;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','01');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+     END IF;
+     
+     # DAY 02
+     IF (NOT ISNULL(NEW.d02)) THEN
+        SET shiftKeyShiftID = NEW.d02;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','02');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+     END IF;
+    
+     # DAY 03
+     IF (NOT ISNULL(NEW.d03)) THEN
+        SET shiftKeyShiftID = NEW.d03;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','03');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 04
+     IF (NOT ISNULL(NEW.d04)) THEN
+        SET shiftKeyShiftID = NEW.d04;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','04');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 05
+     IF (NOT ISNULL(NEW.d05)) THEN
+        SET shiftKeyShiftID = NEW.d05;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','05');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 06
+     IF (NOT ISNULL(NEW.d06)) THEN
+        SET shiftKeyShiftID = NEW.d06;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','06');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 07
+     IF (NOT ISNULL(NEW.d07)) THEN
+        SET shiftKeyShiftID = NEW.d07;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','07');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 08
+     IF (NOT ISNULL(NEW.d08)) THEN
+        SET shiftKeyShiftID = NEW.d08;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','08');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 09
+     IF (NOT ISNULL(NEW.d09)) THEN
+        SET shiftKeyShiftID = NEW.d09;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','09');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 10
+     IF (NOT ISNULL(NEW.d10)) THEN 
+        SET shiftKeyShiftID = NEW.d10;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','10');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 11
+     IF (NOT ISNULL(NEW.d11)) THEN
+        SET shiftKeyShiftID = NEW.d11;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','11');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 12
+     IF (NOT ISNULL(NEW.d12)) THEN
+        SET shiftKeyShiftID = NEW.d12;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','12');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);         
+     END IF;
+     
+     # DAY 13
+     IF (NOT ISNULL(NEW.d13)) THEN
+        SET shiftKeyShiftID = NEW.d13;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','13');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 14
+     IF (NOT ISNULL(NEW.d14)) THEN
+        SET shiftKeyShiftID = NEW.d14;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','14');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 15
+     IF (NOT ISNULL(NEW.d15)) THEN
+        SET shiftKeyShiftID = NEW.d15;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','15');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 16
+     IF (NOT ISNULL(NEW.d16)) THEN
+        SET shiftKeyShiftID = NEW.d16;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','16');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+        
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 17
+     IF (NOT ISNULL(NEW.d17)) THEN
+        SET shiftKeyShiftID = NEW.d17;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','17');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+        
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 18
+     IF (NOT ISNULL(NEW.d18)) THEN
+        SET shiftKeyShiftID = NEW.d18;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','18');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+        
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 19
+     IF (NOT ISNULL(NEW.d19)) THEN
+        SET shiftKeyShiftID = NEW.d19;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','19');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 20
+     IF (NOT ISNULL(NEW.d20)) THEN
+        SET shiftKeyShiftID = NEW.d20;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','20');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 21
+     IF (NOT ISNULL(NEW.d21)) THEN
+        SET shiftKeyShiftID = NEW.d21;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','21');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 22
+     IF (NOT ISNULL(NEW.d22)) THEN
+        SET shiftKeyShiftID = NEW.d22;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','22');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 23
+     IF (NOT ISNULL(NEW.d23)) THEN
+        SET shiftKeyShiftID = NEW.d23;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','23');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 24
+     IF (NOT ISNULL(NEW.d24)) THEN
+        SET shiftKeyShiftID = NEW.d24;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','24');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+     END IF;
+        
+     # DAY 25
+     IF (NOT ISNULL(NEW.d25)) THEN
+        SET shiftKeyShiftID = NEW.d25;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','25');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 26
+     IF (NOT ISNULL(NEW.d26)) THEN
+        SET shiftKeyShiftID = NEW.d26;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','26');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 27
+     IF (NOT ISNULL(NEW.d27)) THEN
+        SET shiftKeyShiftID = NEW.d27;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','27');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 28
+     IF (NOT ISNULL(NEW.d28)) THEN
+        SET shiftKeyShiftID = NEW.d28;
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','28');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 29
+     IF (NOT ISNULL(NEW.d29)) THEN
+        SET shiftKeyShiftID = NEW.d29;
+        
+        # Have to calculate this day of previous month by this way. 
+        IF (NEW.ofmonth=1) THEN
+           SET strValue = CONCAT(NEW.ofyear-1,'-',12,'-','29');
+        ELSE
+           SET strValue = CONCAT(NEW.ofyear,'-',NEW.ofmonth-1,'-','29');
+        END IF;
+        
+        IF IsDate(strValue) THEN
+           SET checkOnThisDate=strValue;
+           CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+        END IF;
+           
+     END IF;
+     
+     # DAY 30
+     IF (NOT ISNULL(NEW.d30)) THEN
+        SET shiftKeyShiftID = NEW.d30;
+        
+        # Have to calculate this day of previous month by this way. 
+        IF (NEW.ofmonth=1) THEN
+           SET strValue = CONCAT(NEW.ofyear-1,'-',12,'-','30');
+        ELSE
+           SET strValue = CONCAT(NEW.ofyear,'-',NEW.ofmonth-1,'-','30');
+        END IF;
+		
+		IF IsDate(strValue) THEN
+           SET checkOnThisDate=strValue;
+           CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+        END IF;   
+     END IF;
+     
+     # DAY 31
+     IF (NOT ISNULL(NEW.d31)) THEN
+        SET shiftKeyShiftID = NEW.d31;
+
+        # Have to calculate this day of previous month by this way. 
+        IF (NEW.ofmonth=1) THEN
+           SET strValue = CONCAT(NEW.ofyear-1,'-',12,'-','31');
+        ELSE
+           SET strValue = CONCAT(NEW.ofyear,'-',NEW.ofmonth-1,'-','31');
+        END IF;
+        
+        IF IsDate(strValue) THEN
+           SET checkOnThisDate=strValue;
+           CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+        END IF;
+     END IF;
+ END $$
+
+DELIMITER ;
+
+DELIMITER $$
+
+
+
+
+
+# Note on 2009-05-25:
+# Not in use in NIDEC
+#
+DELIMITER $$
+DROP TRIGGER IF EXISTS `tblshiftkeys_beforeupdate_trigger` $$
+# The first 15 days is of next month (comparing with ofMonth-ofYear field). For example, ofMonth=3, ofYear=2009, this
+# is salary of Mar 2009, but from d01 to d15 is Shift of Feb.
+#
+# NIDEC has two Shift Key files in Excel. Shift 1 has days ranging from 16 to 31 and Month/Year of previous month
+# When importing Shift 1, remember to increate month-year to 1.
+CREATE TRIGGER `tblshiftkeys_beforeupdate_trigger` BEFORE UPDATE ON `tblshiftkeys`
+
+ FOR EACH ROW BEGIN
+     DECLARE checkOnThisDate DATE;
+     DECLARE shiftKeyShiftID INT;
+     DECLARE strValue VARCHAR(50);
+     
+     # DAY 01
+     SET shiftKeyShiftID = NEW.d01;
+     IF (shiftKeyShiftID<>OLD.d01) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','01');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+     END IF;
+     
+     # DAY 02    
+     SET shiftKeyShiftID = NEW.d02;
+     IF (shiftKeyShiftID<>OLD.d02) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','02');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+     END IF;
+     
+     # DAY 03
+     SET shiftKeyShiftID = NEW.d03;
+     IF (shiftKeyShiftID<>OLD.d03) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','03');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 04
+     SET shiftKeyShiftID = NEW.d04;
+     IF (shiftKeyShiftID<>OLD.d04) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','04');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 05
+     SET shiftKeyShiftID = NEW.d05;
+     IF (shiftKeyShiftID<>OLD.d05) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','05');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 06
+     SET shiftKeyShiftID = NEW.d06;
+     IF (shiftKeyShiftID<>OLD.d06) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','06');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 07
+     SET shiftKeyShiftID = NEW.d07;
+     IF (shiftKeyShiftID<>OLD.d07) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','07');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 08
+     SET shiftKeyShiftID = NEW.d08;
+     IF (shiftKeyShiftID<>OLD.d08) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','08');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 09
+     SET shiftKeyShiftID = NEW.d09;
+     IF (shiftKeyShiftID<>OLD.d09) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','09');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 10
+     SET shiftKeyShiftID = NEW.d10;
+     IF (shiftKeyShiftID<>OLD.d10) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','10');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);            
+     END IF;
+     
+     # DAY 11
+     SET shiftKeyShiftID = NEW.d11;
+     IF (shiftKeyShiftID<>OLD.d11) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','11');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 12
+     SET shiftKeyShiftID = NEW.d12;
+     IF (shiftKeyShiftID<>OLD.d12) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','12');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);         
+     END IF;
+     
+     # DAY 13
+     SET shiftKeyShiftID = NEW.d13;
+     IF (shiftKeyShiftID<>OLD.d13) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','13');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 14
+     SET shiftKeyShiftID = NEW.d14;
+     IF (shiftKeyShiftID<>OLD.d14) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','14');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 15
+     SET shiftKeyShiftID = NEW.d15;
+     IF (shiftKeyShiftID<>OLD.d15) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','15');
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 16
+     SET shiftKeyShiftID = NEW.d16;
+     IF (shiftKeyShiftID<>OLD.d16) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','16');
+        
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 17
+     SET shiftKeyShiftID = NEW.d17;
+     IF (shiftKeyShiftID<>OLD.d17) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','17');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 18
+     SET shiftKeyShiftID = NEW.d18;
+     IF (shiftKeyShiftID<>OLD.d18) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','18');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+        
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 19
+     SET shiftKeyShiftID = NEW.d19;
+     IF (shiftKeyShiftID<>OLD.d19) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','19');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+        
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 20
+     SET shiftKeyShiftID = NEW.d20;
+     IF (shiftKeyShiftID<>OLD.d20) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','20');
+        
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 21
+     SET shiftKeyShiftID = NEW.d21;
+     IF (shiftKeyShiftID<>OLD.d21) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','21');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 22
+     SET shiftKeyShiftID = NEW.d22;
+     IF (shiftKeyShiftID<>OLD.d22) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','22');
+        
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 23
+     SET shiftKeyShiftID = NEW.d23;
+     IF (shiftKeyShiftID<>OLD.d23) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','23');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 24
+     SET shiftKeyShiftID = NEW.d24;
+     IF (shiftKeyShiftID<>OLD.d24) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','24');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 25
+     SET shiftKeyShiftID = NEW.d25;
+     IF (shiftKeyShiftID<>OLD.d25) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','25');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 26
+     SET shiftKeyShiftID = NEW.d26;
+     IF (shiftKeyShiftID<>OLD.d26) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','26');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+        
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 27
+     SET shiftKeyShiftID = NEW.d27;
+     IF (shiftKeyShiftID<>OLD.d27) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','27');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 28
+     SET shiftKeyShiftID = NEW.d28;
+     IF (shiftKeyShiftID<>OLD.d28) THEN
+        SET checkOnThisDate=CONCAT(NEW.ofyear,'-',NEW.ofmonth,'-','28');
+
+        SET checkOnThisDate=DATE_ADD(checkOnThisDate, INTERVAL -1 MONTH);
+                
+        CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+     END IF;
+     
+     # DAY 29
+     SET shiftKeyShiftID = NEW.d29;
+     IF (shiftKeyShiftID<>OLD.d29) THEN
+        # Have to calculate this day of previous month by this way. 
+        IF (NEW.ofmonth=1) THEN
+           SET strValue = CONCAT(NEW.ofyear-1,'-',12,'-','29');
+        ELSE
+           SET strValue = CONCAT(NEW.ofyear,'-',NEW.ofmonth-1,'-','29');
+        END IF;
+        
+        # Need to check this month has day 29 or not
+        IF IsDate(strValue) THEN
+           SET checkOnThisDate=strValue;
+
+           CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+        END IF;   
+     END IF;
+     
+     # DAY 30
+     SET shiftKeyShiftID = NEW.d30;
+     IF (shiftKeyShiftID<>OLD.d30) THEN
+        # Have to calculate this day of previous month by this way. 
+        IF (NEW.ofmonth=1) THEN
+           SET strValue = CONCAT(NEW.ofyear-1,'-',12,'-','30');
+        ELSE
+           SET strValue = CONCAT(NEW.ofyear,'-',NEW.ofmonth-1,'-','30');
+        END IF;
+
+        # Need to check this month has day 29 or not        
+        IF IsDate(strValue) THEN
+           SET checkOnThisDate=strValue;
+           CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);
+        END IF;
+     END IF;
+
+     # DAY 31
+     SET shiftKeyShiftID = NEW.d31;
+     IF (shiftKeyShiftID<>OLD.d31) THEN
+        IF (NEW.ofmonth=1) THEN
+           SET strValue = CONCAT(NEW.ofyear-1,'-',12,'-','31');
+        ELSE
+           SET strValue = CONCAT(NEW.ofyear,'-',NEW.ofmonth-1,'-','31');
+        END IF;
+
+        # Need to check this month has day 29 or not                
+        IF IsDate(strValue) THEN
+           SET checkOnThisDate=strValue;
+           CALL onShiftKeyInput(shiftKeyShiftID,checkOnThisDate, NEW.userid);    
+        END IF;
+     END IF;
+     
+ END $$
+
+DELIMITER ;
+
+DELIMITER $$
+
+
+
+
+
+
+# Note in 2009-05-29:
+# In use in Nidec
+#
+DELIMITER $$
+DROP FUNCTION IF EXISTS getUserIDByCardID$$
+
+CREATE FUNCTION getUserIDByCardID(cardID VARCHAR(20),onDate DATE) RETURNS varchar(20)
+BEGIN
+     DECLARE ofUserID VARCHAR(20) DEFAULT '';
+     
+     SELECT userid INTO ofUserID FROM tblentrancecards WHERE (tblentrancecards.employeecardid = cardID) AND (fromdate>onDate) ORDER BY fromdate ASC LIMIT 0,1;
+
+     IF (ofUserID='') THEN
+        # userstatusid=9 is resigned employee
+        # SELECT tblentrancecards.userid INTO ofUserID FROM tblentrancecards INNER JOIN tblusers WHERE ((tblentrancecards.employeecardid = cardID) AND (userstatusid<>9)) LIMIT 0,1;
+        SELECT userid INTO ofUserID FROM tblusers WHERE (employeecardid = cardID);
+     END IF;
+    
+     RETURN ofUserID;
+END$$
+DELIMITER ;     
+
+
+
+
+
+
+# Note in 2009-05-29:
+# In use in Nidec
+#
+DELIMITER $$
+DROP FUNCTION IF EXISTS getUserData$$
+
+CREATE FUNCTION getUserData(ofUserID VARCHAR(20), onThisDate DATE) RETURNS varchar(500)
+BEGIN
+     DECLARE cardID VARCHAR(20) DEFAULT '';
+     DECLARE shiftKeyID SMALLINT;
+     DECLARE shiftFromTime TIME;
+     DECLARE shiftToTime TIME;
+
+     DECLARE fromTimeByTimeRecorder DATETIME;
+     DECLARE toTimeByTimeRecorder DATETIME;
+     DECLARE fromTimeByTimeRecorder_thedaybefore DATETIME;
+     DECLARE toTimeByTimeRecorder_thedaybefore DATETIME;
+     DECLARE fromTimeByTimeRecorder_thedayafter DATETIME;
+     DECLARE toTimeByTimeRecorder_thedayafter DATETIME;
+
+     DECLARE fromDateTimeOnTimeSheet DATETIME;
+     DECLARE toDateTimeOnTimeSheet DATETIME;
+
+     DECLARE earlyAmount DOUBLE DEFAULT 0;
+     DECLARE lateAmount DOUBLE DEFAULT 0;
+
+     DECLARE otEarly DOUBLE DEFAULT 0;
+     DECLARE otLate DOUBLE DEFAULT 0;
+
+     DECLARE shiftMonth TINYINT UNSIGNED;
+     DECLARE shiftYear INT UNSIGNED;
+     DECLARE shiftDay TINYINT UNSIGNED;
+
+     DECLARE theDayBefore DATE;
+     DECLARE theDayAfter DATE;
+     
+     DECLARE leaveDateOfUser DATE;
+     DECLARE leaveTypeIDOfUser SMALLINT;
+     
+     SELECT employeecardid INTO cardID FROM tblusers WHERE (userid=ofUserID) LIMIT 0,1;
+     
+     # Mr. Nhan take date and month of Shift Key. So that when looking from tblshiftkey, no need to change date back to previous month.
+     # But need to change when look for detail data.
+     SET shiftMonth = MONTH(onThisDate);
+     SET shiftYear = YEAR(onThisDate);
+     SET shiftDay = DAY(onThisDate);
+     
+     CASE shiftDay
+          WHEN 1 THEN SELECT d01 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 2 THEN SELECT d02 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 3 THEN SELECT d03 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 4 THEN SELECT d04 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 5 THEN SELECT d05 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 6 THEN SELECT d06 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 7 THEN SELECT d07 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 8 THEN SELECT d08 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 9 THEN SELECT d09 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 10 THEN SELECT d10 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 11 THEN SELECT d11 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 12 THEN SELECT d12 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 13 THEN SELECT d13 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 14 THEN SELECT d14 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 15 THEN SELECT d15 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 16 THEN SELECT d16 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 17 THEN SELECT d17 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 18 THEN SELECT d18 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 19 THEN SELECT d19 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 20 THEN SELECT d20 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 21 THEN SELECT d21 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 22 THEN SELECT d22 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 23 THEN SELECT d23 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 24 THEN SELECT d24 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 25 THEN SELECT d25 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 26 THEN SELECT d26 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 27 THEN SELECT d27 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 28 THEN SELECT d28 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 29 THEN SELECT d29 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 30 THEN SELECT d30 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 31 THEN SELECT d31 INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+     END CASE;
+
+     IF (ISNULL(shiftKeyID)) THEN
+        RETURN CONCAT('[{','"ShiftID":"Not Yet Input"','}]');
+     END IF;
+
+     SELECT workstart,workend INTO shiftFromTime,shiftToTime FROM tblworkshifts WHERE (shiftid=shiftKeyID) LIMIT 0,1;
+     
+     IF (shiftDay>15) THEN
+        SET onThisDate = DATE_ADD(onThisDate,INTERVAL -1 MONTH);
+     END IF;
+          
+     SET theDayBefore = DATE_ADD(onThisDate,INTERVAL -1 DAY);
+     SET theDayAfter = DATE_ADD(onThisDate,INTERVAL 1 DAY);
+     
+     # The day before
+     # duplicatescan = 0 is the first record of In or Out. Direction = 1 is In, Direction = 2 is Out
+     SELECT CONCAT(ondate,' ', attime) INTO fromTimeByTimeRecorder_thedaybefore FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (ondate=theDayBefore) AND (direction=1) AND (duplicatescan=0)) LIMIT 0,1;
+     SELECT CONCAT(ondate,' ', attime) INTO toTimeByTimeRecorder_thedaybefore FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (ondate=theDayBefore) AND (direction=2) AND (duplicatescan=0)) LIMIT 0,1;
+
+     # This day
+     # duplicatescan = 0 is the first record of In or Out. Direction = 1 is In, Direction = 2 is Out
+     SELECT CONCAT(ondate,' ', attime) INTO fromTimeByTimeRecorder FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (ondate=onThisDate) AND (direction=1) AND (duplicatescan=0)) LIMIT 0,1;
+     SELECT CONCAT(ondate,' ', attime) INTO toTimeByTimeRecorder FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (ondate=onThisDate) AND (direction=2) AND (duplicatescan=0)) LIMIT 0,1;
+
+     # The day after
+     # duplicatescan = 0 is the first record of In or Out. Direction = 1 is In, Direction = 2 is Out
+     SELECT CONCAT(ondate,' ', attime) INTO fromTimeByTimeRecorder_thedayafter FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (ondate=theDayAfter) AND (direction=1) AND (duplicatescan=0)) LIMIT 0,1;
+     SELECT CONCAT(ondate,' ', attime) INTO toTimeByTimeRecorder_thedayafter FROM tbltimerecorderlog WHERE ((userid=ofUserID) AND (ondate=theDayAfter) AND (direction=2) AND (duplicatescan=0)) LIMIT 0,1;
+
+     # Look for tblworkhours
+     SELECT fromdatetime,todatetime INTO fromDateTimeOnTimeSheet, toDateTimeOnTimeSheet FROM tbluserworkhours WHERE ((userid=ofUserID) AND (dateworked=onThisDate)) LIMIT 0,1;
+
+     # Look for early/late
+     SELECT early,late INTO earlyAmount,lateAmount FROM tblshiftdurationcheck WHERE ((userid=ofUserID) AND (iodate=onThisDate)) LIMIT 0,1;
+
+     # Look for OT
+     SELECT overtimeearly,overtimelate INTO otEarly,otLate FROM tblovertimelist WHERE ((userid=ofUserID) AND (otdate=onThisDate)) LIMIT 0,1;
+     
+     # Look for Leave
+     SELECT leavedate,leavetypeid INTO leaveDateOfUser, leaveTypeIDOfUser FROM tbluserleaves WHERE ((userid=ofUserID) AND (leavedate=onThisDate)) LIMIT 0,1;
+     
+     #RETURN shiftKeyID;
+     # Create JSON format for easier output by JavaScript
+     RETURN CONCAT('{','"CardID"',':"',IFNULL(cardID,'N/A'),'",','"ShiftID"',':"=',IFNULL(shiftKeyID,'N/A'),' (from ',shiftFromTime,' to ',shiftToTime,')"',',"TR-Day-Before":" IN ',IFNULL(fromTimeByTimeRecorder_thedaybefore,''),' OUT ', IFNULL(toTimeByTimeRecorder_thedaybefore,''),'",','"TR-This-Day":" IN ',IFNULL(fromTimeByTimeRecorder,''),' OUT ', IFNULL(toTimeByTimeRecorder,''),'",','"TR-Day-After":" IN ',IFNULL(fromTimeByTimeRecorder_thedayafter,''),' OUT ', IFNULL(toTimeByTimeRecorder_thedayafter,''),'",','"On-TimeSheet":"IN ',IFNULL(fromDateTimeOnTimeSheet,''),' OUT ', IFNULL(toDateTimeOnTimeSheet,''),'","Early_Late":"',earlyAmount,'/',lateAmount,'",','"OT-Early_OT-Late":"',otEarly,'/',otLate,'",','"LeaveDate-Type":"',IFNULL(leaveDateOfUser,'NoData'),'/',IFNULL(leaveTypeIDOfUser,'NoData'),'"','}');
+
+END$$
+DELIMITER ;
+
+
+
+
+
+# Note in 2009-05-29:
+# In use in Nidec
+#
+DELIMITER $$
+DROP FUNCTION IF EXISTS getShiftKey$$
+
+CREATE FUNCTION getShiftKey(ofUserID VARCHAR(20),onThisDate DATE) RETURNS INT
+BEGIN
+     DECLARE shiftKeyID SMALLINT;
+     DECLARE shiftMonth TINYINT UNSIGNED;
+     DECLARE shiftYear INT UNSIGNED;
+     DECLARE shiftDay TINYINT UNSIGNED;
+     DECLARE salaryMonth DATE;
+     
+     SET shiftDay = DAY(onThisDate);
+     SET salaryMonth = onThisDate;
+     
+     # onThisDate is Solar calendar date. So that Salary Month must be increased 1 for day from 16 and follow on.
+     IF (shiftDay>20) THEN
+        SET salaryMonth = DATE_ADD(onThisDate,INTERVAL 1 MONTH);
+     END IF;        
+     
+     SET shiftMonth = MONTH(salaryMonth);
+     SET shiftYear = YEAR(salaryMonth);
+          
+     CASE shiftDay
+          WHEN 1 THEN SELECT IF(COUNT(d01),d01,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 2 THEN SELECT IF(COUNT(d02),d02,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 3 THEN SELECT IF(COUNT(d03),d03,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 4 THEN SELECT IF(COUNT(d04),d04,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 5 THEN SELECT IF(COUNT(d05),d05,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 6 THEN SELECT IF(COUNT(d06),d06,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 7 THEN SELECT IF(COUNT(d07),d07,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 8 THEN SELECT IF(COUNT(d08),d08,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 9 THEN SELECT IF(COUNT(d09),d09,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 10 THEN SELECT IF(COUNT(d10),d10,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 11 THEN SELECT IF(COUNT(d11),d11,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 12 THEN SELECT IF(COUNT(d12),d12,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 13 THEN SELECT IF(COUNT(d13),d13,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 14 THEN SELECT IF(COUNT(d14),d14,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 15 THEN SELECT IF(COUNT(d15),d15,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 16 THEN SELECT IF(COUNT(d16),d16,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 17 THEN SELECT IF(COUNT(d17),d17,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 18 THEN SELECT IF(COUNT(d18),d18,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 19 THEN SELECT IF(COUNT(d19),d19,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 20 THEN SELECT IF(COUNT(d20),d20,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 21 THEN SELECT IF(COUNT(d21),d21,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 22 THEN SELECT IF(COUNT(d22),d22,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 23 THEN SELECT IF(COUNT(d23),d23,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 24 THEN SELECT IF(COUNT(d24),d24,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 25 THEN SELECT IF(COUNT(d25),d25,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 26 THEN SELECT IF(COUNT(d26),d26,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 27 THEN SELECT IF(COUNT(d27),d27,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 28 THEN SELECT IF(COUNT(d28),d28,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 29 THEN SELECT IF(COUNT(d29),d29,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 30 THEN SELECT IF(COUNT(d30),d30,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+          WHEN 31 THEN SELECT IF(COUNT(d31),d31,-1000) INTO shiftKeyID FROM tblshiftkeys WHERE ((userid=ofUserID) AND (ofyear=shiftYear) AND (ofmonth=shiftMonth));
+     END CASE;
+     
+     IF (ISNULL(shiftKeyID)) THEN
+        RETURN -1000; # Assume -1000 is not found
+     ELSE
+        RETURN shiftKeyID;
+     END IF;
+END$$
+DELIMITER ;
+
+
+# Note in 2009-06-19:
+# In use in Nidec
+#
+DELIMITER $$
+DROP FUNCTION IF EXISTS getOvertimeName$$
+
+CREATE FUNCTION getOvertimeName(otID INT) RETURNS VARCHAR(50)
+BEGIN
+     DECLARE otName VARCHAR(50);
+     SELECT overtimename INTO otName FROM tblovertime WHERE (overtimeid=otID);
+     RETURN otName;
+END$$
+DELIMITER ;

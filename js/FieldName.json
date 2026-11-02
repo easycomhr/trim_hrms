@@ -1,0 +1,141 @@
+[{
+        text: 'Mã NV',
+        leaf: true,
+        checked: true
+},{
+        text: 'Bộ phận',
+        leaf: true,
+        checked: false
+},{
+        text: 'Phòng ban',
+        leaf: true,
+        checked: false
+},{
+        text: 'Họ và tên',
+        leaf: true,
+        checked: true
+},{
+        text: 'Biệt danh',
+        leaf: true,
+        checked: false
+},{
+        text: 'Chức danh',
+        leaf: true,
+        checked: false
+},{
+        text: 'Giới tính',
+        leaf: true,
+        checked: true
+},{
+        text: 'Đ/C thường trú',
+        leaf: true,
+        checked: false
+},{
+        text: 'Đ/C tạm trú',
+        leaf: true,
+        checked: false
+},{
+        text: 'CMND',
+        leaf: true,
+        checked: true
+},{
+        text: 'Mã thẻ',
+        leaf: true,
+        checked: true
+},{
+        text: 'Có gia đình',
+        leaf: true,
+        checked: false
+},{
+        text: 'Ngày sinh',
+        leaf: true,
+        checked: true
+},{
+        text: 'Nơi sinh',
+        leaf: true,
+        checked: false
+},{
+        text: 'Quốc tịch',
+        leaf: true,
+        checked: false
+},{
+        text: 'Tình trạng',
+        leaf: true,
+        checked: true
+},{
+        text: 'Khu vực',
+        leaf: true,
+        checked: true
+},{
+        text: 'TK ngân hàng',
+        leaf: true,
+        checked: true
+},{
+        text: 'Ngày vào làm',
+        leaf: true,
+        checked: true
+},{
+        text: 'Ngày KT thử việc',
+        leaf: true,
+        checked: true
+},{
+        text: 'Ngày nghỉ việc',
+        leaf: true,
+        checked: false
+},{
+        text: 'Loại hợp đồng',
+        leaf: true,
+        checked: false
+},{
+        text: 'Số hợp đồng',
+        leaf: true,
+        checked: false
+},{
+        text: 'Ngày kí hợp đồng',
+        leaf: true,
+        checked: false
+},{
+        text: 'Ngày KT hợp đồng',
+        leaf: true,
+        checked: false
+},{
+        text: 'Khối văn phòng',
+        leaf: true,
+        checked: false
+},{
+        text: 'Tiền cơm trưa',
+        leaf: true,
+        checked: false
+},{
+        text: 'ĐT văn phòng',
+        leaf: true,
+        checked: false
+},{
+        text: 'Extension',
+        leaf: true,
+        checked: false
+},{
+        text: 'ĐT di động',
+        leaf: true,
+        checked: false
+},{
+        text: 'Email văn phòng',
+        leaf: true,
+        checked: false
+},{
+        text: 'Mã số thuế',
+        leaf: true,
+        checked: true
+},{
+        text: 'Mã TKKT',
+        leaf: true,
+        checked: false
+},{
+        text: 'Số BHXH',
+        leaf: true,
+        checked: true
+},{
+        text: 'Số BHYT',
+        leaf: true,
+        checked: true
+}]
