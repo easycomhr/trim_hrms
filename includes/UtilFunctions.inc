@@ -3,6 +3,7 @@
 include_once('constant.php');
 include_once('BaseService.php');
 include_once('DBService.php');
+include_once('AttendanceService.php');
 
 if (!function_exists('GetPeriod')){
     include_once('DateFunctions.inc');
@@ -222,133 +223,17 @@ function GetFileName($fullFilePath){
  * 			- Parse and write data to
  */
 function TimeRecorderLogScanner($date) {
+    $scanResult = AttendanceService::scanTimeRecorderLog($date, $date);
 
-    global $db;
-    global $TA_LOG_PATH;
-    global $selectedDatabase;
-   
-
-    $logFilePath = 'C:\Program Files (x86)\MitaProV2\\';
-
-    $fileName = $logFilePath . 'MITACOACCESS.mdb';
-    $stringData = "";
-
-    if(!file_exists($fileName)){
-        $myFile = "E:\\xampp\\htdocs\\trim\\log\\LogProcess.txt";
-        $fh = fopen($myFile, 'a') or die("can't open file office");
-        $stringData = "\n Can not open file  \n";
-        fwrite($fh, $stringData);
-        fclose($fh);
-        //exit();
-        echo '{success:false,msg:"Can not read database file at '.$fileName.'"}';die;
+    if (!$scanResult['success']) {
+        echo json_encode(array(
+            'success' => false,
+            'msg'     => $scanResult['message'],
+            'message' => $scanResult['message'],
+        ));
+        die;
     }
-
-    $db_access = odbc_connect("DRIVER={Microsoft Access Driver (*.mdb)}; DBQ=$fileName", "ADODB.Connection", "Wse@2021!#$", SQL_CUR_USE_ODBC);
-
-    $sqlAccess = "SELECT C.MaChamCong, C.NgayCham, FORMAT(C.GioCham,'hh:mm:ss') AS ATTIME ".
-        "FROM CheckInOut C ".
-        "WHERE FORMAT(C.GioCham,'yyyy-mm-dd')='$date' ".
-        "ORDER BY C.GioCham";
-
-    $resultAccess = odbc_exec($db_access,$sqlAccess);
-
-    $count = 0;
-
-	$sqlUser = "SELECT userid, employeecardid FROM tblusers ".
-        "WHERE  (terminatedate='0000-00-00' OR terminatedate>='$date') AND probationstart<='$date' ".
-        "ORDER BY probationstart DESC ";
-    $listUser = BaseService::pluck($sqlUser, 'userid', 'employeecardid');
-
-    $sqlTALog = " SELECT * FROM `tbltimerecorderlog` WHERE `ondate`='$date' ";
-    $listTALogDB = BaseService::pluck($sqlTALog, 'timerecorderlogid', 'atdatetime');
-
-    $listTALog = array();
-    while($row = odbc_fetch_array($resultAccess)){
-        $cardId = $row['MaChamCong'];
-        $onDate = $date;
-        $direction = 1; //No in out
-        $time = $onDate.' '.$row['ATTIME'];
-
-        $listTALog[] = array(
-            'employeecardid' => $cardId,
-            'ondate' => $onDate,
-            'direction' => $direction,
-            'atdatetime' => $time,
-        );
-
-    }
-
-    $list = array();
-    foreach ($listTALog as $key => $item){
-        $userid = isset($listUser[$item['employeecardid']]) ? $listUser[$item['employeecardid']] : null;
-        $id = isset($listTALogDB[$item['atdatetime']]) ? $listTALogDB[$item['atdatetime']] : null;
-        if(empty($cardId) || !empty($id)){continue;}
-        $item['userid'] = $userid;
-        $list[] = $item;
-    }
-	
-    foreach ($list as $key => $item){
-        DBService::table('tbltimerecorderlog')->insert($item);
-    }
-    $count = count($list);
-	
-	/*
-    while($row = odbc_fetch_array($resultAccess)){
-
-        //$cardId = str_pad($row['MaChamCong'], 5, '0',STR_PAD_LEFT);
-        $cardId = $row['MaChamCong'];
-        $onDate = $date;
-        $direction = 1; //No in out
-        //$time = is_object($row['ATTIME']) ? $row['ATTIME']->format('Y-m-d H:i:s') : '';
-        $time = $row['ATTIME'];
-        $time = $onDate.' '.$row['ATTIME'];
-
-        $sqlUser = "SELECT userid FROM tblusers ".
-            "WHERE employeecardid='$cardId' AND (terminatedate='0000-00-00' OR terminatedate>='$onDate') AND probationstart<='$onDate' ".
-            "ORDER BY probationstart DESC LIMIT 0,1";
-        $resultUser = DB_query($sqlUser, $db);
-
-        if(DB_num_rows($resultUser) <= 0){
-            continue;
-        }
-
-        $rowUser = DB_fetch_array($resultUser);
-        $userId = $rowUser['userid'];
-
-        $sqlCheck = "SELECT COUNT(*) AS total FROM tbltimerecorderlog ".
-            "WHERE ondate='$onDate' AND employeecardid='$cardId' AND atdatetime='$time' AND direction=$direction";
-        $resultCheck = DB_query($sqlCheck,$db);
-        $rowCheck = DB_fetch_array($resultCheck);
-
-        if($rowCheck['total'] == 0){
-
-            $sqlIn = "INSERT INTO tbltimerecorderlog(userid,ondate,atdatetime,employeecardid,direction) " .
-                "VALUES ('$userId','$onDate','$time','$cardId', $direction) ";
-
-            mysqli_query($db,"SET NAMES 'utf8'");
-            $result = mysqli_query($db,$sqlIn, MYSQLI_USE_RESULT);
-
-            if ($result){
-                $count ++;
-            }
-
-        }
-
-    }
-	*/
-
-    //write log for scan
-    $myFile = $TA_LOG_PATH;
-    $fh = fopen($myFile, 'a') or die("can't open file");
-    $stringData .= "\n $selectedDatabase $date: Scaned $count record \n";
-    fwrite($fh, $stringData);
-    fclose($fh);
-    //end write log for scan
-
-    unset($sql);
-    unset($result);
-    unset($count);
-
+    return $scanResult['inserted'];
 }
 
 /**
@@ -380,11 +265,11 @@ function FindInOutTimeRecorderLogByWorkHourEmpty($fromDate, $toDate, $employeeID
     $arrUserIds = BaseService::pluck($sqlTakeCareBaby, 'userid');
 
     //Get data inc
-    //$sqlInc = " SELECT user_id, date FROM tbl_annual_increase_baby WHERE (date BETWEEN '$fromDate' AND '$toDate') ";
+    //$sqlInc = " SELECT userid, date FROM tbl_annual_increase_baby WHERE (date BETWEEN '$fromDate' AND '$toDate') ";
     //$results = BaseService::getList($sqlInc);
     $dataIncBaby = array();
     //foreach ($results as $temp) {
-    //    $dataIncBaby[$temp['user_id'].'_'.$temp['date']] = $temp['increament_hour'];
+    //    $dataIncBaby[$temp['userid'].'_'.$temp['date']] = $temp['increament_hour'];
     //}
 
     $sql =	" SELECT * FROM tbluserworkhours " .
@@ -441,7 +326,7 @@ function FindInOutTimeRecorderLogByWorkHourEmpty($fromDate, $toDate, $employeeID
         $workHour = (int) $interval->format("%H");
         $workHourActual = (int) $interval->format("%H:%i");
         if (in_array($userID, $arrUserIds) && Num($workHour) >= 8 && !isset($dataIncBaby[$userID.'_'.$onDate])) {
-            $sqlInc = "INSERT INTO `tbl_annual_increase_baby`(`user_id`,`increament_hour`,`date`,`work_hour`) VALUES ('$userID',1,'$onDate','$workHourActual')";
+            $sqlInc = "INSERT INTO `tbl_annual_increase_baby`(`userid`,`increament_hour`,`date`,`work_hour`) VALUES ('$userID',1,'$onDate','$workHourActual')";
             DB_query($sqlInc, $db);
         }
 
@@ -1786,7 +1671,7 @@ function writeAnnualLog($userId, $onDate, $changeBy, $changeType, $leaveId, $ann
     global $db;
 
     $sessionUserId = isset($_SESSION['UserID']) ? $_SESSION['UserID'] : 'Auto';
-    $sql = "INSERT INTO tblannual_log(user_id, on_date, change_by, change_type, leave_id, annual_remain, annual_change, annual_after_change, created_user) ".
+    $sql = "INSERT INTO tblannual_log(userid, on_date, change_by, change_type, leave_id, annual_remain, annual_change, annual_after_change, created_user) ".
         "VALUES('$userId', '$onDate', '$changeBy', '$changeType', '$leaveId', '$annualRemain','$annualChange', '$annualAfterChange', '$sessionUserId')";
 
     DB_query($sql, $db);
@@ -1802,8 +1687,8 @@ function getAnnualByMonthArray($month, $year){
     $arrAnnual = array();
 
     while($rowAnnual = DB_fetch_array($resultAnnual)){
-        $arrAnnual[$rowAnnual['user_id']]['start_annual'] = $rowAnnual['start_annual'];
-        $arrAnnual[$rowAnnual['user_id']]['end_annual'] = $rowAnnual['end_annual'];
+        $arrAnnual[$rowAnnual['userid']]['start_annual'] = $rowAnnual['start_annual'];
+        $arrAnnual[$rowAnnual['userid']]['end_annual'] = $rowAnnual['end_annual'];
     }
 
     return $arrAnnual;
