@@ -110,10 +110,10 @@ if($action == 'get'){
 
 }elseif($action == 'insert'){
 
-	$user_id = (isset($_REQUEST['user_id']) and ($_REQUEST['user_id'] != '')) ? $_REQUEST['user_id'] : '0';
+	$userid = (isset($_REQUEST['userid']) and ($_REQUEST['userid'] != '')) ? $_REQUEST['userid'] : '0';
 
 	//Check user exist
-	$sql = "SELECT realname FROM tblusers WHERE userid = '$user_id'";
+	$sql = "SELECT realname FROM tblusers WHERE userid = '$userid'";
 	$result = DB_query($sql,$db);
 
 	if($result && $row = DB_fetch_array($result)){
@@ -125,7 +125,7 @@ if($action == 'get'){
 
 	$insertDate = "0000-00-00";
 
-	$sql = "INSERT INTO tblovertimelist(userid, otdate, totalovertime, overtimeearlytypeid, totalovertime_autocal, overtimelatetypeid) VALUES('$user_id', '$insertDate' , 0, 1, 0, 1)";
+	$sql = "INSERT INTO tblovertimelist(userid, otdate, totalovertime, overtimeearlytypeid, totalovertime_autocal, overtimelatetypeid) VALUES('$userid', '$insertDate' , 0, 1, 0, 1)";
 	$success = DB_query($sql, $db);
 
 	if($success){

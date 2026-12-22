@@ -114,12 +114,12 @@ while ($row = DB_fetch_array($result)) {
 	$beginRow ++;
 }
 
-$objPHPExcel->getActiveSheet()->getStyle("D4:D".($beginRow-1))->getNumberFormat()->setFormatCode('#,##0');
-$objPHPExcel->getActiveSheet()->getStyle("A4:A".($beginRow-1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment :: HORIZONTAL_CENTER);
-$objPHPExcel->getActiveSheet()->getStyle("C4:I".($beginRow-1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment :: HORIZONTAL_CENTER);
-$objPHPExcel->getActiveSheet()->getStyle("A4:F".($beginRow-1))->getBorders()->getAllBorders()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
-
-
+if ($beginRow > $index_data) {
+	$objPHPExcel->getActiveSheet()->getStyle("D4:D".($beginRow-1))->getNumberFormat()->setFormatCode('#,##0');
+	$objPHPExcel->getActiveSheet()->getStyle("A4:A".($beginRow-1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment :: HORIZONTAL_CENTER);
+	$objPHPExcel->getActiveSheet()->getStyle("C4:I".($beginRow-1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment :: HORIZONTAL_CENTER);
+	$objPHPExcel->getActiveSheet()->getStyle("A4:F".($beginRow-1))->getBorders()->getAllBorders()->setBorderStyle(PHPExcel_Style_Border::BORDER_THIN);
+}
 
 $objPHPExcel->getActiveSheet()->setTitle('Salary History');
 $objWriter = PHPExcel_IOFactory :: createWriter($objPHPExcel, 'Excel5');

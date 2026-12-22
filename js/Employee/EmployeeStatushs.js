@@ -51,7 +51,14 @@ Ext.onReady(function(){
 			id: "id",
 			fields: ['id','userstatus']			
        }),
-       autoLoad: false
+       autoLoad: true,
+       listeners: {
+           load: function(){
+               if (grid_al && grid_al.rendered) {
+                   grid_al.getView().refresh();
+               }
+           }
+       }
 	});
 
 	function render_LoadStatus(value){
@@ -76,10 +83,6 @@ Ext.onReady(function(){
 			fields: ['id','userstatusid','userstatusidold',{name:'ondate', type:'date',dateFormat:'Y-m-d'}, 'note']
        }),
        autoLoad: true
-	});
-
-	storeSHE.on('beforeload', function(){   	
-		storeLoadStatus.load();
 	});
 	
 	var cmConfig = new Ext.grid.ColumnModel([{
@@ -141,7 +144,7 @@ Ext.onReady(function(){
 				}
 				
 				if(e.field == 'ondate'){
-					e.value = e.value.dateFormat('Y-m-d')
+					e.value = e.value ? e.value.dateFormat('Y-m-d') : '0000-00-00';
 				}
 
    				conn.request({
@@ -155,9 +158,8 @@ Ext.onReady(function(){
 				success: function(resp,opt) {										
 					e.record.commit();
 					
-					if(e.field=='statusid'){
-						var obj = Ext.util.JSON.decode(resp.responseText);
-						employeeStatusID = obj.userstatus;
+					if(e.field=='userstatusid'){
+						employeeStatusID = e.value;
 					}
 				},
 				failure: function(resp,opt){

@@ -73,11 +73,11 @@ DB_query($sql, $db);
 $sql = "UPDATE tblannualleaves SET userid='$newEmpCode' WHERE userid='$empCode'";
 DB_query($sql, $db);
 
-$sql = "UPDATE tbl_salary_13th SET user_id='$newEmpCode' WHERE user_id='$empCode'";
+$sql = "UPDATE tbl_salary_13th SET userid='$newEmpCode' WHERE userid='$empCode'";
 DB_query($sql, $db);
-$sql = "UPDATE tbl_annual_increase SET user_id='$newEmpCode' WHERE user_id='$empCode'";
+$sql = "UPDATE tbl_annual_increase SET userid='$newEmpCode' WHERE userid='$empCode'";
 DB_query($sql, $db);
-$sql = "UPDATE tbl_annual_by_month SET user_id='$newEmpCode' WHERE user_id='$empCode'";
+$sql = "UPDATE tbl_annual_by_month SET userid='$newEmpCode' WHERE userid='$empCode'";
 DB_query($sql, $db);
 
 $sql = "UPDATE tblusers SET userid='$newEmpCode', probationstart='$onDate' WHERE userid='$empCode'";

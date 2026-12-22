@@ -105,6 +105,7 @@ Ext.onReady(function(){
 					 	},
 					 	success: function(resp,opt){
 					 		fp.getForm().findField('CurrentEmployeeCardID').setValue('');
+					 		employeecardid = '';
 					 		var insert_id = Ext.util.JSON.decode(resp.responseText).id;
 
 					 		var empHis = new employeeCardHistory({id: insert_id,employeecardid: currentEmployeeCardID,fromdate: new Date()});
@@ -722,6 +723,11 @@ Ext.onReady(function(){
             handler: function(){
         		fp.getForm().findField('EmployeeID').setValue(EmployeeID);
 
+        		var countryHidden = fp.getForm().findField('selected_country_id');
+        		if(countryHidden && countryHidden.getValue() == country){
+        			countryHidden.setValue(countryid);
+        		}
+
 				var empcardid = fp.getForm().findField('CurrentEmployeeCardID').getValue();
 
 				fp.getForm().submit({
@@ -729,7 +735,16 @@ Ext.onReady(function(){
 					waitTitle:CONNECTING,
 					waitMsg:SENDING_DATA,
 					success: function(f, a){
-						Ext.getCmp('btnMoveEmployee').enable();
+						var countryCombo = Ext.getCmp('selected_country');
+						if(countryCombo && countryCombo.getRawValue() != ''){
+							country = countryCombo.getRawValue();
+							countryid = countryCombo.getValue();
+						}
+						if(empcardid != ''){
+							Ext.getCmp('btnMoveEmployee').enable();
+						}else{
+							Ext.getCmp('btnMoveEmployee').disable();
+						}
 						msg(INFO, SAVING_DATA_SUCCESS);
 						employeecardid = empcardid;
 					},

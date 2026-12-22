@@ -145,7 +145,7 @@ Ext.onReady(function(){
                 var dateTypeId = Ext.getCmp('date_type').getValue();
 
 
-                window.location.href='ExportEmployee_Data.php?not_work=' + not_work + '&FieldName=' + message + '&user_id='+userId + '&from_date='+fromDate + '&to_date='+toDate + '&date_type='+dateTypeId;
+                window.location.href='ExportEmployee_Data.php?not_work=' + not_work + '&FieldName=' + message + '&userid='+userId + '&from_date='+fromDate + '&to_date='+toDate + '&date_type='+dateTypeId;
             }
         }],
         tbar: new Ext.Panel({

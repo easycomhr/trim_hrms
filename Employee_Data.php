@@ -25,9 +25,9 @@ if($updateFromDate == 'Yes'){
     $result = DB_query($sql,$db);
 
     if(!$result){
-        echo '{success: false, msg:'. $sql. '}';
+        echo '{success: false, msg:'. json_encode($sql). '}';
     }else{
-        echo "{success:true, msg: $sql}";
+        echo '{success:true, msg: '.json_encode($sql).'}';
     }
 
 }
@@ -48,7 +48,7 @@ elseif ($action == 'MoveUpdate'){
     if($result)
         echo '{success:true,id:'.DB_Last_Insert_ID($db, 'tblentrancecards', '').'}';
     else
-        echo '{success:false, msg: '. $sql. '}';
+        echo '{success:false, msg: '. json_encode($sql). '}';
 
 }elseif ($action == 'deleteCard'){
 
@@ -58,9 +58,9 @@ elseif ($action == 'MoveUpdate'){
     $result = DB_query($sql,$db);
 
     if(!$result){
-        echo '{success: false, msg:'. $sql. '}';
+        echo '{success: false, msg:'. json_encode($sql). '}';
     }else{
-        echo "{success:true, msg: $sql}";
+        echo '{success:true, msg: '.json_encode($sql).'}';
     }
 
 }elseif ($action == 'moveCard'){
@@ -78,7 +78,7 @@ elseif ($action == 'MoveUpdate'){
     if($result)
         echo '{success:true,id:'.DB_Last_Insert_ID($db, 'tblentrancecards', '').'}';
     else
-        echo '{success:false, msg: '. $sql. '}';
+        echo '{success:false, msg: '. json_encode($sql). '}';
 
 }elseif ($employeecard == 'true'){
 
@@ -312,8 +312,7 @@ elseif ($action == 'MoveUpdate'){
         if($fullName != '')
             $sql .= " realname = '" . $fullName . "',";
 
-        if($nickName != '')
-            $sql .= " nickname = '" . $nickName ."',";
+        $sql .= " nickname = '" . $nickName ."',";
 
         if($employeeID != '')
             $sql .=	" userid = '" . $employeeID ."',";
@@ -330,20 +329,11 @@ elseif ($action == 'MoveUpdate'){
         if($office != '')
             $sql .=	" officeid = '" . $office ."',";
 
-        if($officePhoneExtension != '')
-            $sql .=	" office_phone = '" . $officePhoneExtension ."',";
-
-        if($extension != '')
-            $sql .=	" extension = '" . $extension ."',";
-
-        if($mobilePhone != '')
-            $sql .=	" mobilephone = '" . $mobilePhone ."',";
-
-        if($officeEmail != '')
-            $sql .=	" companyemail = '" . $officeEmail ."',";
-
-        if($notes != '')
-            $sql .=	" notes = '" . $notes ."',";
+        $sql .=	" office_phone = '" . $officePhoneExtension ."',";
+        $sql .=	" extension = '" . $extension ."',";
+        $sql .=	" mobilephone = '" . $mobilePhone ."',";
+        $sql .=	" companyemail = '" . $officeEmail ."',";
+        $sql .=	" notes = '" . $notes ."',";
 
         if($photopath != '')
             $sql .=	" photopath = '" . $photopath ."',";
@@ -447,7 +437,7 @@ elseif ($action == 'MoveUpdate'){
                 }
 
                 $sqlCheckAnnual = "SELECT * FROM tbl_annual_by_month " .
-                    "WHERE year='$tmpYear' AND month='$tmpMonth' AND user_id='$selectedEmployeeID'";
+                    "WHERE year='$tmpYear' AND month='$tmpMonth' AND userid='$selectedEmployeeID'";
                 $resultCheckAnnual = DB_query($sqlCheckAnnual, $db);
                 $rowCheckAnnual = DB_fetch_array($resultCheckAnnual);
 
@@ -477,12 +467,16 @@ elseif ($action == 'MoveUpdate'){
             $resultStatus = DB_query($sqlStatus, $db);
 
             if(DB_num_rows($resultStatus) == 0){
-                $sqlStatus = "INSERT INTO tbluserstatushistory(userid, ondate, userstatusid) VALUES('$selectedEmployeeID', '$stopDate', $TERMINATE_STATUS_ID)";
+                $sqlStatus = "INSERT INTO tbluserstatushistory(userid, ondate, userstatusid, note) VALUES('$selectedEmployeeID', '$stopDate', $TERMINATE_STATUS_ID, 'Nghỉ việc')";
             }else{
                 $sqlStatus = "UPDATE  tbluserstatushistory SET userstatusid=$TERMINATE_STATUS_ID WHERE userid='$selectedEmployeeID' AND ondate='$stopDate'";
             }
             DB_query($sqlStatus, $db);
+            DB_query("UPDATE tblusers SET userstatusid=$TERMINATE_STATUS_ID WHERE userid='$selectedEmployeeID'", $db);
 
+        }else{
+            DB_query("DELETE FROM tbluserstatushistory WHERE userid='$selectedEmployeeID' AND userstatusid=$TERMINATE_STATUS_ID", $db);
+            DB_query("UPDATE tblusers SET userstatusid=$WORKING_STATUS_ID WHERE userid='$selectedEmployeeID' AND userstatusid=$TERMINATE_STATUS_ID", $db);
         }
 
         echo "{ success: true, msg: ".json_encode($sql).", sql: ".json_encode($sql_position).", isFirstClick: '$isFirstClick'}";
@@ -519,60 +513,27 @@ elseif ($action == 'MoveUpdate'){
     $issuePlacePassport = isset($_POST['IssuePlacePassport'])?$_POST['IssuePlacePassport']:'';
 
     $sql =	" UPDATE tblusers SET birthdate = '".$birthDay. "'" ;
+    $sql .= " ,birthplace = '" . $birthPlace."'";
+    $sql .= " ,religion = '" . $religion."'";
 
-    if($birthPlace != '')
-        $sql .= " ,birthplace = '" . $birthPlace."'";
-
-    if($religion != '')
-        $sql .= " ,religion = '" . $religion."'";
-
-    if($countryID != '')
+    if($countryID != '' && is_numeric($countryID))
         $sql .= " ,countryid = '" . $countryID."'";
 
-    if($homePhone != '')
-        $sql .= " ,homephone = '" . $homePhone."'";
-
-    if($privateEmail != '')
-        $sql .= " ,privateemail = '" . $privateEmail."'";
-
-    if($permanentAddress != '')
-        $sql .= " ,homeaddress = '" . $permanentAddress."'";
-
-    if($tempAddress != '')
-        $sql .= " ,tempaddress = '" . $tempAddress."'";
-
-    if($bankAccountNumber != '')
-        $sql .= " ,bankaccountnumber = '".$bankAccountNumber."'";
-
-    if($empCardId)
-        $sql .= " ,employeecardid='" . $empCardId."'";
-
-    if($idCardNo != '')
-        $sql .= ",idnumber = '" . $idCardNo."'";
-
-    if($issueDateCard != '')
-        $sql .= ",idissuedate = '" . $issueDateCard."'";
-
-    if($issuePlaceCard != '')
-        $sql .= ",idissueplace = '" . $issuePlaceCard."'";
-
-    if($passportNo != '')
-        $sql .= ",passportno = '" . $passportNo."'";
-
-    if($issueDatePassport != '')
-        $sql .= ",passportissuedate = '" . $issueDatePassport."'";
-
-    if($expriedDatePassport != '')
-        $sql .= ",passportexprieddate = '" . $expriedDatePassport."'";
-
-    if($issuePlacePassport != '')
-        $sql .= ",passportissueplace = '" . $issuePlacePassport."'";
-
-    if($taxCode != '')
-        $sql .= ",taxcode = '" .$taxCode."'";
-
-    if($accCode != '')
-        $sql .= ",acc_code = '" .$accCode."'";
+    $sql .= " ,homephone = '" . $homePhone."'";
+    $sql .= " ,privateemail = '" . $privateEmail."'";
+    $sql .= " ,homeaddress = '" . $permanentAddress."'";
+    $sql .= " ,tempaddress = '" . $tempAddress."'";
+    $sql .= " ,bankaccountnumber = '".$bankAccountNumber."'";
+    $sql .= " ,employeecardid='" . $empCardId."'";
+    $sql .= ",idnumber = '" . $idCardNo."'";
+    $sql .= ",idissuedate = '" . $issueDateCard."'";
+    $sql .= ",idissueplace = '" . $issuePlaceCard."'";
+    $sql .= ",passportno = '" . $passportNo."'";
+    $sql .= ",passportissuedate = '" . $issueDatePassport."'";
+    $sql .= ",passportexprieddate = '" . $expriedDatePassport."'";
+    $sql .= ",passportissueplace = '" . $issuePlacePassport."'";
+    $sql .= ",taxcode = '" .$taxCode."'";
+    $sql .= ",acc_code = '" .$accCode."'";
 
     $sql .= " ,married = " . $married;
     $sql .= " ,is_have_baby = " . $is_have_baby;

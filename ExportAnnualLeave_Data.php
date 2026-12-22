@@ -121,7 +121,7 @@ while ($row = DB_fetch_array($result)) {
 	$resultAnnual = DB_query($sqlAnnual, $db);
 	$rowAnnualCur = DB_fetch_array($resultAnnual);
 
-	$sqlAnnual = "SELECT * FROM tbl_annual_by_month WHERE user_id='$userId' AND year=$year AND month=$month";
+	$sqlAnnual = "SELECT * FROM tbl_annual_by_month WHERE userid='$userId' AND year=$year AND month=$month";
 	$resultAnnual = DB_query($sqlAnnual, $db);
 	$rowAnnualMonth = DB_fetch_array($resultAnnual);
 

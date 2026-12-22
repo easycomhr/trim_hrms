@@ -28,7 +28,7 @@ $sql =  "SELECT us.*, posname.companypositionid, tbleave.total_leave, an.annualt
 	"ON us.userid = posname.userid ".
 
 	"LEFT JOIN tblannualleaves an ON an.userid=us.userid AND an.ofyear=$ofYear ".
-	"LEFT JOIN tbl_rate_salary_13th rs ON rs.user_id=us.userid AND rs.year=$ofYear ".
+	"LEFT JOIN tbl_rate_salary_13th rs ON rs.userid=us.userid AND rs.year=$ofYear ".
 
 	"WHERE us.sys=0 AND is_foreigner=0 AND (us.terminatedate='0000-00-00' OR us.terminatedate>='$fromDate') ".
 	"AND us.probationstart<='$toDate' $where ";
@@ -109,14 +109,14 @@ while($row = DB_fetch_array($result)){
 
 	if(Num($netPayment) > 0){
 
-		$sqlCheckExist = "SELECT COUNT(*) AS total FROM tbl_salary_13th WHERE user_id='$userID' AND ofyear=$ofYear";
+		$sqlCheckExist = "SELECT COUNT(*) AS total FROM tbl_salary_13th WHERE userid='$userID' AND ofyear=$ofYear";
 		$resultCheckExist = DB_query($sqlCheckExist,$db);
 		$rowCheckExist = DB_fetch_array($resultCheckExist);
 
 		if(Num($rowCheckExist['total']) == 0){
 
 			$sql = " INSERT INTO `tbl_salary_13th` (".
-				" `ofyear` , `user_id` , `office_id`, `department_id`, `salary`, `senior`, `total_leave`, `total_unpaid_leave`, ".
+				" `ofyear` , `userid` , `office_id`, `department_id`, `salary`, `senior`, `total_leave`, `total_unpaid_leave`, ".
 				" `annual_transfer`, `total_annual`, `month_count`, `calc_rate`, `calc_rate_import`, `total_income`, `tax`, `net_payment`)".
 				" VALUES ( '$ofYear', '$userID', '$officeId', '$departmentId', '$salary', '$senior', '$totalLeave', '$unpaidLeave', ".
 				" '$annualTransfer', '$totalAnnual', '$monthsCalcSal', '$calcRate', '$calcRateImport', '$salary13Month', '$taxAmount', '$netPayment')";
@@ -127,7 +127,7 @@ while($row = DB_fetch_array($result)){
 				" `salary` = '$salary', senior='$senior', total_leave='$totalLeave', total_unpaid_leave='$unpaidLeave', ".
 				" `annual_transfer` = '$annualTransfer', total_annual='$totalAnnual', month_count='$monthsCalcSal', ".
 				" `calc_rate`='$calcRate', `calc_rate_import`='$calcRateImport', `total_income`='$salary13Month', `tax`='$taxAmount', `net_payment`='$netPayment' ".
-				" WHERE user_id='$userID' AND ofyear=$ofYear";
+				" WHERE userid='$userID' AND ofyear=$ofYear";
 
 		}
 

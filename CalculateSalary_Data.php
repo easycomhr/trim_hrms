@@ -148,7 +148,7 @@ if ($store == 'YES'){
             "ON us.userid = posname.userid ".
 
             "LEFT JOIN tblfinaltimesheet fts ON fts.userid=us.userid AND fts.ofmonth='$ofMonth' AND fts.ofyear='$ofYear' ".
-            "LEFT JOIN tbladvance adv ON adv.user_id=us.userid AND adv.ofmonth='$ofMonth' AND adv.ofyear='$ofYear' ".
+            "LEFT JOIN tbladvance adv ON adv.userid=us.userid AND adv.ofmonth='$ofMonth' AND adv.ofyear='$ofYear' ".
 
             "WHERE us.sys=0 AND is_foreigner=0 AND (us.terminatedate='0000-00-00' OR us.terminatedate>='$fromDate') AND us.probationstart<='$toDate' $where ";
 

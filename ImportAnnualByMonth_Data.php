@@ -49,7 +49,7 @@ $sqlCheck = "
 $arrLeave = BaseService::pluck($sqlCheck, 'total_leave', 'userid');
 
 $sqlLeaveHistories = " SELECT * FROM `annual_leave_histories` WHERE `of_year` = '$year' AND `of_month`='$month' ";
-$listLeaveHistories = BaseService::convertKeyData($sqlLeaveHistories, 'user_id');
+$listLeaveHistories = BaseService::convertKeyData($sqlLeaveHistories, 'userid');
 
 $fromDate = $year.'-'.$month.'-01';
 $toDate = $year.'-'.$month.'-'.$lastDay;
@@ -74,7 +74,7 @@ for($rowIndex = 3; $rowIndex <= $numberRow; $rowIndex++){
 
     $data_sheets[$rowIndex] = array(
         'id'                => $id,
-        'user_id'           => $userID,
+        'userid'           => $userID,
         'of_year'           => $year,
         'of_month'          => $month,
         'amount'            => $startAnnual,

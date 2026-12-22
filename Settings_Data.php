@@ -78,8 +78,8 @@ if($action == 'status'){
 
 			$where .= " AND userid NOT IN ('admin','tmadm')";
 
-			if(isset($_REQUEST['user_id']) && $_REQUEST['user_id'] != ''){
-				$where .= " AND userid like '". $_REQUEST['user_id']. "%'";
+			if(isset($_REQUEST['userid']) && $_REQUEST['userid'] != ''){
+				$where .= " AND userid like '". $_REQUEST['userid']. "%'";
 			}
 
 			if(isset($_REQUEST['realname']) && $_REQUEST['realname'] != ''){
@@ -98,8 +98,8 @@ if($action == 'status'){
 
 		if($type=='shiftkeys'){
 
-			if(isset($_REQUEST['user_id']) && $_REQUEST['user_id'] != ''){
-				$where .= " AND us.userid like '". $_REQUEST['user_id']. "%'";
+			if(isset($_REQUEST['userid']) && $_REQUEST['userid'] != ''){
+				$where .= " AND us.userid like '". $_REQUEST['userid']. "%'";
 			}
 
 			if(isset($_REQUEST['department_id']) && Num($_REQUEST['department_id']) != 0){
@@ -220,29 +220,29 @@ if($action == 'status'){
 
 		if($type == 'shiftkeys'){
 
-			$user_id = isset($_REQUEST['userid']) ? $_REQUEST['userid'] : 0;
+			$userid = isset($_REQUEST['userid']) ? $_REQUEST['userid'] : 0;
 			$ofmonth = isset($_REQUEST['ofmonth']) ? $_REQUEST['ofmonth'] : date("m",time());
 			$ofyear = isset($_REQUEST['ofyear']) ? $_REQUEST['ofyear'] : date("Y",time());
-			$master_data['default_value'][0] = $user_id; // index = 0 is userid
+			$master_data['default_value'][0] = $userid; // index = 0 is userid
 			$master_data['default_value'][35] = $ofmonth; // index = 35 is ofmonth
 			$master_data['default_value'][34] = $ofyear; // index = 34 is ofyear
-			$sql_check = "SELECT count(*) total FROM tblusers  where userid = '$user_id'";
+			$sql_check = "SELECT count(*) total FROM tblusers  where userid = '$userid'";
 			$result = DB_query($sql_check,$db);
 
 			if($result && $row = DB_fetch_array($result)){
 
 				if(Num($row['total']) == 0){
-					echo "{success:false, msg: '".$translate['EMPLOYEE_ID']." $user_id ".$translate['DOES_NOT_EXIST']."'}";
+					echo "{success:false, msg: '".$translate['EMPLOYEE_ID']." $userid ".$translate['DOES_NOT_EXIST']."'}";
 					exit;
 				}
 			}
-			$sql_check = "SELECT count(*) total FROM tblshiftkeys t where userid = '$user_id' and ofyear = $ofyear and ofmonth = $ofmonth;";
+			$sql_check = "SELECT count(*) total FROM tblshiftkeys t where userid = '$userid' and ofyear = $ofyear and ofmonth = $ofmonth;";
 			$result = DB_query($sql_check,$db);
 
 			if($result && $row = DB_fetch_array($result)){
 
 				if(Num($row['total']) > 0){
-					echo "{success:false, msg: '".$translate['THE_SHIFT_KEY_OF_EMPLOYEE_ID']." $user_id ".$translate['ALREADY_EXIST']." $ofmonth/$ofyear'}";
+					echo "{success:false, msg: '".$translate['THE_SHIFT_KEY_OF_EMPLOYEE_ID']." $userid ".$translate['ALREADY_EXIST']." $ofmonth/$ofyear'}";
 					exit;
 				}
 			}
@@ -474,20 +474,21 @@ if($action == 'status'){
 
 		$not_work = isset($_REQUEST['not_work'])  ? $_REQUEST['not_work']: 0;
 
-		$where .= " AND sys=0";
+		$where .= " AND us.sys=0";
 
 		if(Num($not_work) == 1){
-			$where .= " AND (terminatedate!='0000-00-00' AND terminatedate<='".date('Y-m-d')."')";
+			$where .= " AND (us.terminatedate!='0000-00-00' AND us.terminatedate IS NOT NULL AND us.terminatedate!='' AND us.terminatedate<='".date('Y-m-d')."')";
 		}else{
-			$where .= " AND (terminatedate='0000-00-00' OR terminatedate>'".date('Y-m-d')."')";
+			$where .= " AND (us.terminatedate='0000-00-00' OR us.terminatedate IS NULL OR us.terminatedate='' OR us.terminatedate>'".date('Y-m-d')."')";
 		}
 
-		if(isset($_REQUEST['user_id']) && $_REQUEST['user_id'] != ''){
-			$where .= " AND us.userid LIKE '%". $_REQUEST['user_id']. "%'";
+		$reqUserId = (isset($_REQUEST['userid']) && $_REQUEST['userid'] != '') ? $_REQUEST['userid'] : ((isset($_REQUEST['userid']) && $_REQUEST['userid'] != '') ? $_REQUEST['userid'] : '');
+		if($reqUserId != ''){
+			$where .= " AND us.userid LIKE '%". $reqUserId . "%'";
 		}
 
 		if(isset($_REQUEST['realname']) && $_REQUEST['realname'] != ''){
-			$where .= " AND realname like '%". $_REQUEST['realname']."%'";
+			$where .= " AND us.realname like '%". $_REQUEST['realname']."%'";
 		}
 
 		if(isset($_REQUEST['department_id']) && Num($_REQUEST['department_id']) != 0){
@@ -496,15 +497,16 @@ if($action == 'status'){
 	}
 	$data = "{success:true";
 
-	$sql = "SELECT us.userid, dp.departmentname, us.birthdate, us.realname, us.nickname, cp.companyposition FROM tblusers us LEFT JOIN tblemployeepositions ep ON us.userid = ep.userid LEFT JOIN tblcompanypositions cp ON ep.companypositionid = cp.companypositionid LEFT JOIN tbldepartments dp ON us.departmentid = dp.departmentid ".  $where;
-	$sql_count = "SELECT count(*) total  FROM tblusers us LEFT JOIN tblemployeepositions ep ON us.userid = ep.userid LEFT JOIN tblcompanypositions cp ON ep.companypositionid = cp.companypositionid LEFT JOIN tbldepartments dp ON us.departmentid = dp.departmentid ". $where;
+	$joinEp = "LEFT JOIN (SELECT ep1.* FROM tblemployeepositions ep1 INNER JOIN (SELECT userid, MAX(employeepositionid) AS max_id FROM tblemployeepositions GROUP BY userid) ep2 ON ep1.employeepositionid = ep2.max_id) ep ON us.userid = ep.userid";
+	$sql = "SELECT us.userid, COALESCE(NULLIF(dp.departmentname, ''), dv.division) AS departmentname, us.birthdate, us.realname, us.nickname, cp.companyposition FROM tblusers us $joinEp LEFT JOIN tblcompanypositions cp ON ep.companypositionid = cp.companypositionid LEFT JOIN tbldepartments dp ON us.departmentid = dp.departmentid LEFT JOIN tbldivisions dv ON us.divisionid = dv.divisionid ".  $where;
+	$sql_count = "SELECT count(*) total  FROM tblusers us $joinEp LEFT JOIN tblcompanypositions cp ON ep.companypositionid = cp.companypositionid LEFT JOIN tbldepartments dp ON us.departmentid = dp.departmentid LEFT JOIN tbldivisions dv ON us.divisionid = dv.divisionid ". $where;
 	//Re-asign field name
 	$master_data['field_list'] = array('departmentname', 'realname','birthdate', 'nickname', 'companyposition');
 	//echo $sql;
-	$sort = !isset($_REQUEST['sort'])? 'userid' : $_REQUEST['sort'];
+	$sort = !isset($_REQUEST['sort'])? 'us.userid' : $_REQUEST['sort'];
 
-	if($sort == 'id')
-		$sort = 'userid';
+	if($sort == 'id' || $sort == 'userid')
+		$sort = 'us.userid';
 	$dir = (isset($_REQUEST['dir']))? $_REQUEST['dir'] : 'ASC';
 
 	if($sort != '')
@@ -555,10 +557,10 @@ if($action == 'status'){
 
 }elseif($action == 'debug'){
 
-	$user_id =  (isset($_REQUEST['user_id']) && $_REQUEST['user_id'] != '') ? $_REQUEST['user_id'] : '-1';
+	$userid =  (isset($_REQUEST['userid']) && $_REQUEST['userid'] != '') ? $_REQUEST['userid'] : '-1';
 	$date =  (isset($_REQUEST['date']) && $_REQUEST['date'] != '') ? $_REQUEST['date'] : '';
 
-	$sql = "SELECT getUserData('$user_id', '$date')";
+	$sql = "SELECT getUserData('$userid', '$date')";
 	$result =  DB_query($sql,$db);
 
 	if($row = DB_fetch_row($result)){
@@ -571,9 +573,9 @@ if($action == 'status'){
 
 }elseif($action == 'getname'){
 
-	$user_id =  (isset($_REQUEST['user_id']) && $_REQUEST['user_id'] != '') ? $_REQUEST['user_id'] : '-1';
+	$userid =  (isset($_REQUEST['userid']) && $_REQUEST['userid'] != '') ? $_REQUEST['userid'] : '-1';
 
-	$sql = "SELECT realname FROM tblusers WHERE userid ='$user_id' limit 1;";
+	$sql = "SELECT realname FROM tblusers WHERE userid ='$userid' limit 1;";
 	$result =  DB_query($sql,$db);
 	$data = "{success:false, msg: '".$translate['EMPLOYEE_ID']." ".$translate['DOES_NOT_EXIST']."'}";
 
@@ -588,9 +590,9 @@ if($action == 'status'){
 
 }if($action == 'getstatus'){
 
-	$user_id = (isset($_REQUEST['user_id']) && $_REQUEST['user_id'] != '') ? $_REQUEST['user_id'] : '-1';
+	$userid = (isset($_REQUEST['userid']) && $_REQUEST['userid'] != '') ? $_REQUEST['userid'] : '-1';
 
-	$sql = "select userstatus from tbluserstatus ust left join tblusers us ON ust.userstatusid = us.userstatusid WHERE userid = '$user_id' limit 1;";
+	$sql = "select userstatus from tbluserstatus ust left join tblusers us ON ust.userstatusid = us.userstatusid WHERE userid = '$userid' limit 1;";
 	$result =  DB_query($sql,$db);
 	$data = "{success:false, msg: '".$translate['EMPLOYEE_ID']." ".$translate['DOES_NOT_EXIST']."'}";
 

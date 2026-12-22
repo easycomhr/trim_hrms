@@ -125,7 +125,7 @@ Ext.onReady(function(){
 					var update_id = e.record.id;
 					var post_data = e.value;
 					if(e.field == 'workfrom' || e.field == 'workto'){
-						post_data = e.value.dateFormat('Y-m-d');
+						post_data = e.value ? e.value.dateFormat('Y-m-d') : '0000-00-00';
 					}
 					if(insert_id == update_id){
 						update_id = new_inser_id;

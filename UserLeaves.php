@@ -6,14 +6,14 @@ include_once('includes/session.inc');
 $title = _('Employee Leave');
 include_once('includes/xheader.inc');
 
-$user_id = $_SESSION['UserID'];
-if($user_id != 'admin' && $user_id != '10049' && $user_id != '11644'){
+$userid = $_SESSION['UserID'];
+if($userid != 'admin' && $userid != '10049' && $userid != '11644'){
 	$sql = 'SELECT applicationresourceid FROM tblapplicationresources WHERE filename="ShiftAssignmentbyDept.php"';
 	$result = DB_query($sql, $db);
 	$row = DB_fetch_array($result);
 	DB_free_result($result);
 	$resourceid = $row['applicationresourceid'];
-	$sql = "SELECT COUNT(*) total FROM tblemployeeactions WHERE userid='$user_id' AND applicationresourceid=$resourceid";
+	$sql = "SELECT COUNT(*) total FROM tblemployeeactions WHERE userid='$userid' AND applicationresourceid=$resourceid";
 	$result = DB_query($sql, $db);
 	$row = DB_fetch_array($result);
 	DB_free_result($result);
@@ -23,7 +23,7 @@ if($user_id != 'admin' && $user_id != '10049' && $user_id != '11644'){
 		include_once('includes/xfooter.inc');
 		exit();
 	}else{
-		$sql = "SELECT actionname FROM tblactions WHERE actionid IN(SELECT actionid FROM tblemployeeactions WHERE userid='$user_id' AND applicationresourceid=$resourceid)";
+		$sql = "SELECT actionname FROM tblactions WHERE actionid IN(SELECT actionid FROM tblemployeeactions WHERE userid='$userid' AND applicationresourceid=$resourceid)";
 		$result = DB_query($sql, $db);
 		$row = DB_fetch_array($result);
 		DB_free_result($result);

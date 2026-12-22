@@ -335,17 +335,17 @@ if(Num($_SESSION['groupAction']) == 43 || Num($_SESSION['IsSysAdmin']) == 1){
 		if(isset($rowStatus['userstatus']) && $rowStatus['userstatus'] != '')
 			echo 'var employeeStatus="'.$rowStatus['userstatus'].'";';
 		else
-			echo 'var employeeStatus;';
+			echo 'var employeeStatus="";';
 
 		if(isset($rowStatus['userstatusid']) && $rowStatus['userstatusid'] != '')
 			echo 'var employeeStatusID="'.$rowStatus['userstatusid'].'";';
 		else
-			echo 'var employeeStatusID;';
+			echo 'var employeeStatusID="";';
 
-		if(isset($rowStatus['ondate']) && $rowStatus['ondate'] != '')
-			echo 'var fromDateStatus="'.$rowStatus['ondate'].'";';
+		if(isset($rowStatus['ondate']) && $rowStatus['ondate'] != '' && $rowStatus['ondate'] != '0000-00-00')
+			echo 'var fromDateStatus="'.ConvertSQLDateToUserDate($rowStatus['ondate']).'";';
 		else
-			echo 'var fromDateStatus;';
+			echo 'var fromDateStatus="";';
 
 		$sql =	" SELECT us.*, off.officename, dp.departmentname, ga.groupname, divi.division, co.country " .
 			" FROM tblusers us ".
@@ -371,20 +371,24 @@ if(Num($_SESSION['groupAction']) == 43 || Num($_SESSION['IsSysAdmin']) == 1){
 			$officename = isset($row['officename']) ? $row['officename'] : '';
 			echo 'var userid="'.$row['userid'].'";';
 			echo 'var groupName="'.$row['groupname'].'";';
-			echo 'var departmentid'.((isset($row['departmentid']) && Num($row['departmentid']) != 1)? '='.$row['departmentid'] : '').';';
+			echo 'var departmentid='.((isset($row['departmentid']) && $row['departmentid'] != '' && Num($row['departmentid']) != 0)? '"'.$row['departmentid'].'"' : '""').';';
 			echo 'var departmentname="'.$departmentname.'";';
 			$divisionID =  isset($row['divisionid']) ? $row['divisionid'] : '';
 			if($divisionID != ''){
-				echo 'var divisionid = '.$divisionID.';';
+				echo 'var divisionid = "'.$divisionID.'";';
+			}else{
+				echo 'var divisionid = "";';
 			}
 			echo 'var division="'.$division.'";';
-			echo 'var officeid'.(isset($row['officeid']) ? '='.$row['officeid'] : '').';';
+			echo 'var officeid='.((isset($row['officeid']) && $row['officeid'] != '') ? '"'.$row['officeid'].'"' : '""').';';
 			echo 'var officename="'.$officename.'";';
 			$olduserid = (isset($row['olduserid']) ? $row['olduserid'] : '');
 			echo "var oldUserID='".$olduserid."';";
 
 
-			echo 'var positionid'.((isset($row['companypositionid']) && Num($row['companypositionid']) != 0) ? '='.$row['companypositionid'] : '').';';
+			if(isset($row['companypositionid']) && Num($row['companypositionid']) != 0){
+				echo 'positionid="'.$row['companypositionid'].'";';
+			}
 			echo 'var realname="'.$row['realname'].'"'.';';
 			echo 'var nickname="'.$row['nickname'].'"'.';';
 			echo 'var religion="'.$row['religion'].'";';
@@ -411,20 +415,21 @@ if(Num($_SESSION['groupAction']) == 43 || Num($_SESSION['IsSysAdmin']) == 1){
 			echo 'var notes='. json_encode($row['notes']).';';
 
 			$terDate = isset($row['terminatedate']) ? $row['terminatedate'] : '';
-			$terDate = ($terDate == '0000-00-00') ? '' : $terDate;
+			$terDate = ($terDate == '0000-00-00' || $terDate == '') ? '' : ConvertSQLDateToUserDate($terDate);
 
 			echo 'var terDate = "'.$terDate.'";';
-			echo 'var joinDate = "'.$row['probationstart'].'";';
+			$joinDateVal = ($row['probationstart'] != '0000-00-00' && $row['probationstart'] != '') ? ConvertSQLDateToUserDate($row['probationstart']) : '';
+			echo 'var joinDate = "'.$joinDateVal.'";';
 
-			$permanentDate = $row['probationend'] != '0000-00-00' ? $row['probationend'] : '';
+			$permanentDate = ($row['probationend'] != '0000-00-00' && $row['probationend'] != '') ? ConvertSQLDateToUserDate($row['probationend']) : '';
 			echo 'var permanentDate = "'.$permanentDate.'";';
 
-			$seniorDate = $row['senior_date'] != '0000-00-00' && $row['senior_date'] != '' ? $row['senior_date'] : '';
+			$seniorDate = ($row['senior_date'] != '0000-00-00' && $row['senior_date'] != '') ? ConvertSQLDateToUserDate($row['senior_date']) : '';
 			echo 'var seniorDate = "'.$seniorDate.'";';
 			echo 'var taxCode = "'.$row['taxcode'].'";';
 
 			//tab personal info
-			if ($row['birthdate'] != '0000-00-00')
+			if ($row['birthdate'] != '0000-00-00' && $row['birthdate'] != '')
 				$birthDate = ConvertSQLDateToUserDate($row['birthdate']);
 			else
 				$birthDate = "";
@@ -452,15 +457,15 @@ if(Num($_SESSION['groupAction']) == 43 || Num($_SESSION['IsSysAdmin']) == 1){
 			$idcardissueplace = isset($row['idissueplace'])?$row['idissueplace']:'';
 
 			echo 'var idcardinfo="'.$idcardno.'";';
-			$idcardissueddate = ($idcardissueddate == '0000-00-00') ? '' : $idcardissueddate;
+			$idcardissueddate = ($idcardissueddate == '0000-00-00' || $idcardissueddate == '') ? '' : ConvertSQLDateToUserDate($idcardissueddate);
 			echo 'var issue_date_card="'.$idcardissueddate.'";';
 			echo 'var issue_place_card="'.$idcardissueplace.'";';
 
 			$passportNo = isset($row['passportno'])?$row['passportno']:'';
 			$issueDatePassport = isset($row['passportissuedate'])?$row['passportissuedate']:'';
-			$issueDatePassport = ($issueDatePassport == '0000-00-00') ? '' : $issueDatePassport;
+			$issueDatePassport = ($issueDatePassport == '0000-00-00' || $issueDatePassport == '') ? '' : ConvertSQLDateToUserDate($issueDatePassport);
 			$expriedDatePassport = isset($row['passportexprieddate'])?$row['passportexprieddate']:'';
-			$expriedDatePassport = ($expriedDatePassport == '0000-00-00') ? '' : $expriedDatePassport;
+			$expriedDatePassport = ($expriedDatePassport == '0000-00-00' || $expriedDatePassport == '') ? '' : ConvertSQLDateToUserDate($expriedDatePassport);
 			$issuePlacePassport = isset($row['passportissueplace'])?$row['passportissueplace']:'';
 
 			echo 'var passport_no="'.$passportNo.'";';
@@ -632,7 +637,9 @@ if(Num($_SESSION['groupAction']) == 43 || Num($_SESSION['IsSysAdmin']) == 1){
 					{contentEl:'salary', id:'salary',title: SALARY_HISTORIES, disabled : !isSalary,
 						listeners: {
 							beforeshow : function(){
-								Ext.getCmp('gridWorkHistory').getStore().reload();
+								if(Ext.getCmp('gridSalaryHistory')){
+									Ext.getCmp('gridSalaryHistory').getStore().reload();
+								}
 							}
 
 						}

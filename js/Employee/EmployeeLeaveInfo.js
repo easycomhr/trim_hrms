@@ -68,6 +68,7 @@ Ext.onReady(function(){
 	    });
 	var leaveinfo = Ext.data.Record.create([
 			'id',
+			'leavedate',
 			'leavefrom',
 			'leaveto',
 			'leaveamount',
@@ -107,7 +108,9 @@ Ext.onReady(function(){
 		sortInfo:{field:'leavetype', direction:'ASC'},
 		listeners: {
 			load: function(store, records, options){
-				grid_leave.render('editor-leaveinfo');
+				if (grid_leave && grid_leave.rendered) {
+					grid_leave.getView().refresh();
+				}
 			}
 		}
     });
@@ -189,6 +192,7 @@ Ext.onReady(function(){
     	title: '',
         store: store,
         cm: cm,
+        renderTo: 'editor-leaveinfo',
         width:727,
         height:393,
         frame:true,
@@ -212,7 +216,7 @@ Ext.onReady(function(){
 					var update_id = e.record.id;
 
 					if(e.field == 'leavedate'){
-						e.value = e.value.dateFormat('Y-m-d');
+						e.value = e.value ? e.value.dateFormat('Y-m-d') : '0000-00-00';
 					}else{
 						e.value =  e.value;
 					}
@@ -269,7 +273,7 @@ Ext.onReady(function(){
 						Ext.Msg.show({
 							title: CONFIRM_DELETE, 
 							buttons: Ext.MessageBox.YESNO,
-							msg: ARE_YOU_SURE_TO_DELETE_THE+' '+LEAVE_INFO+' '+ sel.data.leavedate ? sel.data.leavedate.dateFormat(date_format_string) : '' + '?',
+							msg: ARE_YOU_SURE_TO_DELETE_THE+' '+LEAVE_INFO+' '+ (sel.data.leavedate ? sel.data.leavedate.dateFormat(date_format_string) : '') + '?',
 							fn: function(btn){
 								if (btn == 'yes'){
 									 //grid_leave.getStore().remove(sel);
@@ -282,6 +286,7 @@ Ext.onReady(function(){
 									 	},
 									 	success: function(resp,opt){
 									 		grid_leave.getStore().remove(sel);
+									 		grid_leave.bottomToolbar.items.get('add_leaveinfo').enable();
 									 	},
 									 	failure: function(resp,opt){
 									 		Ext.Msg.alert(ERROR, UNABLE_TO_DELETE+' '+LEAVE_INFO);
@@ -367,7 +372,7 @@ Ext.onReady(function(){
 							addnew = true;
 							new_inser_id = insert_id;
 							
-							var newleaveinfo = new leaveinfo({id: insert_id, leavedate: '',leaveamount:'8',leavetypeid:'1', comment: '',approved:''})
+							var newleaveinfo = new leaveinfo({id: insert_id, leavedate: new Date(),leaveamount:'8',leavetypeid:'1', comment: '',approved:false})
 							insert_id = newleaveinfo.id;
 	
 							grid_leave.getStore().insert(grid_leave.getStore().getCount(), newleaveinfo);
@@ -403,6 +408,7 @@ Ext.onReady(function(){
 								 	},
 								 	success: function(resp,opt){
 								 		grid_leave.getStore().remove(sel);
+								 		grid_leave.bottomToolbar.items.get('add_leaveinfo').enable();
 								 	},
 								 	failure: function(resp,opt){
 								 		Ext.Msg.alert(ERROR, UNABLE_TO_DELETE+' '+LEAVE_INFO);

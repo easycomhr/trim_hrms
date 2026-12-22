@@ -62,7 +62,7 @@ Ext.onReady(function(){
 					Ext.Msg.show({
 						title: 'Confirm delete',
 						buttons: Ext.MessageBox.YESNO,
-						msg: 'Are you sure to delete Config ' + sel.data.confname + '?',
+						msg: 'Are you sure to delete file ' + sel.data.filename + '?',
 						fn: function(btn){
 							if (btn == 'yes'){
 								var conn = new Ext.data.Connection();
@@ -77,7 +77,7 @@ Ext.onReady(function(){
 										grid_cv.getStore().remove(sel);
 									},
 									failure: function(resp,opt){
-										Ext.Msg.alert('Error', 'Unable to delete config');
+										Ext.Msg.alert('Error', 'Unable to delete file');
 									}
 								});
 							}

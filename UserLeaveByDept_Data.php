@@ -187,12 +187,12 @@ if($action == 'get'){
 	}
 }elseif($action == 'insert'){
 
-	$user_id = (isset($_REQUEST['user_id']) and ($_REQUEST['user_id'] != '')) ? $_REQUEST['user_id'] : '0';
+	$userid = (isset($_REQUEST['userid']) and ($_REQUEST['userid'] != '')) ? $_REQUEST['userid'] : '0';
 	$today = '0000-00-00';
 	$currentDate = date('Y-m-d');
 
 	//Check user exist
-	$sql = "SELECT count(*) AS total FROM tblusers WHERE userid = '$user_id'";
+	$sql = "SELECT count(*) AS total FROM tblusers WHERE userid = '$userid'";
 	$result = DB_query($sql,$db);
 
 	if($result && $row = DB_fetch_array($result)){
@@ -202,13 +202,13 @@ if($action == 'get'){
 		}
 	}
 
-	$sql = "INSERT INTO tbluserleaves(userid, register_date, leavedate, leavetypeid, leaveamount) VALUES('$user_id', '$currentDate', '$today', 4, 8)";
+	$sql = "INSERT INTO tbluserleaves(userid, register_date, leavedate, leavetypeid, leaveamount) VALUES('$userid', '$currentDate', '$today', 4, 8)";
 	$result = DB_query($sql,$db);
 
 	if($result){
 
 		$userLeaveId = DB_Last_Insert_ID($db, 'tbluserleaves', '');
-		$sql = "SELECT realname FROM tblusers WHERE userid = '$user_id'";
+		$sql = "SELECT realname FROM tblusers WHERE userid = '$userid'";
 		$result1 = DB_query($sql,$db);
 		$user_real_name = '';
 		$row = DB_fetch_array($result1);

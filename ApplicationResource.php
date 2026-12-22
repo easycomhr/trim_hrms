@@ -73,7 +73,7 @@ var YOU_DO_NOT_HAVE_PERMISSION_TO_USE_THIS_FUNCTION = '".$translate['YOU_DO_NOT_
 $title = $translate['FUNCTION_MANAGEMENT'];
 include_once('includes/xheader.inc');
 
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 
 $fileName = "ApplicationResource.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);

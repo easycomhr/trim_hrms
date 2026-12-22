@@ -66,7 +66,7 @@ for ($j = 2; $j <= $numberRow; $j++){
 	//DB_query($sql, $db);
 
 	$sqlCheck = "SELECT * FROM tbl_annual_by_month ".
-		"WHERE user_id='$userId' AND year=2020 AND month=12";
+		"WHERE userid='$userId' AND year=2020 AND month=12";
 	$resultCheck = DB_query($sqlCheck, $db);
 	$rowCheck = DB_fetch_array($resultCheck);
 
@@ -76,15 +76,15 @@ for ($j = 2; $j <= $numberRow; $j++){
 		echo $userId;die;
 	}
 	$sqlCheck = "SELECT * FROM tbl_annual_by_month ".
-		"WHERE user_id='$userId' AND year=2021 AND month=1";
+		"WHERE userid='$userId' AND year=2021 AND month=1";
 	$resultCheck = DB_query($sqlCheck, $db);
 
 	if(DB_num_rows($resultCheck) == 0){
-		$sql = "INSERT INTO tbl_annual_by_month (user_id, year, month, start_annual) ".
+		$sql = "INSERT INTO tbl_annual_by_month (userid, year, month, start_annual) ".
 			"VALUES('$userId', 2021, 1, $actualAnnual)";
 	}else{
 		$sql = "UPDATE tbl_annual_by_month SET start_annual=$actualAnnual ".
-			"WHERE user_id='$userId' AND year=2021 AND month=1";
+			"WHERE userid='$userId' AND year=2021 AND month=1";
 	}
 
 	DB_query($sql, $db);
@@ -217,7 +217,7 @@ for ($j = 2; $j <= $numberRow; $j++){
 
     $advance = $objPHPExcel->getActiveSheet()->getCell('B'.$j)->getvalue();
 
-    $sql = "INSERT INTO tbladvance(user_id,ofmonth,ofyear,advance) VALUES('$userId',$month,$year,$advance)";
+    $sql = "INSERT INTO tbladvance(userid,ofmonth,ofyear,advance) VALUES('$userId',$month,$year,$advance)";
     $result = DB_query($sql,$db);
 
     if ($result){

@@ -107,16 +107,16 @@ if ($exportBy == 'EmployeeID'){
 }
 
 $sql = " SELECT s13th.*, us.acc_code, us.bankaccountnumber, us.realname FROM tbl_salary_13th s13th".
-	" LEFT JOIN tblusers us ON us.userid=s13th.user_id ".
+	" LEFT JOIN tblusers us ON us.userid=s13th.userid ".
 	" WHERE ofyear='".$year."' $cond ".
-	" ORDER BY user_id";
+	" ORDER BY userid";
 
 $result = DB_query($sql,$db);
 $rowcount = DB_num_rows($result);
 
 while($row = DB_fetch_array($result)){
 	//header
-	$userId = $row['user_id'];
+	$userId = $row['userid'];
 
 	$objPHPExcel->getActiveSheet()->getStyle('A'.$beginRow)->getFont()->setItalic(true);
 	$objPHPExcel->getActiveSheet()->setCellValue('A'.$beginRow, "$isBranch Công ty TNHH Shimada Shoji (Việt Nam) $officeText");

@@ -173,7 +173,7 @@ Ext.onReady(function(){
 		loadMask : true,
         listeners: {
        		afteredit: function(e){
-       			if(e.field == 'obtaineddate' && e.value.dateFormat('Y-m-d') == ''){
+       			if(e.field == 'obtaineddate' && (!e.value || e.value.dateFormat('Y-m-d') == '')){
        				Ext.Msg.alert(ERROR, DATA_NOT_EMPTY);
 					e.record.reject();
        			}else{
@@ -181,7 +181,7 @@ Ext.onReady(function(){
        				var conn = new Ext.data.Connection();
 					var update_id = e.record.id;
 					if(e.field == 'obtaineddate'){
-						post_data = e.value.dateFormat('Y-m-d');
+						post_data = e.value ? e.value.dateFormat('Y-m-d') : '0000-00-00';
 					}else{
 						post_data = e.value;
 					}	

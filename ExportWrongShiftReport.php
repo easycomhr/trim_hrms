@@ -18,7 +18,7 @@ echo
 
 $title = $translate['WRONG_SHIFT_REPORT'];
 include_once('includes/xheader.inc');
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "ExportWrongShiftReport.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 

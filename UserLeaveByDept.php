@@ -50,7 +50,7 @@ echo
 $title = $translate['USER_LEAVE'];
 include_once('includes/xheader.inc');
 
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "UserLeaveByDept.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 
@@ -73,7 +73,7 @@ $date_format_string = isset($_SESSION['DefaultDateFormat']) ? $_SESSION['Default
 	</center>
 <script type="text/javascript">
 	var readOnly = <?php echo ($read_only ? 'true' : 'false');?>;
-	var user_id = '<?php echo $user_id; ?>';
+	var userid = '<?php echo $userid; ?>';
 	var date_format_string = '<?php echo $date_format_string;?>';
 	var approved = <?php echo $approve;?>;
 	var singleSelect = <?php echo ((isset($SingleSelect) && $SingleSelect) ? 'true' : 'false');?>;

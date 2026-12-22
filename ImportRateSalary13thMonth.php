@@ -28,7 +28,7 @@ echo
 
 $title = 'Import tỉ lệ lương tháng 13';
 include_once('includes/xheader.inc');
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "ImportRateSalary13thMonth.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 

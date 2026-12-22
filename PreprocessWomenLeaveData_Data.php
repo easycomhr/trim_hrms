@@ -32,9 +32,9 @@ $sqlUserLeave = " SELECT sum(leaveamount) as total_leave_hours, userid FROM `tbl
 $sqlUserLeaveInMonth = " SELECT sum(leaveamount) as total_leave_hours, userid FROM `tbluserleaves` WHERE leavetypeid = $WOMAN_LEAVE_TYPE_ID AND approved = 1 AND leavedate >= '$fromDate' AND leavedate <= '$toDate' ";
 
 if($employeeID != ""){
-    $sqlLeaveHistoryPre .= " AND user_id = '$employeeID' ";
-    $sqlLeaveHistory .= " AND user_id = '$employeeID' ";
-    $sqlLeave .= " AND user_id = '$employeeID' ";
+    $sqlLeaveHistoryPre .= " AND userid = '$employeeID' ";
+    $sqlLeaveHistory .= " AND userid = '$employeeID' ";
+    $sqlLeave .= " AND userid = '$employeeID' ";
     $sqlUserLeave .= " AND userid = '$employeeID' ";
     $sqlUserLeaveInMonth .= " AND userid = '$employeeID' ";
     $sqlUser .= " AND userid = '$employeeID' ";
@@ -42,9 +42,9 @@ if($employeeID != ""){
 
 $sqlUserLeave .= " GROUP BY userid ";
 
-$listLeaveHistoryPre = BaseService::convertKeyData($sqlLeaveHistoryPre, 'user_id');
-$listLeaveHistory = BaseService::convertKeyData($sqlLeaveHistory, 'user_id');
-$listLeave = BaseService::convertKeyData($sqlLeave, 'user_id');
+$listLeaveHistoryPre = BaseService::convertKeyData($sqlLeaveHistoryPre, 'userid');
+$listLeaveHistory = BaseService::convertKeyData($sqlLeaveHistory, 'userid');
+$listLeave = BaseService::convertKeyData($sqlLeave, 'userid');
 $listUserLeave = BaseService::convertKeyData($sqlUserLeave, 'userid');
 $listUserLeaveInMonth = BaseService::convertKeyData($sqlUserLeaveInMonth, 'userid');
 $listUser = BaseService::getList($sqlUser);
@@ -56,17 +56,17 @@ $count = 0;
 
 foreach ($listUser as $user){
 
-    $user_id = $user['userid'];
+    $userid = $user['userid'];
     $probation_start = $user['probationstart'];
     $objProbationStart = new DateTime($probation_start);
     $date_probationstart = (int)$objProbationStart->format('d');
 
-    $leave_history_pre = isset($listLeaveHistoryPre[$user_id]) ? $listLeaveHistoryPre[$user_id] : null;
-    $id = isset($listLeave[$user_id]['id']) ? $listLeave[$user_id]['id'] : null;
+    $leave_history_pre = isset($listLeaveHistoryPre[$userid]) ? $listLeaveHistoryPre[$userid] : null;
+    $id = isset($listLeave[$userid]['id']) ? $listLeave[$userid]['id'] : null;
 
     if(empty($leave_history_pre)){
         $leave_history_pre = DBService::table('women_annual_leave_histories')->insert(array(
-            'user_id' => $user_id,
+            'userid' => $userid,
             'of_year' => $preYear,
             'of_month' => $preMonth,
             'note' => 'Created by process',
@@ -84,17 +84,17 @@ foreach ($listUser as $user){
     $total_increase =  0.1875;
     $total_increase =  1.5;
 
-    $total_leave_hours = isset($listUserLeave[$user_id]['total_leave_hours']) ? $listUserLeave[$user_id]['total_leave_hours'] : 0;
+    $total_leave_hours = isset($listUserLeave[$userid]['total_leave_hours']) ? $listUserLeave[$userid]['total_leave_hours'] : 0;
     $total_leave_amount = round(Num($total_leave_hours) / 8, 4);
 
-    $total_leave_hours_in_month = isset($listUserLeaveInMonth[$user_id]['total_leave_hours']) ? $listUserLeaveInMonth[$user_id]['total_leave_hours'] : 0;
+    $total_leave_hours_in_month = isset($listUserLeaveInMonth[$userid]['total_leave_hours']) ? $listUserLeaveInMonth[$userid]['total_leave_hours'] : 0;
     $total_leave_amount_in_month = round(Num($total_leave_hours_in_month) / 8, 4);
 
-    $leave_history = isset($listLeaveHistory[$user_id]) ? $listLeaveHistory[$user_id] : null;
+    $leave_history = isset($listLeaveHistory[$userid]) ? $listLeaveHistory[$userid] : null;
 	
     if(empty($leave_history)){
         $leave_history = DBService::table('women_annual_leave_histories')->insert(array(
-            'user_id'       => $user_id,
+            'userid'       => $userid,
             'of_year'       => $ofYear,
             'of_month'      => $ofMonth,
             'amount'        => Num($pre_remain) + $total_increase, // Lũy kế tháng hiện tại = tồn cuối tháng trước + tăng trong tháng
@@ -123,7 +123,7 @@ foreach ($listUser as $user){
         ), 'id');
     }else{
         DBService::table('women_annual_leaves')->insert(array(
-            'user_id'       => $user_id,
+            'userid'       => $userid,
             'of_year'       => $ofYear,
             'amount'        => $amount,
             'remain'        => $remain,

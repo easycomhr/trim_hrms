@@ -2,7 +2,7 @@
 include_once('includes/session.inc');
 $title = _('Quản lý phép năm ph nữ');
 include_once('includes/xheader.inc');
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 
 $date_format_string = isset($_SESSION['DefaultDateFormat']) ? $_SESSION['DefaultDateFormat'] : 'd/m/Y';
 $fileName = 'WomanAnnualLeaveByMonth.php';
@@ -19,7 +19,7 @@ $approve = $authorization['Approval'];
 <script type="text/javascript">
 	var readOnly = <?php echo $readOnly ? 'true' : 'false';?>;
 	var approved = <?php echo $approve ? 'true' : 'false';?>;
-	var user_id = '<?php echo $user_id; ?>';
+	var userid = '<?php echo $userid; ?>';
 	var date_format_string = '<?php echo $date_format_string;?>';
     var currentMonth = "<?php echo date('m');?>";
 </script>

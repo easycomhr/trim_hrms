@@ -6,7 +6,7 @@ include 'includes/PHPExcel/Classes/PHPExcel/IOFactory.php';
 
 $fromDate = (isset($_REQUEST['from_date'])) ? $_REQUEST['from_date'] : '';
 $toDate = (isset($_REQUEST['to_date'])) ? $_REQUEST['to_date'] : '';
-$employeeID = (isset($_REQUEST['user_id'])) ? $_REQUEST['user_id'] : '';
+$employeeID = (isset($_REQUEST['userid'])) ? $_REQUEST['userid'] : '';
 $departmentId = (isset($_REQUEST['department_id'])) ? $_REQUEST['department_id'] : '';
 $contractID = isset($_REQUEST['contract_id']) ? $_REQUEST['contract_id'] : '';
 $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : '';

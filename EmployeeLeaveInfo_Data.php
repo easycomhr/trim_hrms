@@ -50,21 +50,22 @@ if($action == 'get'){
 	$result = DB_query($sql,$db);
 	
 	if(!$result){
-		echo '{success:'. $sql. '}';
+		echo '{success:false, msg: '. json_encode($sql). '}';
 	}else{
-		echo '{success:true, msg:"'.$sql.'"}';
+		echo '{success:true, msg: '. json_encode($sql). '}';
 	}
 
 }else if($action == 'insert'){
 
 	$onDate = date('Y-m-d');
-	$sql = "INSERT INTO tbluserleaves(userid, leavedate, leavetypeid, leaveamount) VALUES('".$employeeID."','$onDate', $ANNUAL_LEAVE_ID, 8)";
+	$annualLeaveId = isset($ANNUAL_LEAVE_ID) ? $ANNUAL_LEAVE_ID : (isset($ANNUAL_LEAVE_TYPE_ID) ? $ANNUAL_LEAVE_TYPE_ID : 1);
+	$sql = "INSERT INTO tbluserleaves(userid, leavedate, leavetypeid, leaveamount) VALUES('".$employeeID."','$onDate', $annualLeaveId, 8)";
 	$result = DB_query($sql,$db);
 
 	if($result){
 		echo '{success: true,id:'.DB_Last_Insert_ID($db, 'tbluserleaves', '').'}';
 	}else{
-		echo '{success: false, msg: '. $sql. '}';
+		echo '{success: false, msg: '. json_encode($sql). '}';
 	}
 
 }
@@ -75,9 +76,9 @@ elseif($action == 'delete'){
 	$result = DB_query($sql,$db);
 
 	if(!$result){
-		echo '{success: false, msg:'. $sql. '}';
+		echo '{success: false, msg:'. json_encode($sql). '}';
 	}else{
-		echo "{success: true, msg: $sql}";
+		echo '{success: true, msg: '. json_encode($sql). '}';
 	}
 }
 

@@ -119,11 +119,11 @@ Ext.onReady(function(){
 		var employeeName = gridAnnex.topToolbar.items.get('Annex_EmployeeName').getValue();
 		var employeeID = gridAnnex.topToolbar.items.get('Annex_EmployeeID').getValue();
 
-		storeContractNo.baseParams.user_id = employeeID;
+		storeContractNo.baseParams.userid = employeeID;
 		storeContractNo.load();
 
 		storeAnnex.baseParams.user_name = employeeName;
-		storeAnnex.baseParams.user_id = employeeID;
+		storeAnnex.baseParams.userid = employeeID;
 	});
 
 	var gridAnnex = new Ext.grid.EditorGridPanel({
@@ -144,7 +144,7 @@ Ext.onReady(function(){
 				var sm = gridAnnex.getSelectionModel();
 				var sel = sm.getSelected();
 
-				storeContractNo.baseParams.user_id = sel.data.userid;
+				storeContractNo.baseParams.userid = sel.data.userid;
 				storeContractNo.load();
 
 				var dummy = document.createElement("textarea");
@@ -306,7 +306,7 @@ Ext.onReady(function(){
 					url: controllerUrl,
 					params: {
 						action: 'insert',
-						user_id: employeeID
+						userid: employeeID
 					},
 					success: function(resp,opt){
 						var obj = Ext.util.JSON.decode(

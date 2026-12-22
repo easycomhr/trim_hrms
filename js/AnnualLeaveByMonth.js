@@ -8,7 +8,7 @@ Ext.onReady(function(){
 	var fm = Ext.form;
 	var new_insert_id = 0;
 	var insert_id = 0;
-	var s_user_id = '';
+	var s_userid = '';
 	var s_of_year = '';
 	var s_of_month = '';
 
@@ -18,7 +18,7 @@ Ext.onReady(function(){
 			totalProperty: 'results',
 			root: "rows",
 			id: "id",
-			fields: ['id', 'user_id', 'realname', 'of_year', 'of_month', 'amount', 'amount_increase', 'used_amount', 'remain', 'note']
+			fields: ['id', 'userid', 'realname', 'of_year', 'of_month', 'amount', 'amount_increase', 'used_amount', 'remain', 'note']
 		}),
 		proxy: new Ext.data.HttpProxy({
 			url: 'AnnualLeaveByMonth_Data.php?action=get'
@@ -32,7 +32,7 @@ Ext.onReady(function(){
 		if(s_of_year == ''){
 			s_of_year = currentYear;
 		}
-		mainStore.baseParams.s_user_id = s_user_id;
+		mainStore.baseParams.s_userid = s_userid;
 		mainStore.baseParams.s_of_year = s_of_year;
 		mainStore.baseParams.s_of_month = s_of_month;
 	})
@@ -69,7 +69,7 @@ Ext.onReady(function(){
 	var columns = new Ext.grid.ColumnModel([
 		{
 			header       : "Mã NV",
-			dataIndex    : 'user_id',
+			dataIndex    : 'userid',
 			sortable     : false,
 			resizable    : false,
 			menuDisabled : true,
@@ -219,7 +219,7 @@ Ext.onReady(function(){
 			width: 50,
 		},{
 			xtype: 'textfield',
-			id: 's_user_id',
+			id: 's_userid',
 			width: 150,
 			listeners: {
 				specialkey: function(s,e){
@@ -302,7 +302,7 @@ Ext.onReady(function(){
 	function doSearch(){
 		s_of_month = mainGrid.topToolbar.items.get('s_of_month').getValue();
 		s_of_year = mainGrid.topToolbar.items.get('s_of_year').getValue();
-		s_user_id = mainGrid.topToolbar.items.get('s_user_id').getValue();
+		s_userid = mainGrid.topToolbar.items.get('s_userid').getValue();
 		mainStore.load({params:{start: 0, limit: 15}});
 	}
 });

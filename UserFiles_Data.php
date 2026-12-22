@@ -30,7 +30,7 @@ function formatBytes($val, $digits = 3, $mode = "SI", $bB = "B"){ //$mode == "SI
 }
 
 $action = (isset($_REQUEST['action']) && $_REQUEST['action'] != '')?$_REQUEST['action']:"";
-$dir = "C:\\NTT-HRIS\\xampp\\htdocs\\shoji\\tmp\\files\\";
+$dir = dirname(__FILE__) . "/tmp/files/";
 
 if($action == 'get'){
 
@@ -61,16 +61,17 @@ if($action == 'get'){
 
     }else{
 
-        echo "{success:false}";
+        echo "{success:true, 'rows': []}";
 
     }
 }else if($action == 'delete'){
     $id = (isset($_REQUEST['id']) && $_REQUEST['id'] != '')?$_REQUEST['id']:"";
     $filename = (isset($_REQUEST['filename']) && $_REQUEST['filename'] != '')?$_REQUEST['filename']:"";
-    $d = @dir($dir.$id);
-    if($d){
-        $path = $dir.$id."\\".$filename;
-        unlink($path);
+    if (strpos($id, '..') === false && strpos($filename, '..') === false) {
+        $path = $dir.$id."/".$filename;
+        if (is_file($path)) {
+            @unlink($path);
+        }
     }
     echo "{success:true}";
 }

@@ -6,7 +6,7 @@ include_once('includes/session.inc');
 const TABLE = 'women_annual_leave_histories';
 
 $action     = isset($_REQUEST['action']) && $_REQUEST['action'] != '' ? $_REQUEST['action'] : 'get';
-$s_user_id  = isset($_REQUEST['s_user_id']) ? $_REQUEST['s_user_id'] : '';
+$s_userid  = isset($_REQUEST['s_userid']) ? $_REQUEST['s_userid'] : '';
 $s_of_year  = isset($_REQUEST['s_of_year']) ? $_REQUEST['s_of_year'] : '';
 $s_of_month = isset($_REQUEST['s_of_month']) ? $_REQUEST['s_of_month'] : '';
 $start      = isset($_REQUEST['start']) ? $_REQUEST['start'] : 0;
@@ -14,10 +14,10 @@ $limit      = isset($_REQUEST['limit']) ? $_REQUEST['limit'] : 15;
 
 if($action == 'get'){
 
-    $sql        = "SELECT wal.*, us.realname FROM ".TABLE."  as wal LEFT JOIN `tblusers` us ON us.userid = wal.user_id WHERE 1 = 1 ";
+    $sql        = "SELECT wal.*, us.realname FROM ".TABLE."  as wal LEFT JOIN `tblusers` us ON us.userid = wal.userid WHERE 1 = 1 ";
     $sqlCount   = "SELECT count(*) as total FROM ".TABLE." WHERE 1 = 1 ";
     $conditions = '';
-    if ($s_user_id != '') { $conditions .= " AND user_id LIKE '%$s_user_id%' "; }
+    if ($s_userid != '') { $conditions .= " AND userid LIKE '%$s_userid%' "; }
     $conditions .= " AND of_year='$s_of_year' ";
     $conditions .= " AND of_month='$s_of_month' ";
     $sql      .= $conditions;

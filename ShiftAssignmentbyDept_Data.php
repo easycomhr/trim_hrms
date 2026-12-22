@@ -1,5 +1,18 @@
 <?php
 include_once('includes/session.inc');
+include_once('includes/TimesheetSummary.inc');
+
+/** Đánh dấu dòng đã sửa tay (manual_edited=1) và tính lại ký hiệu công / cờ lỗi cho dòng đó. */
+if(!function_exists('RefreshEditedRow')){
+function RefreshEditedRow($userID, $onDate, $db){
+	$u = DB_escape_string($userID); $d = DB_escape_string($onDate);
+	DB_query("UPDATE tbluserworkhours SET manual_edited=1 WHERE userid='$u' AND dateworked='$d'", $db);
+	ComputeDailyAttendanceSymbols($onDate, $onDate, $userID, true);
+	$r = DB_query("SELECT attendance_symbol, error_flag FROM tbluserworkhours WHERE userid='$u' AND dateworked='$d' LIMIT 1", $db);
+	$row = DB_fetch_array($r);
+	return array('attendance_symbol' => $row ? (string)$row['attendance_symbol'] : '', 'error_flag' => $row ? (string)$row['error_flag'] : '', 'manual_edited' => 1);
+}
+}
 
 $type = (isset($_REQUEST['type'])) ? $_REQUEST['type'] : 'shift';
 $translate = translate("'THE_COMMIT_DATABASE_TRANSACTION_FAILED'",$_SESSION['language']);
@@ -7,7 +20,7 @@ $translate = translate("'THE_COMMIT_DATABASE_TRANSACTION_FAILED'",$_SESSION['lan
 if($type == 'shift'){
 
 	$field_id = 'userworkhourid';
-	$field_list = array('userid', 'dateworked', 'fromdatetime', 'todatetime', 'shiftid', 'realname', 'locked', 'totalovertime', 'is_meal');
+	$field_list = array('userid', 'dateworked', 'fromdatetime', 'todatetime', 'shiftid', 'realname', 'locked', 'totalovertime', 'is_meal', 'attendance_symbol', 'error_flag', 'manual_edited');
 	$action = (isset($_REQUEST['action']) and ($_REQUEST['action'] != '')) ? $_REQUEST['action'] : 'get';
 
 	if($action == 'get'){
@@ -31,12 +44,28 @@ if($type == 'shift'){
 			$condition .= " AND us.departmentid='".$_REQUEST['department_id']."'";
 		}
 
-		$sql = "SELECT uwh.locked, uwh.userworkhourid, uwh.userid, uwh.dateworked, ".
+		// Bộ lọc Trạng thái lỗi
+		$errorStatus = isset($_REQUEST['error_status']) ? $_REQUEST['error_status'] : 'ALL';
+		$joinWs = '';
+		if($errorStatus == 'MISSING'){
+			$condition .= " AND uwh.error_flag IN ('MISSING_IN','MISSING_OUT')";
+		}elseif($errorStatus == 'LATE_EARLY'){
+			$joinWs = " LEFT JOIN tblworkshifts ws ON ws.shiftid = COALESCE(NULLIF(getShiftKey(uwh.userid, uwh.dateworked), -1000), uwh.shiftid) ";
+			$condition .= " AND (uwh.error_flag = 'SHORT_HOURS' OR (uwh.fromdatetime > '1970-01-01' AND uwh.todatetime > uwh.fromdatetime AND ws.workstart IS NOT NULL AND ws.workstart <> '00:00:00' AND IFNULL(ws.dayoff,0)=0 AND uwh.error_flag IS NULL".
+				" AND (uwh.fromdatetime > CONCAT(uwh.dateworked,' ',ws.workstart) OR uwh.todatetime < CONCAT(uwh.dateworked,' ',ws.workend))))";
+		}elseif($errorStatus == 'WRONG_SHIFT'){
+			$condition .= " AND uwh.error_flag = 'WRONG_SHIFT'";
+		}elseif($errorStatus == 'HAS_OT'){
+			$condition .= " AND ot.totalovertime > 0";
+		}
+
+		$sql = "SELECT uwh.locked, uwh.userworkhourid, uwh.userid, uwh.dateworked, uwh.attendance_symbol, uwh.error_flag, uwh.manual_edited, ".
 			"time(uwh.fromdatetime) fromdatetime, time(uwh.todatetime) todatetime, ".
 			"us.realname, ot.totalovertime, getShiftKey(uwh.userid, uwh.dateworked) as shiftid, uwh.is_meal ".
 			" FROM tbluserworkhours uwh ".
 			" LEFT JOIN tblusers us ON uwh.userid = us.userid ".
 			" LEFT JOIN tblovertimelist ot ON ot.otdate = uwh.dateworked AND ot.userid = uwh.userid ".
+			$joinWs.
 			" WHERE uwh.dateworked BETWEEN '$fromdate' AND '$todate' $condition";
 		if ($sort != "") {
 			$sql .= " ORDER BY ".$sort." ".$dir;
@@ -73,6 +102,13 @@ if($type == 'shift'){
 		echo $data;
 
 	}elseif($action == 'update'){
+
+		// Chặn sửa khi kỳ công đã khóa
+		$periodDate = isset($_REQUEST['dateworked']) ? $_REQUEST['dateworked'] : '';
+		if($periodDate != '' && IsTimesheetPeriodLocked($periodDate)){
+			echo json_encode(array('success' => false, 'period_locked' => true, 'msg' => 'Kỳ công '.substr($periodDate, 5, 2).'/'.substr($periodDate, 0, 4).' đã khóa, không thể sửa công ngày. Hãy mở khóa kỳ công ở [B4] Tổng hợp công tháng.'));
+			exit;
+		}
 
 		if($_REQUEST['field'] == 'locked'){
 
@@ -115,6 +151,7 @@ if($type == 'shift'){
 				$result = GetOTByDefault($userID, $shiftID, $search_date);
 				$result['success'] = true;
 				$result['search_date'] = $search_date;
+				$result = array_merge($result, RefreshEditedRow($userID, $search_date, $db));
 
 				$flag = 'true';
 				$result['msg'] = $sql . '; '. $sqlShift;
@@ -140,10 +177,13 @@ if($type == 'shift'){
 					$result = GetOTByDefault($userID, $shiftID, $search_date);
 				}
 
+				$refresh = RefreshEditedRow($userID, $onDate, $db);
+
 				setLocked($userID, $onDate, true, $db);
 
 				$result['success'] = $success;
 				$result['msg'] = $sql;
+				$result = array_merge($result, $refresh);
 
 				echo json_encode($result);
 

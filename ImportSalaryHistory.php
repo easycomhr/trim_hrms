@@ -27,7 +27,7 @@ echo
 $title = $translate['IMPORT_SALARY_HISTORY'];
 include_once('includes/xheader.inc');
 
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "ImportSalaryHistory.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 

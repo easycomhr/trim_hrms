@@ -75,9 +75,9 @@ elseif($action == 'update'){
 		$result = false;
 	
 	if(!$result){
-		echo '{success:'. $sql. '}';
+		echo '{success:false, msg: '. json_encode($sql). '}';
 	}else{
-		echo "{success:true, msg: $sql}";
+		echo '{success:true, msg: '. json_encode($sql). '}';
 	}
 }
 //insert new data
@@ -90,7 +90,7 @@ elseif($action == 'insert'){
 	if($result)
 		echo '{success:true,id:'.DB_Last_Insert_ID($db, $table_name, '').'}';
 	else
-		echo '{success:false, msg: '. $sql. '}';
+		echo '{success:false, msg: '. json_encode($sql). '}';
 }
 //delete data
 elseif($action == 'delete'){
@@ -99,9 +99,9 @@ elseif($action == 'delete'){
 	
 	$result = DB_query($sql,$db);
 	if(!$result){
-		echo '{success: false, msg:'. $sql. '}';
+		echo '{success: false, msg:'. json_encode($sql). '}';
 	}else{
-		echo "{success:true, msg: $sql}";
+		echo '{success:true, msg: '. json_encode($sql). '}';
 	}
 }
 

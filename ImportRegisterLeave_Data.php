@@ -34,7 +34,7 @@ $listData = array();
 $updated_at = date('Y-m-d H:i:s');
 for ($j = 2; $j <= Num($highestRow); $j++){
 
-    $user_id        = trim($objWorksheet->getCell('A'.$j)->getvalue());
+    $userid        = trim($objWorksheet->getCell('A'.$j)->getvalue());
     $leavedate      = trim($objWorksheet->getCell('C'.$j)->getvalue());
     $leavetype      = trim($objWorksheet->getCell('E'.$j)->getvalue());
     $leaveamount    = trim($objWorksheet->getCell('D'.$j)->getvalue());
@@ -43,14 +43,14 @@ for ($j = 2; $j <= Num($highestRow); $j++){
 
     $leavetypeid = isset($listLeaveType[$leavetype]) ? $listLeaveType[$leavetype] : null;
 
-    if(!isset($listUser[$user_id]) || empty($leavetypeid) || empty($leavedate)){
+    if(!isset($listUser[$userid]) || empty($leavetypeid) || empty($leavedate)){
         continue;
     }
 
     $leavedate = BaseService::excel_date($leavedate, 'Y-m-d');
 
     $userLeave = DBService::table(TABLE)->findByParams(array(
-        'userid' => $user_id,
+        'userid' => $userid,
         'leavetypeid' => $leavetypeid,
         'leavedate' => $leavedate,
     ));
@@ -59,7 +59,7 @@ for ($j = 2; $j <= Num($highestRow); $j++){
     $id = isset($userLeave['userleaveid']) ? $userLeave['userleaveid'] : null;
 
     $dataRow = array(
-        'userid'        => $user_id,
+        'userid'        => $userid,
         'leavedate'     => $leavedate,
         'leavetypeid'   => $leavetypeid,
         'leaveamount'   => $leaveamount,

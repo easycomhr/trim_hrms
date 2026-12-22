@@ -153,12 +153,11 @@ Ext.onReady(function(){
         proxy: new Ext.data.HttpProxy({
 			url: 'SalaryHistories_Data.php'
 		}),
-		autoLoad: true,
-		listeners: {
-			load: function(store, records, options){
-				grid_salary.render('editor-salary');
-			}
-		}
+		baseParams: {
+			EmployeeID: EmployeeID,
+			action: 'get'
+		},
+		autoLoad: true
     });
 	
 	var SalHis = Ext.data.Record.create([
@@ -187,9 +186,10 @@ Ext.onReady(function(){
 	}
 
 	var grid_salary = new Ext.grid.EditorGridPanel({
-    	id: 'gridWorkHistory',
+    	id: 'gridSalaryHistory',
         store: store,
         cm: cm,
+        renderTo: 'editor-salary',
         width: 727,
         height: 420,
         loadMask : false,
@@ -266,9 +266,9 @@ Ext.onReady(function(){
 				fn: function(key,e){
 					if(read_only == false){
 						var sm = grid_salary.getSelectionModel();
-						var sel = sm.getSelected();
-						var dateApp = formatDate(sel.data.applieddate);
 						if (sm.hasSelection()){
+							var sel = sm.getSelected();
+							var dateApp = formatDate(sel.data.applieddate);
 							Ext.Msg.show({
 								title: CONFIRM_DELETE, 
 								buttons: Ext.MessageBox.YESNO,
@@ -329,7 +329,7 @@ Ext.onReady(function(){
     							msg: YOU_ADDED_NEW_RECORD,
     							fn: function(btn){
     								if (btn == 'ok'){
-    									grid_salary.startEditing(1,0);
+    									grid_salary.startEditing(1,2);
     								}
     							}
     						});
@@ -337,8 +337,13 @@ Ext.onReady(function(){
     						insert_id = Ext.util.JSON.decode(
     							resp.responseText
     						).id;
-    						store.load();
-    						grid_salary.startEditing(0,0);
+    						store.load({
+    							callback: function(){
+    								if (grid_salary.getStore().getCount() > 0) {
+    									grid_salary.startEditing(0,2);
+    								}
+    							}
+    						});
 						}
 					}
 				});
@@ -351,9 +356,9 @@ Ext.onReady(function(){
 			cls: 'x-btn-text-icon',
 			handler: function() {
     			var sm = grid_salary.getSelectionModel();
-				var sel = sm.getSelected();
-				var dateApp = formatDate(sel.data.applieddate);
 				if (sm.hasSelection()){
+					var sel = sm.getSelected();
+					var dateApp = formatDate(sel.data.applieddate);
 					Ext.Msg.show({
 						title: CONFIRM_DELETE, 
 						buttons: Ext.MessageBox.YESNO,

@@ -51,7 +51,7 @@ echo
 $title = $translate['OVER_TIME'];
 include_once('includes/xheader.inc');
 
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 
 $fileName = "OverTimeList.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
@@ -82,7 +82,7 @@ $background_color = isset($_SESSION['HolidayBackgroundColor']) ? $_SESSION['Holi
 	</center>
 
 <script type="text/javascript">
-	var user_id = '<?php echo $user_id; ?>';
+	var userid = '<?php echo $userid; ?>';
 	var click_to_edit = <?php echo $ClickToEdit?>;
 	var readOnly = <?php echo $read_only ? 'true' : 'false';?>;
 	var date_format_string = '<?php echo $date_format_string;?>';

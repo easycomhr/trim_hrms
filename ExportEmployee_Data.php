@@ -5,7 +5,7 @@ require_once 'PHPExcel.php';
 require_once 'PHPExcel/RichText.php';
 include 'includes/PHPExcel/Classes/PHPExcel/IOFactory.php';
 
-$userId = $_REQUEST['user_id'];
+$userId = $_REQUEST['userid'];
 $fromDate = $_REQUEST['from_date'];
 $toDate = $_REQUEST['to_date'];
 $dateType = $_REQUEST['date_type'];

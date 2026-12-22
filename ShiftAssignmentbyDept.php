@@ -54,7 +54,7 @@ echo
 $title = $translate['SHIFT_ASSIGNMENT_BY_DEPARTMENT'];
 include_once('includes/xheader.inc');
 
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "ShiftAssignmentbyDept.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 
@@ -71,6 +71,9 @@ $background_color = isset($_SESSION['HolidayBackgroundColor']) ? $_SESSION['Holi
 <style type="text/css">
 .colorofchange{
 	background-color: <?php $background_color = '#FF8080'; echo $background_color;?>;
+}
+.ts-row-error, .ts-row-error td{
+	background-color: #FFD6D6 !important;
 }
 .red{
 	background-color: <?php $background_color = '#FF8040'; echo $background_color;?>;
@@ -90,7 +93,7 @@ $background_color = isset($_SESSION['HolidayBackgroundColor']) ? $_SESSION['Holi
 </center> 
 
 <script type="text/javascript">
-	var user_id = '<?php echo $user_id; ?>';
+	var userid = '<?php echo $userid; ?>';
 	var click_to_edit = <?php echo $ClickToEdit?>;
 	var read_only = <?php echo ($read_only ? 'true' : 'false');?>;
 	var date_format_string = '<?php echo $date_format_string;?>';

@@ -53,7 +53,7 @@ $title = $translate['FINAL_PROCESSED_TIMESHEET'];
 include_once('includes/xheader.inc');
 $date_format_string = isset($_SESSION['DefaultDateFormat']) ? $_SESSION['DefaultDateFormat'] : 'd/m/Y';
 
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "FinalProcessedTimesheet.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 

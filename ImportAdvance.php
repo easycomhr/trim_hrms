@@ -28,7 +28,7 @@ echo
 
 $title = 'Import tạm ứng';
 include_once('includes/xheader.inc');
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "ImportAdvance.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 

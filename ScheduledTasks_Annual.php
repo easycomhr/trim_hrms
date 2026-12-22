@@ -136,7 +136,7 @@ $result = DB_query($sql, $db);
 
 //Check
 $sqlAnnualByMonth = "SELECT * FROM tbl_annual_by_month WHERE year=$year AND month=$month ";
-$arrInfoByMonth = BaseService::pluck($sqlAnnualByMonth, 'id', 'user_id');
+$arrInfoByMonth = BaseService::pluck($sqlAnnualByMonth, 'id', 'userid');
 
 while($row = DB_fetch_array($result)){
 
@@ -147,14 +147,14 @@ while($row = DB_fetch_array($result)){
     if(isset($arrInfoByMonth[$userId])) {
         $sqlActionByMonth = "UPDATE tbl_annual_by_month SET start_annual=$basicRemain WHERE id = '$arrInfoByMonth[$userId]'";
     } else {
-        $sqlActionByMonth = "INSERT INTO tbl_annual_by_month(user_id, month, year, start_annual) ".
+        $sqlActionByMonth = "INSERT INTO tbl_annual_by_month(userid, month, year, start_annual) ".
             "VALUES ('$userId', $month, $year, $basicRemain)";
     }
 
 	DB_query($sqlActionByMonth, $db);
 
 	//UPDATE Annual pre month
-	$sqlUpdate = "UPDATE tbl_annual_by_month SET end_annual=$basicRemain WHERE user_id='$userId' AND month=$preMonth AND year=$preYear";
+	$sqlUpdate = "UPDATE tbl_annual_by_month SET end_annual=$basicRemain WHERE userid='$userId' AND month=$preMonth AND year=$preYear";
 	DB_query($sqlUpdate, $db);
 
 }
@@ -269,7 +269,7 @@ while($row = DB_fetch_array($result)){
 
 	}
 
-	$sqlLog = "INSERT INTO tbl_annual_increase (user_id, month, year, annual_increase) VALUES ('$userId', '$month', '$year', $annualAdd)";
+	$sqlLog = "INSERT INTO tbl_annual_increase (userid, month, year, annual_increase) VALUES ('$userId', '$month', '$year', $annualAdd)";
 	DB_query($sqlLog, $db);
 
 }

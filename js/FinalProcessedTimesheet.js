@@ -245,7 +245,7 @@ Ext.onReady(function(){
     });
 
     storeTimesheet.on('beforeload', function(){
-        var user_id = gridTimesheet.topToolbar.items.get('employee_id').getValue();
+        var userid = gridTimesheet.topToolbar.items.get('employee_id').getValue();
         var department_id = gridTimesheet.topToolbar.items.get('cbDept').getValue();
         var period = gridTimesheet.topToolbar.items.get('period').getValue();
 
@@ -254,20 +254,20 @@ Ext.onReady(function(){
             return;
         }
 
-        storeTimesheet.baseParams.userid = user_id;
+        storeTimesheet.baseParams.userid = userid;
         storeTimesheet.baseParams.departmentid = department_id;
         storeTimesheet.baseParams.period = period;
     });
 
     var doSearch = function(){
-        var user_id = gridTimesheet.topToolbar.items.get('employee_id').getValue();
+        var userid = gridTimesheet.topToolbar.items.get('employee_id').getValue();
         var department_id = gridTimesheet.topToolbar.items.get('cbDept').getValue();
         var period = gridTimesheet.topToolbar.items.get('period').getValue();
         if(period == ''){
             Ext.Msg.alert(WARNING, PLEASE_ENTER+' '+PERIOD);
             return;
         }
-        storeTimesheet.load({params:{userid: user_id, departmentid: department_id, period: period}});
+        storeTimesheet.load({params:{userid: userid, departmentid: department_id, period: period}});
     };
 
     var msg = function(title, msg, icon){
