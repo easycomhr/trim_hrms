@@ -43,14 +43,16 @@ function rpt_summary_rows($year, $month, $deptId = 0, $userId = '') {
     $cond = '';
     if ($deptId > 0) $cond .= " AND s.departmentid=" . (int)$deptId;
     if ($userId !== '') $cond .= " AND s.userid='" . DB_escape_string($userId) . "'";
-    $last = date('Y-m-t', strtotime(sprintf('%04d-%02d-01', $year, $month)));
-    $sql = "SELECT s.*, us.realname, us.joindate, us.probationstart, dp.departmentname,
+    $first = sprintf('%04d-%02d-01', $year, $month);
+    $last = date('Y-m-t', strtotime($first));
+    $sql = "SELECT s.*, us.realname, us.joindate, us.probationstart, us.terminatedate, dp.departmentname,
               (SELECT cp.companyposition FROM tblemployeepositions ep JOIN tblcompanypositions cp ON cp.companypositionid=ep.companypositionid
                 WHERE ep.userid=s.userid AND ep.effecteddate<='$last' ORDER BY ep.effecteddate DESC, ep.employeepositionid DESC LIMIT 1) AS position
             FROM tbl_monthly_timesheet_summary s
             LEFT JOIN tblusers us ON us.userid=s.userid
             LEFT JOIN tbldepartments dp ON dp.departmentid=s.departmentid
-            WHERE s.period_year=" . (int)$year . " AND s.period_month=" . (int)$month . " $cond
+            WHERE s.period_year=" . (int)$year . " AND s.period_month=" . (int)$month . "
+              AND (us.terminatedate IS NULL OR us.terminatedate = '0000-00-00' OR us.terminatedate > '$first') $cond
             ORDER BY dp.departmentname, s.userid";
     $r = DB_query($sql, $db);
     $rows = array();

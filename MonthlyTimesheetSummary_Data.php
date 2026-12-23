@@ -237,7 +237,9 @@ switch ($action) {
 
     case 'preview':
     default:
-        $cond = "s.period_year=$year AND s.period_month=$month" . ($deptId > 0 ? " AND s.departmentid=$deptId" : '') . ($userId !== '' ? " AND s.userid='" . DB_escape_string($userId) . "'" : '');
+        $cond = "s.period_year=$year AND s.period_month=$month"
+              . " AND (u.terminatedate IS NULL OR u.terminatedate = '0000-00-00' OR u.terminatedate > '$first')"
+              . ($deptId > 0 ? " AND s.departmentid=$deptId" : '') . ($userId !== '' ? " AND s.userid='" . DB_escape_string($userId) . "'" : '');
         $r = DB_query("SELECT s.*, u.realname, COALESCE(d.departmentname,'') AS departmentname
                        FROM tbl_monthly_timesheet_summary s
                        LEFT JOIN tblusers u ON u.userid=s.userid

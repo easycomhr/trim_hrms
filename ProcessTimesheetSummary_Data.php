@@ -316,12 +316,13 @@ if ($action == 'process') {
     // 1. Lấy danh sách ca ngày nghỉ và ca đêm
     $dayOffShifts = array();
     $nightShifts  = array();
-    $resShifts = DB_query("SELECT shiftid, dayoff, nightshift FROM tblworkshifts", $db);
+    $resShifts = DB_query("SELECT shiftid, dayoff, nightshift, workstart, workend FROM tblworkshifts", $db);
     while ($rShift = DB_fetch_array($resShifts)) {
         if ((int)$rShift['dayoff'] === 1) {
             $dayOffShifts[(int)$rShift['shiftid']] = true;
         }
-        if ((int)$rShift['nightshift'] === 1 && (int)$rShift['dayoff'] === 0) {
+        // Ca đêm thật phải qua nửa đêm (giờ ra < giờ vào); tránh cờ nightshift đặt nhầm cho ca hành chính
+        if ((int)$rShift['nightshift'] === 1 && (int)$rShift['dayoff'] === 0 && $rShift['workend'] < $rShift['workstart']) {
             $nightShifts[(int)$rShift['shiftid']] = true;
         }
     }

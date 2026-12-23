@@ -240,6 +240,37 @@ function TimeRecorderLogScanner($date) {
     return $scanResult['inserted'];
 }
 
+if (!function_exists('IsSinglePunchOut')) {
+/**
+ * Ngày chỉ có 1 lần quẹt thẻ: xác định đó là quẹt RA (true) hay quẹt VÀO (false).
+ * Quy tắc: lần quẹt từ mốc giữa ca trở đi = quẹt RA. Ca lấy theo tblshiftkeys (getShiftKey);
+ * ca nghỉ/ca lễ (00:00-00:00) hoặc chưa xếp ca -> dùng ca mặc định, cuối cùng 08:00-17:00.
+ */
+function IsSinglePunchOut($userID, $onDate, $punchDateTime, $defaultShiftID = 1) {
+    global $db;
+    $u = DB_escape_string($userID); $d = DB_escape_string($onDate);
+    $candidates = array();
+    $r = DB_query("SELECT getShiftKey('$u','$d') AS sk", $db);
+    $row = DB_fetch_array($r);
+    if ($row && $row['sk'] !== null && (int)$row['sk'] !== -1000) $candidates[] = (int)$row['sk'];
+    $candidates[] = (int)$defaultShiftID;
+    $candidates[] = 1;
+    $start = null; $end = null;
+    foreach (array_unique($candidates) as $sid) {
+        $r = DB_query("SELECT workstart, workend FROM tblworkshifts WHERE shiftid=$sid LIMIT 1", $db);
+        $w = DB_fetch_array($r);
+        if ($w && $w['workstart'] && $w['workstart'] != '00:00:00' && $w['workend'] && $w['workend'] != '00:00:00' && $w['workstart'] != $w['workend']) {
+            $start = $w['workstart']; $end = $w['workend'];
+            break;
+        }
+    }
+    if ($start === null) { $start = '08:00:00'; $end = '17:00:00'; }
+    $s = strtotime("$onDate $start"); $e = strtotime("$onDate $end");
+    if ($e <= $s) $e += 86400;
+    return strtotime($punchDateTime) >= $s + ($e - $s) / 2;
+}
+}
+
 /**
  *  NIDEC wants to implement this rule
  * - The first In of day - add to In
@@ -315,7 +346,14 @@ function FindInOutTimeRecorderLogByWorkHourEmpty($fromDate, $toDate, $employeeID
 		
 		
         if($outDateTime == $inDateTime){
-            $outDateTime = '';
+            // Cả ngày chỉ có 1 lần quẹt: so với mốc giữa ca để biết là quẹt VÀO hay quẹt RA
+            // (quên quẹt vào buổi sáng -> lần quẹt chiều là giờ RA -> lỗi MISSING_IN thay vì MISSING_OUT)
+            $defaultShiftForPunch = isset($ARR_SHIFT_BY_OFFICE[$BD_OFFICE_ID]) && $ARR_SHIFT_BY_OFFICE[$BD_OFFICE_ID] != '' ? $ARR_SHIFT_BY_OFFICE[$BD_OFFICE_ID] : 1;
+            if($inDateTime != '' && IsSinglePunchOut($userID, $onDate, $inDateTime, $defaultShiftForPunch)){
+                $inDateTime = '';
+            }else{
+                $outDateTime = '';
+            }
         }
 
         $sql = "UPDATE tbluserworkhours SET fromdatetime='$inDateTime', fromdatetime_byrecorder='$inDateTime', ".
@@ -323,7 +361,8 @@ function FindInOutTimeRecorderLogByWorkHourEmpty($fromDate, $toDate, $employeeID
             "WHERE userworkhourid=$tableId ";
         DB_query($sql,$db);
 
-        //Check workhour of employee
+        //Check workhour of employee (chỉ khi có đủ giờ vào & ra)
+        if($inDateTime != '' && $outDateTime != ''){
         $timeIn   = new DateTime($inDateTime);
         $timeOut  = new DateTime($outDateTime);
         $interval = $timeIn->diff($timeOut);
@@ -332,6 +371,7 @@ function FindInOutTimeRecorderLogByWorkHourEmpty($fromDate, $toDate, $employeeID
         if (in_array($userID, $arrUserIds) && Num($workHour) >= 8 && !isset($dataIncBaby[$userID.'_'.$onDate])) {
             $sqlInc = "INSERT INTO `tbl_annual_increase_baby`(`userid`,`increament_hour`,`date`,`work_hour`) VALUES ('$userID',1,'$onDate','$workHourActual')";
             DB_query($sqlInc, $db);
+        }
         }
 
         //Setting Shift and time
@@ -1254,7 +1294,7 @@ function PreCreateWorkDay($startDay, $numOfDay){
 
     for ($i = 0; $i <= Num($numOfDay); $i++) {
 
-        $sql = "SELECT userid FROM tblusers WHERE sys=0";
+        $sql = "SELECT userid FROM tblusers WHERE sys=0 AND (terminatedate IS NULL OR terminatedate='0000-00-00' OR terminatedate > DATE_ADD('$startDay',INTERVAL $i DAY))";
         $result = DB_query($sql, $db);
 
         while($row = DB_fetch_array($result)){

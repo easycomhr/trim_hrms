@@ -64,9 +64,12 @@ function ComputeDailyAttendanceSymbols($fromDate, $toDate, $userID = '', $overwr
     while ($row = DB_fetch_array($r)) $leaves[$row['userid']][$row['leavedate']][] = array((int)$row['leavetypeid'], (float)$row['amt']);
 
     $sql = "SELECT uwh.userworkhourid, uwh.userid, uwh.dateworked, uwh.fromdatetime, uwh.todatetime, uwh.locked, uwh.manual_edited,
+                   us.terminatedate,
+                   getShiftKey(uwh.userid, uwh.dateworked) AS shiftkey,
                    COALESCE(NULLIF(getShiftKey(uwh.userid, uwh.dateworked), -1000), uwh.shiftid) AS sid,
                    ws.dayoff, ws.workstart, ws.workend, ws.lunch_start, ws.lunch_end
             FROM tbluserworkhours uwh
+            LEFT JOIN tblusers us ON us.userid = uwh.userid
             LEFT JOIN tblworkshifts ws ON ws.shiftid = COALESCE(NULLIF(getShiftKey(uwh.userid, uwh.dateworked), -1000), uwh.shiftid)
             WHERE uwh.dateworked BETWEEN '$f' AND '$t' $cond";
     $r = DB_query($sql, $db);
@@ -81,9 +84,17 @@ function ComputeDailyAttendanceSymbols($fromDate, $toDate, $userID = '', $overwr
             $stat['skipped_locked']++;
             continue;
         }
+        // Đã nghỉ việc (dateworked >= terminatedate): không xử lý công, xóa ký hiệu/lỗi nếu có
+        if (ts_valid_dt($row['terminatedate']) && $date >= $row['terminatedate']) {
+            $updates[] = array($row['userworkhourid'], '', '');
+            continue;
+        }
         $hasIn = ts_valid_dt($row['fromdatetime']);
         $hasOut = ts_valid_dt($row['todatetime']);
-        $dayOff = ((int)$row['dayoff'] === 1) || (date('w', strtotime($date)) == 0 && $row['dayoff'] === null);
+        // Ngày nghỉ: ca có dayoff=1; hoặc Chủ nhật mà chưa được xếp ca (getShiftKey = -1000 -> dòng công tạo sẵn với ca
+        // hành chính shiftid=1) / không xác định được ca -> mặc định nghỉ tuần W, không tính KL.
+        $noShiftKey = $row['shiftkey'] === null || (int)$row['shiftkey'] === -1000;
+        $dayOff = ((int)$row['dayoff'] === 1) || (date('w', strtotime($date)) == 0 && ($row['dayoff'] === null || $noShiftKey));
         $symbol = ''; $err = '';
 
         // giờ làm thực tế
@@ -177,6 +188,10 @@ function RunMonthlyTimesheetSummary($year, $month, $deptId = 0, $by = '', $userI
     ComputeDailyAttendanceSymbols($first, $last);
 
     $deptCond = $deptId > 0 ? "AND us.departmentid=$deptId" : '';
+    $userCond = $userId !== '' ? "AND us.userid='" . DB_escape_string($userId) . "'" : '';
+    // Bỏ nhân viên đã nghỉ việc trước/tại đầu kỳ công (terminatedate <= first) và các ngày >= terminatedate
+    $termUserCond = "AND (us.terminatedate IS NULL OR us.terminatedate = '0000-00-00' OR us.terminatedate > '$first')";
+    $termDayCond  = "AND (us.terminatedate IS NULL OR us.terminatedate = '0000-00-00' OR uwh.dateworked < us.terminatedate)";
     // Công ngày
     $sql = "SELECT uwh.userid, us.departmentid,
               SUM(CASE uwh.attendance_symbol WHEN 'X' THEN 1 WHEN 'X/2' THEN 0.5 ELSE 0 END) AS actual_days,
@@ -185,15 +200,33 @@ function RunMonthlyTimesheetSummary($year, $month, $deptId = 0, $by = '', $userI
               SUM(uwh.attendance_symbol IN ('CT')) AS ct_days,
               SUM(uwh.attendance_symbol='NP') AS np_days,
               SUM(uwh.error_flag IS NOT NULL) AS err_cnt,
-              SUM(uwh.attendance_symbol IN ('X','X/2') AND ws.nightshift=1) AS night_days
+              SUM(uwh.attendance_symbol IN ('X','X/2') AND ws.nightshift=1 AND ws.workend < ws.workstart) AS night_days
             FROM tbluserworkhours uwh
             JOIN tblusers us ON us.userid=uwh.userid
             LEFT JOIN tblworkshifts ws ON ws.shiftid = COALESCE(NULLIF(getShiftKey(uwh.userid, uwh.dateworked), -1000), uwh.shiftid)
-            WHERE uwh.dateworked BETWEEN '$first' AND '$last' $deptCond
+            WHERE uwh.dateworked BETWEEN '$first' AND '$last' $deptCond $userCond $termUserCond $termDayCond
             GROUP BY uwh.userid, us.departmentid";
     $r = DB_query($sql, $db);
     $rows = array();
     while ($row = DB_fetch_array($r)) $rows[$row['userid']] = $row;
+
+    // KL lẻ trong ngày (giờ không làm, không phép):
+    //  - P/2, PN/2 (nghỉ phép một phần, phần còn lại không đi làm): (8 - giờ phép) / 8
+    //  - X/2 không có phép (làm nửa ngày): 0.5; X/2 kèm phép không lương (3,4,6,25): giờ phép đó / 8
+    $partialKL = array();
+    $fd = (float)TS_FULL_DAY_HOURS;
+    $r = DB_query("SELECT uwh.userid,
+              SUM(CASE WHEN uwh.attendance_symbol IN ('P/2','PN/2') THEN ($fd - LEAST($fd, COALESCE(l.amt, $fd / 2))) / $fd
+                       WHEN uwh.attendance_symbol = 'X/2' AND l.userid IS NULL THEN 0.5
+                       WHEN uwh.attendance_symbol = 'X/2' THEN LEAST($fd, l.unpaid_amt) / $fd ELSE 0 END) AS kl
+            FROM tbluserworkhours uwh
+            LEFT JOIN (SELECT userid, leavedate, SUM(leaveamount) amt,
+                              SUM(CASE WHEN leavetypeid IN (3,4,6,25) THEN leaveamount ELSE 0 END) unpaid_amt FROM tbluserleaves
+                       WHERE leavedate BETWEEN '$first' AND '$last' AND (approved=1 OR approved IS NULL) AND leaveamount > 0
+                       GROUP BY userid, leavedate) l ON l.userid = uwh.userid AND l.leavedate = uwh.dateworked
+            WHERE uwh.dateworked BETWEEN '$first' AND '$last' AND uwh.attendance_symbol IN ('P/2','PN/2','X/2')
+            GROUP BY uwh.userid", $db);
+    while ($row = DB_fetch_array($r)) $partialKL[$row['userid']] = (float)$row['kl'];
 
     // Phép theo loại (giờ) trong tháng
     $leave = array();
@@ -239,7 +272,7 @@ function RunMonthlyTimesheetSummary($year, $month, $deptId = 0, $by = '', $userI
         $paid = ((isset($L[1]) ? $L[1] : 0) + (isset($L[5]) ? $L[5] : 0) + (isset($L[14]) ? $L[14] : 0)) / TS_FULL_DAY_HOURS;
         $women = isset($L[20]) ? $L[20] : 0;
         $otherPaid = 0; foreach ($L as $tid => $amt) if (!in_array($tid, array(1, 5, 14, 20, 3, 4, 6, 25, 8))) $otherPaid += $amt / TS_FULL_DAY_HOURS;
-        $unpaid = (float)$d['kl_days'];
+        $unpaid = (float)$d['kl_days'] + (isset($partialKL[$uid]) ? $partialKL[$uid] : 0);
         $payable = (float)$d['actual_days'] + $paid + $women / TS_FULL_DAY_HOURS + (float)$d['holiday_days'] + (float)$d['ct_days'] + $otherPaid;
         $lt = isset($late[$uid]) ? $late[$uid] : array('late_min' => 0, 'late_cnt' => 0, 'early_min' => 0);
         $o = isset($ot[$uid]) ? $ot[$uid] : array('150' => 0, '200' => 0, '300' => 0, 'night' => 0);
@@ -258,7 +291,7 @@ function RunMonthlyTimesheetSummary($year, $month, $deptId = 0, $by = '', $userI
         DB_query($sqlIns, $db);
         $n++;
     }
-    return array('success' => true, 'count' => $n, 'errors' => $errTotal, 'msg' => "Đã tổng hợp $n nhân viên" . ($errTotal ? ", có $errTotal ngày lỗi quẹt thẻ đã xếp vào nghỉ KL" : ''));
+    return array('success' => true, 'count' => $n, 'errors' => $errTotal, 'msg' => "Đã tổng hợp $n nhân viên"); // ngày lỗi quẹt thẻ = không đi làm (KL), không thông báo riêng
 }
 
 /** Khóa / mở khóa kỳ công */
