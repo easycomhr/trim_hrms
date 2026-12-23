@@ -580,7 +580,7 @@ Ext.onReady(function(){
 	}
 });
 
-openForUsers = function(dep_id, txt_user_id, txt_user_name){
+openForUsers = function(dep_id, txt_userid, txt_user_name){
 	Ext.onReady(function(){
 		
 	var fm = Ext.form;
@@ -599,8 +599,8 @@ openForUsers = function(dep_id, txt_user_id, txt_user_name){
 		mywindow.show();
 	});
 	
-	selectUser= function(user, txt_user_id, txt_user_name){
-		txt_user_id.setValue(user.data.id);
+	selectUser= function(user, txt_userid, txt_user_name){
+		txt_userid.setValue(user.data.id);
 		txt_user_name.setValue(user.data.realname);
 	}
 	

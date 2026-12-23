@@ -19,7 +19,7 @@ $title = $translate['EXPORT_SALARY_TO_BANK'];
 include_once('includes/xheader.inc');
 $date_format_string = isset($_SESSION['DefaultDateFormat']) ? $_SESSION['DefaultDateFormat'] : 'd/m/Y';
 
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "ExportSalaryToBank.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 

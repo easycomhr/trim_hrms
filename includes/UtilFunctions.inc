@@ -223,7 +223,11 @@ function GetFileName($fullFilePath){
  * 			- Parse and write data to
  */
 function TimeRecorderLogScanner($date) {
-    $scanResult = AttendanceService::scanTimeRecorderLog($date, $date);
+    if (!class_exists('TimeAttendanceService')) {
+        include_once(dirname(__FILE__) . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'TimeAttendanceService.php');
+    }
+
+    $scanResult = TimeAttendanceService::syncRawLogs($date, $date);
 
     if (!$scanResult['success']) {
         echo json_encode(array(
@@ -886,8 +890,8 @@ function CalculateAnnual($userId, $month, $year, $note = ''){
     $lastDay = getLastDayOfMonth($month, $year);
     $sql = "SELECT al.userid, al.terminatedate, al.annual_remain, abm.start_annual, ai.annual_increase, us.probationend FROM tblannualleaves al ".
         "LEFT JOIN tblusers us ON us.userid=al.userid ".
-        "LEFT JOIN tbl_annual_by_month abm ON abm.user_id=al.userid AND abm.year=al.ofyear AND abm.month=$month ".
-        "LEFT JOIN tbl_annual_increase ai ON ai.user_id=al.userid AND ai.year=al.ofyear AND ai.month=$month ".
+        "LEFT JOIN tbl_annual_by_month abm ON abm.userid=al.userid AND abm.year=al.ofyear AND abm.month=$month ".
+        "LEFT JOIN tbl_annual_increase ai ON ai.userid=al.userid AND ai.year=al.ofyear AND ai.month=$month ".
         "WHERE al.userid='$userId' AND al.ofyear=$year";
     $result = DB_query($sql, $db);
 

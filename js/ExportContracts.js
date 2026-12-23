@@ -137,7 +137,7 @@ Ext.onReady(function(){
 					type = 'all';
 				}
 
-				window.location.href = 'ExportContracts_Data.php?from_date='+fromdate+'&to_date='+todate+'&user_id='+employeeid+'&department_id='+departmentid+'&contract_id='+contractid+'&type='+type;
+				window.location.href = 'ExportContracts_Data.php?from_date='+fromdate+'&to_date='+todate+'&userid='+employeeid+'&department_id='+departmentid+'&contract_id='+contractid+'&type='+type;
 			}
 		}]
 		});

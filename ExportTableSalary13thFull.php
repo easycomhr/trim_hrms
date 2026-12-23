@@ -208,15 +208,15 @@ if ($exportBy == 'EmployeeID'){
 }
 
 $sql = " SELECT s13th.*, us.acc_code, us.bankaccountnumber, us.realname FROM tbl_salary_13th s13th".
-	" LEFT JOIN tblusers us ON us.userid=s13th.user_id ".
+	" LEFT JOIN tblusers us ON us.userid=s13th.userid ".
 	" WHERE ofyear='".$year."' $cond ".
-	" ORDER BY user_id";
+	" ORDER BY userid";
 
 $result = DB_query($sql,$db);
 
 while($record = DB_fetch_array($result)){
 
-	$userId = $record['user_id'];
+	$userId = $record['userid'];
 
 	$objWorkSheet->setCellValue($noCol.$beginRow, $num);
 	$objPHPExcel->getActiveSheet()->setCellValueExplicit($empIDCol.$beginRow, $userId,PHPExcel_Cell_DataType::TYPE_STRING);

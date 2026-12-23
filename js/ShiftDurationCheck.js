@@ -188,7 +188,7 @@ Ext.onReady(function(){
     });
 	
 	store.on('beforeload', function(){
-		var user_id = grid_el.topToolbar.items.get('employeeid').getValue();
+		var userid = grid_el.topToolbar.items.get('employeeid').getValue();
 		var departmentId = grid_el.topToolbar.items.get('department').getValue();
 
 		var fromDate = grid_el.topToolbar.items.get('fromdate').getValue();
@@ -199,8 +199,8 @@ Ext.onReady(function(){
 			return;
 		}
 
-		if(user_id != ''){
-			store.baseParams.userid = user_id;
+		if(userid != ''){
+			store.baseParams.userid = userid;
 		}else if(departmentId > 0){
 			store.baseParams.department_id = departmentId;
 		}
@@ -244,7 +244,7 @@ Ext.onReady(function(){
 				console.log(e.record);
 				var conn = new Ext.data.Connection();
 				var update_id = e.record.id;
-				var user_id = e.record.data.userid;
+				var userid = e.record.data.userid;
 				var postData = (e.field == 'iodate') ? e.value.dateFormat('Y-m-d'): e.value;
 
 				conn.request({
@@ -252,7 +252,7 @@ Ext.onReady(function(){
 						action: 'update',
 						field: e.field,
 						value: postData,
-						userid: user_id,
+						userid: userid,
 						shiftdurationcheckid: update_id
 					},
 					success: function(resp,opt) {
@@ -302,8 +302,8 @@ Ext.onReady(function(){
 			cls: 'x-btn-text-icon',
 			handler: function() {
 
-				var user_id = grid_el.topToolbar.items.get('employeeid').getValue();
-				if(user_id == ''){
+				var userid = grid_el.topToolbar.items.get('employeeid').getValue();
+				if(userid == ''){
 					Ext.Msg.alert(ERROR, PLEASE_ENTER+' '+EMPLOYEE_ID);
 					return;
 				}
@@ -314,7 +314,7 @@ Ext.onReady(function(){
 					params: {
 						action: 'insert',
 						type: 'shiftdurationcheck',
-						user_id: user_id
+						userid: userid
 					},
 					success: function(resp,opt){
 						var result = Ext.util.JSON.decode(
@@ -328,7 +328,7 @@ Ext.onReady(function(){
 
 						var realName = result.real_name;
 						var newcountry = new shiftDurationCheckRecord ({id: result.shiftdurationcheckid,
-																		userid: user_id,
+																		userid: userid,
 																		realname: realName,
 																		shiftid: '',
 																		shiftstart: '',
@@ -429,7 +429,7 @@ Ext.onReady(function(){
 			cls:'x-btn-text-icon',
 			icon: './css/images/ext/export.png',
 			handler: function(){
-				var user_id = grid_el.topToolbar.items.get('employeeid').getValue();
+				var userid = grid_el.topToolbar.items.get('employeeid').getValue();
 				var departmentId = grid_el.topToolbar.items.get('department').getValue();
 
 				var fromDate = grid_el.topToolbar.items.get('fromdate').getValue();
@@ -443,7 +443,7 @@ Ext.onReady(function(){
 				fromDate = fromDate.dateFormat('Y-m-d');
 				toDate = toDate.dateFormat('Y-m-d');
 
-				window.location.href = 'ShiftDurationCheck_Data.php' + '?action=export&employee_id='+user_id+'&department_id='+departmentId+'&from_date='+fromDate+'&to_date='+toDate;
+				window.location.href = 'ShiftDurationCheck_Data.php' + '?action=export&employee_id='+userid+'&department_id='+departmentId+'&from_date='+fromDate+'&to_date='+toDate;
 
 			}
 		}]

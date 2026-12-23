@@ -81,7 +81,7 @@ if ($menuVertical == 'Yes' || $_SESSION['MenuSystem'] == 'vertical'){
 }
 
 $exportFull = true;
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $date_format_string = isset($_SESSION['DefaultDateFormat']) ? $_SESSION['DefaultDateFormat'] : 'd/m/Y';
 
 $fileName = "Payroll.php";
@@ -96,7 +96,7 @@ $approve = $authorization['Approval'];
 	var exportFull = <?php echo ($exportFull ? 'true' : 'false');?>;
 	var readOnly = <?php echo ($read_only ? 'true' : 'false');?>;
 	var approved = <?php echo ($approve ? 'true' : 'false');?>;
-	var userid = '<?php echo $user_id;?>'
+	var userid = '<?php echo $userid;?>'
 </script>
 <script type="text/javascript" src="js/prototype.js"></script>
 <script type="text/javascript" src="js/ext-base.js"></script>

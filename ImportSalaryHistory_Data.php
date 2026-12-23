@@ -46,27 +46,27 @@ for ($j = 2; $j <= $numberRow; $j++){
 	DB_query($sqlI, $db);
 
 
-	$sql = "SELECT * FROM tbl_annual_by_month WHERE user_id='$userid' AND year=2019 AND month=1";
+	$sql = "SELECT * FROM tbl_annual_by_month WHERE userid='$userid' AND year=2019 AND month=1";
 	$result = DB_query($sql, $db);
 
 	if(DB_num_rows($result) == 0){
-		$sqlI = "INSERT INTO tbl_annual_by_month(user_id, year, month, start_annual, end_annual) ".
+		$sqlI = "INSERT INTO tbl_annual_by_month(userid, year, month, start_annual, end_annual) ".
 			"VALUES ('$userid', 2019, 1, $annual, $annual)";
 	}else{
 		$sqlI = "UPDATE tbl_annual_by_month SET start_annual=$annual, end_annual=$annual ".
-			"WHERE user_id='$userid' AND year=2019 AND month=1";
+			"WHERE userid='$userid' AND year=2019 AND month=1";
 	}
 	DB_query($sqlI, $db);
 
-	$sql = "SELECT * FROM tbl_annual_by_month WHERE user_id='$userid' AND year=2019 AND month=2";
+	$sql = "SELECT * FROM tbl_annual_by_month WHERE userid='$userid' AND year=2019 AND month=2";
 	$result = DB_query($sql, $db);
 
 	if(DB_num_rows($result) == 0){
-		$sqlI = "INSERT INTO tbl_annual_by_month(user_id, year, month, start_annual) ".
+		$sqlI = "INSERT INTO tbl_annual_by_month(userid, year, month, start_annual) ".
 			"VALUES ('$userid', 2019, 2, $annual)";
 	}else{
 		$sqlI = "UPDATE tbl_annual_by_month SET start_annual=$annual ".
-			"WHERE user_id='$userid' AND year=2019 AND month=2";
+			"WHERE userid='$userid' AND year=2019 AND month=2";
 	}
 	DB_query($sqlI, $db);*/
 

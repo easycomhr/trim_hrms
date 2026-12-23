@@ -360,8 +360,8 @@ class PHPExcel_Reader_Excel2007 implements PHPExcel_Reader_IReader
 
 					$sharedStrings = array();
 					$xpath = self::array_item($relsWorkbook->xpath("rel:Relationship[@Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings']"));
-					$xmlStrings = simplexml_load_string($zip->getFromName("$dir/$xpath[Target]"));  //~ http://schemas.openxmlformats.org/spreadsheetml/2006/main");
-					if (isset($xmlStrings) && isset($xmlStrings->si)) {
+					$xmlStrings = ($xpath && isset($xpath["Target"])) ? simplexml_load_string($zip->getFromName("$dir/$xpath[Target]")) : false;  //~ http://schemas.openxmlformats.org/spreadsheetml/2006/main");
+					if ($xmlStrings && isset($xmlStrings->si)) {
 						foreach ($xmlStrings->si as $val) {
 							if (isset($val->t)) {
 								$sharedStrings[] = PHPExcel_Shared_String::ControlCharacterOOXML2PHP( (string) $val->t );
@@ -381,7 +381,7 @@ class PHPExcel_Reader_Excel2007 implements PHPExcel_Reader_IReader
 					$styles 	= array();
 					$cellStyles = array();
 					$xpath = self::array_item($relsWorkbook->xpath("rel:Relationship[@Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles']"));
-					$xmlStyles = simplexml_load_string($zip->getFromName("$dir/$xpath[Target]")); //~ http://schemas.openxmlformats.org/spreadsheetml/2006/main");
+					$xmlStyles = ($xpath && isset($xpath["Target"])) ? simplexml_load_string($zip->getFromName("$dir/$xpath[Target]")) : false; //~ http://schemas.openxmlformats.org/spreadsheetml/2006/main");
 					$numFmts = null;
 					if ($xmlStyles && $xmlStyles->numFmts[0]) {
 						$numFmts = $xmlStyles->numFmts[0];
@@ -463,6 +463,9 @@ class PHPExcel_Reader_Excel2007 implements PHPExcel_Reader_IReader
 							$this->_readStyle($objStyle, $cellStyle);
 							$excel->addCellStyleXf($objStyle);
 						}
+					}
+					if (count($excel->getCellXfCollection()) == 0) {
+						$excel->addCellXf(new PHPExcel_Style);
 					}
 
 					$dxfs = array();
@@ -1320,10 +1323,10 @@ class PHPExcel_Reader_Excel2007 implements PHPExcel_Reader_IReader
 
 					if (!$this->_readDataOnly) {
 						// active sheet index
-						$activeTab = intval($xmlWorkbook->bookViews->workbookView["activeTab"]); // refers to old sheet index
+						$activeTab = isset($xmlWorkbook->bookViews->workbookView["activeTab"]) ? intval($xmlWorkbook->bookViews->workbookView["activeTab"]) : 0; // refers to old sheet index
 
 						// keep active sheet index if sheet is still loaded, else first sheet is set as the active
-						if ($mapSheetId[$activeTab] !== null) {
+						if (isset($mapSheetId[$activeTab]) && $mapSheetId[$activeTab] !== null) {
 							$excel->setActiveSheetIndex($mapSheetId[$activeTab]);
 						} else {
 							$excel->setActiveSheetIndex(0);

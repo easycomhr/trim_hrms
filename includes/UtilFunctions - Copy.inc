@@ -973,8 +973,8 @@ function CalculateAnnual($userId, $month, $year, $note = ''){
     $lastDay = getLastDayOfMonth($month, $year);
     $sql = "SELECT al.userid, al.terminatedate, al.annual_remain, abm.start_annual, ai.annual_increase, us.probationend FROM tblannualleaves al ".
         "LEFT JOIN tblusers us ON us.userid=al.userid ".
-        "LEFT JOIN tbl_annual_by_month abm ON abm.user_id=al.userid AND abm.year=al.ofyear AND abm.month=$month ".
-        "LEFT JOIN tbl_annual_increase ai ON ai.user_id=al.userid AND ai.year=al.ofyear AND ai.month=$month ".
+        "LEFT JOIN tbl_annual_by_month abm ON abm.userid=al.userid AND abm.year=al.ofyear AND abm.month=$month ".
+        "LEFT JOIN tbl_annual_increase ai ON ai.userid=al.userid AND ai.year=al.ofyear AND ai.month=$month ".
         "WHERE al.userid='$userId' AND al.ofyear=$year";
     $result = DB_query($sql, $db);
 
@@ -1758,7 +1758,7 @@ function writeAnnualLog($userId, $onDate, $changeBy, $changeType, $leaveId, $ann
     global $db;
 
     $sessionUserId = isset($_SESSION['UserID']) ? $_SESSION['UserID'] : 'Auto';
-    $sql = "INSERT INTO tblannual_log(user_id, on_date, change_by, change_type, leave_id, annual_remain, annual_change, annual_after_change, created_user) ".
+    $sql = "INSERT INTO tblannual_log(userid, on_date, change_by, change_type, leave_id, annual_remain, annual_change, annual_after_change, created_user) ".
         "VALUES('$userId', '$onDate', '$changeBy', '$changeType', '$leaveId', '$annualRemain','$annualChange', '$annualAfterChange', '$sessionUserId')";
 
     DB_query($sql, $db);
@@ -1774,8 +1774,8 @@ function getAnnualByMonthArray($month, $year){
     $arrAnnual = array();
 
     while($rowAnnual = DB_fetch_array($resultAnnual)){
-        $arrAnnual[$rowAnnual['user_id']]['start_annual'] = $rowAnnual['start_annual'];
-        $arrAnnual[$rowAnnual['user_id']]['end_annual'] = $rowAnnual['end_annual'];
+        $arrAnnual[$rowAnnual['userid']]['start_annual'] = $rowAnnual['start_annual'];
+        $arrAnnual[$rowAnnual['userid']]['end_annual'] = $rowAnnual['end_annual'];
     }
 
     return $arrAnnual;

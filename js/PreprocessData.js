@@ -158,13 +158,20 @@ Ext.onReady(function(){
    					success: function(resp, opt) {
    						
    						var result = Ext.util.JSON.decode(resp.responseText);
-			   			if (result.success == true){
-			   				msg(PROCESS_DATA, PROCESS_DATA_WAS_COMPLETED_SUCCESSFUL);
+			   			if (result && result.success == true){
+			   				var doneMsg = PROCESS_DATA_WAS_COMPLETED_SUCCESSFUL;
+			   				if (checkreadfile && typeof result.scanned_logs !== 'undefined') {
+			   					doneMsg += '<br/><br/>Log máy chấm công: đọc <b>' + result.scanned_logs + '</b> dòng, ghi mới <b>' + result.inserted_logs + '</b> dòng.';
+			   				}
+			   				msg(PROCESS_DATA, doneMsg);
+			   			} else {
+			   				var errMsg = (result && (result.msg || result.message)) ? (result.msg || result.message) : 'Process failed';
+			   				msg(PROCESS_DATA, errMsg, Ext.Msg.ERROR);
 			   			}
 			   			
    					},
    					failure: function(resp,opt){
-   						//do notthing
+   						msg(PROCESS_DATA, 'Không thể kết nối xử lý dữ liệu (HTTP ' + resp.status + ')', Ext.Msg.ERROR);
    					}
    				});
 

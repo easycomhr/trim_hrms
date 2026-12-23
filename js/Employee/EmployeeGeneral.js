@@ -188,6 +188,71 @@ Ext.onReady(function(){
 					name: 'photopath'
 				}]
 	});
+	var directPhotoInput = null;
+	function openDirectPhotoPicker(){
+		if(!directPhotoInput){
+			directPhotoInput = document.createElement('input');
+			directPhotoInput.type = 'file';
+			directPhotoInput.accept = 'image/*';
+			directPhotoInput.style.display = 'none';
+			document.body.appendChild(directPhotoInput);
+			directPhotoInput.onchange = function(){
+				if(!directPhotoInput.files || !directPhotoInput.files.length){
+					return;
+				}
+				var file = directPhotoInput.files[0];
+				var formData = new FormData();
+				formData.append('photo-path', file);
+				formData.append('file_name', EmployeeID);
+				formData.append('EmployeeID', EmployeeID);
+
+				Ext.MessageBox.wait(UPLOADING + ' ' + PHOTO, PLEASE_WAIT_MINUTE);
+
+				var xhr = new XMLHttpRequest();
+				xhr.open('POST', UPLOAD_URL, true);
+				xhr.onload = function(){
+					Ext.MessageBox.hide();
+					directPhotoInput.value = '';
+					if(xhr.status === 200){
+						try{
+							var file_obj = Ext.util.JSON.decode(xhr.responseText);
+							if(file_obj && file_obj.success){
+								var cacheBuster = '?t=' + new Date().getTime();
+								Ext.get('photo_image').dom.src = file_obj.thumbnail_path + cacheBuster;
+								Ext.get('photo_link').dom.href = file_obj.full_path + cacheBuster;
+
+								photopath = file_obj.file;
+								photopath_full = file_obj.full_path;
+								thumbnails_path = file_obj.thumbnail_path;
+
+								if(Ext.isIE && Ext.get('photopath')){
+									Ext.get('photopath').dom.value = file_obj.file;
+								}else if(fp && fp.getForm().findField('photopath')){
+									fp.getForm().findField('photopath').setValue(file_obj.file);
+								}
+								msg(INFO, UPLOAD + ' ' + PHOTO + ' ' + SUCCESSFUL);
+							}else{
+								msg(ERROR, FAILURE, Ext.MessageBox.ERROR);
+							}
+						}catch(e){
+							msg(ERROR, FAILURE, Ext.MessageBox.ERROR);
+						}
+					}else{
+						msg(ERROR, FAILURE, Ext.MessageBox.ERROR);
+					}
+				};
+				xhr.onerror = function(){
+					Ext.MessageBox.hide();
+					directPhotoInput.value = '';
+					msg(ERROR, FAILURE, Ext.MessageBox.ERROR);
+				};
+				xhr.send(formData);
+			};
+		}
+		directPhotoInput.value = '';
+		directPhotoInput.click();
+	}
+
 	var fl_basic_imag = new Ext.form.FieldSet({
 		title : IMAGE,
 		style: 'margin: 0px;',
@@ -204,7 +269,7 @@ Ext.onReady(function(){
 					id: 'upload_button',
 					disabled: (EmployeeID == 0 || read_only)? true: false,
 					handler: function(){
-						upload_window.show();
+						openDirectPhotoPicker();
 					}
 				}]
 		}]
@@ -241,6 +306,7 @@ Ext.onReady(function(){
 		items: [{
 			xtype: 'textfield',
 			fieldLabel: 'Name',
+			name: 'file_name',
 			hideLabel: true,
 			value: EmployeeID,
 			hidden: true,
@@ -271,7 +337,13 @@ Ext.onReady(function(){
 							var file_obj = Ext.util.JSON.decode(o.response.responseText);
 							msg('Info', 'Tải file thành công');
 							upload_window_cv.hide();
+							if(Ext.getCmp('gridFiles')){
+								Ext.getCmp('gridFiles').getStore().reload();
+							}
 
+						},
+						failure: function(f, o){
+							msg(ERROR, FAILURE, Ext.MessageBox.ERROR);
 						}
 					});
 				}
@@ -600,14 +672,17 @@ Ext.onReady(function(){
         			if (fp.getForm().findField('FullName').getValue() == realname)
         				fp.getForm().findField('FullName').setValue(realname);
 
-		        	if (fp.getForm().findField('PositionID').getValue() == companyPosition)
-		    			fp.getForm().findField('PositionID').setValue(positionid);
+		        	var posHidden = fp.getForm().findField('PositionID');
+		        	if (posHidden.getValue() == companyPosition)
+		    			posHidden.setValue(positionid);
 
-		    		if (fp.getForm().findField('Division').getValue() == division)
-		    			fp.getForm().findField('Division').setValue(divisionid);
+		    		var divHidden = fp.getForm().findField('Division');
+		    		if (divHidden.getValue() == division)
+		    			divHidden.setValue(divisionid);
 
-		    		if (fp.getForm().findField('Department').getValue() == departmentname){
-		    			fp.getForm().findField('Department').setValue(departmentid);
+		    		var deptHidden = fp.getForm().findField('Department');
+		    		if (deptHidden.getValue() == departmentname){
+		    			deptHidden.setValue(departmentid);
 		    		}
 
 					fp.getForm().submit({
@@ -617,6 +692,22 @@ Ext.onReady(function(){
 						success: function(f, a){
 
 							var obj = Ext.util.JSON.decode(a.response.responseText);
+
+							var posCombo = Ext.getCmp('Position_ID');
+							if(posCombo && posCombo.getRawValue() != ''){
+								companyPosition = posCombo.getRawValue();
+								positionid = posCombo.getValue();
+							}
+							var divCombo = Ext.getCmp('Division_ID');
+							if(divCombo && divCombo.getRawValue() != ''){
+								division = divCombo.getRawValue();
+								divisionid = divCombo.getValue();
+							}
+							var deptCombo = Ext.getCmp('Department_ID');
+							if(deptCombo){
+								departmentname = deptCombo.getRawValue();
+								departmentid = deptCombo.getValue();
+							}
 
 							msg(INFO, SAVING_DATA_SUCCESS);
 
@@ -656,11 +747,6 @@ Ext.onReady(function(){
 		if (fp.getForm().findField('Division_ID').getValue() == '') {
 			warning(WARNING, PLEASE_ENTER + ' ' + DIVISION + ' ' + FOR + ' ' + EMPLOYEE);
 			fp.getForm().findField('Division_ID').focus(true, true);
-			return false;
-		}
-		if (fp.getForm().findField('Department_ID').getValue() == '') {
-			warning(WARNING, PLEASE_ENTER + ' ' + DEPARTMENT + ' ' + FOR + ' ' + EMPLOYEE);
-			fp.getForm().findField('Department_ID').focus(true, true);
 			return false;
 		}
 
@@ -748,7 +834,7 @@ var fp_upload = new Ext.FormPanel({
 	});
 
 	var upload_window_cv = new Ext.Window({
-		title: 'Upload photo',
+		title: 'Upload File',
 		width: 400,
 		height: 150	,
 		layout: 'fit',

@@ -39,7 +39,7 @@ Ext.onReady(function(){
 					warning(WARNING, PLEASE_SELECT_FILE_EXCEL);
 					return;
 				}else{
-					var file_pat = /(.*?)\.(xls)$/
+					var file_pat = /\.(xls|xlsx)$/i;
 					if(!file_pat.test(fileupload)){
 						warning(WARNING, PLEASE_SELECT_FILE_EXCEL);
 						return;
@@ -50,7 +50,7 @@ Ext.onReady(function(){
 						method:'POST', 
                         waitTitle:UPDATE+' '+EMPLOYEE, 
                         waitMsg:UPDATING_DATA,
-						timeout: 10000,
+						timeout: 60000,
 						success: function(f, a){
 							
 				   			var result = Ext.util.JSON.decode(a.response.responseText);
@@ -68,12 +68,12 @@ Ext.onReady(function(){
 						}
 					});
 				}
-				catch(e){console.log()('aaa');}
+				catch(e){if(window.console) console.error(e);}
             }
         },{
 			text: 'Mẫu',
 			handler: function(){
-				window.location.href = 'tmp/import_sample/Import_nhan_vien.xls';
+				window.location.href = 'tmp/ta_data/employees.xlsx';
 			}
 		}, {
             text: CANCEL,

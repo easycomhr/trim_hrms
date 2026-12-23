@@ -39,7 +39,7 @@ if(Num($month) == 9){
             writeAnnualLog($userId, date('Y-m-d'), 'Annual Cut', 'Deduct', 0, $basicRemain, $annualCut, $annualRemain);
 
             //Update annual per month this month
-            $sqlPer = "UPDATE tbl_annual_by_month SET start_annual=$annualRemain WHERE user_id='$userId' AND year=$year AND month=$month";
+            $sqlPer = "UPDATE tbl_annual_by_month SET start_annual=$annualRemain WHERE userid='$userId' AND year=$year AND month=$month";
             DB_query($sqlPer, $db);
         }
     }
@@ -58,7 +58,7 @@ while($row = DB_fetch_array($result)){
     $terDate = $row['terminatedate'];
 
     if(Num(differenceDateTime($terDate, $fromDate)) <= 0 && Num(differenceDateTime($terDate, $toDate)) > 0){
-        $sqlDel = "DELETE FROM tbl_annual_increase WHERE user_id='$userId' AND year=$year AND month=$month";
+        $sqlDel = "DELETE FROM tbl_annual_increase WHERE userid='$userId' AND year=$year AND month=$month";
         DB_query($sqlDel, $db);
     }
 
@@ -70,13 +70,13 @@ while($row = DB_fetch_array($result)){
 
     $leave = Num($rowCheck['total_leave']) / 8;
 
-    $sqlPer = "SELECT * FROM tbl_annual_by_month WHERE user_id='$userId' AND year=$year AND month=$month";
+    $sqlPer = "SELECT * FROM tbl_annual_by_month WHERE userid='$userId' AND year=$year AND month=$month";
     $resultPer = DB_query($sqlPer, $db);
     $rowPer = DB_fetch_array($resultPer);
 
     $startAnnual = $rowPer['start_annual'];
 
-    $sqlIncrease = "SELECT * FROM tbl_annual_increase WHERE user_id='$userId' AND year=$year AND month=$month";
+    $sqlIncrease = "SELECT * FROM tbl_annual_increase WHERE userid='$userId' AND year=$year AND month=$month";
     $resultIncrease = DB_query($sqlIncrease, $db);
     $rowIncrease = DB_fetch_array($resultIncrease);
 
@@ -114,21 +114,21 @@ while($row = DB_fetch_array($result)){
     }
 
     //UPDATE Annual this month
-    $sqlUpdate = "UPDATE tbl_annual_by_month SET end_annual=$annualRemain WHERE user_id='$userId' AND month=$month AND year=$year";
+    $sqlUpdate = "UPDATE tbl_annual_by_month SET end_annual=$annualRemain WHERE userid='$userId' AND month=$month AND year=$year";
     DB_query($sqlUpdate, $db);
 
     //ADD Annual next month
 
     $sqlCheck = "SELECT * FROM tbl_annual_by_month ".
-        "WHERE user_id='$userId' AND month='$nextMonth' AND year='$nextYear'";
+        "WHERE userid='$userId' AND month='$nextMonth' AND year='$nextYear'";
     $resultCheck = DB_query($sqlCheck, $db);
 
     if(DB_num_rows($resultCheck) <= 0){
-        $sqlInsert = "INSERT INTO tbl_annual_by_month(user_id, month, year, start_annual) ".
+        $sqlInsert = "INSERT INTO tbl_annual_by_month(userid, month, year, start_annual) ".
             "VALUES ('$userId', $nextMonth, $nextYear, $annualRemain)";
         DB_query($sqlInsert, $db);
     }else{
-        $sqlUpdate = "UPDATE tbl_annual_by_month SET start_annual=$annualRemain WHERE user_id='$userId' AND month=$nextMonth AND year=$nextYear";
+        $sqlUpdate = "UPDATE tbl_annual_by_month SET start_annual=$annualRemain WHERE userid='$userId' AND month=$nextMonth AND year=$nextYear";
         DB_query($sqlUpdate, $db);
     }
 
@@ -229,11 +229,11 @@ while($row = DB_fetch_array($result)){
     }
 
     $sqlCheck = "SELECT * FROM tbl_annual_increase ".
-        "WHERE user_id='$userId' AND month='$nextMonth' AND year='$nextYear'";
+        "WHERE userid='$userId' AND month='$nextMonth' AND year='$nextYear'";
     $resultCheck = DB_query($sqlCheck, $db);
 
     if(DB_num_rows($resultCheck) <= 0){
-        $sqlLog = "INSERT INTO tbl_annual_increase (user_id, month, year, annual_increase) VALUES ('$userId', '$nextMonth', '$nextYear', $annualAdd)";
+        $sqlLog = "INSERT INTO tbl_annual_increase (userid, month, year, annual_increase) VALUES ('$userId', '$nextMonth', '$nextYear', $annualAdd)";
         DB_query($sqlLog, $db);
     }
 

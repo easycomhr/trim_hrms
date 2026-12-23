@@ -6,8 +6,7 @@ class AttendanceService
      * Đường dẫn mặc định tới file Access máy chấm công trong thư mục ta/ của source
      */
     const DEFAULT_MDB_RELATIVE_PATH = 'ta/MITACOACCESS.mdb';
-    //const LEGACY_MDB_PATH = 'C:\\Program Files (x86)\\MitaProV2\\MITACOACCESS.mdb';
-    const LEGACY_MDB_PATH = 'C:\\Program Files (x86)\\MitaProV2\\Data\\MITACOACCESS.mdb';
+    const LEGACY_MDB_PATH = 'C:\\Program Files (x86)\\MitaProV2\\MITACOACCESS.mdb';
 
     /**
      * Lấy đường dẫn file database máy chấm công (.mdb)
@@ -335,9 +334,17 @@ class AttendanceService
                 }
 
                 $start = $roffRaw & 0x0FFF;
-                $end = ($targetRecIdx === 0)
-                    ? $pageSize
-                    : (unpack('v', substr($targetPage, 14 + (($targetRecIdx - 1) * 2), 2))[1] & 0x0FFF);
+                $end = $pageSize;
+                $targetNrecs = unpack('v', substr($targetPage, 12, 2))[1];
+                for ($chkIdx = 0; $chkIdx < $targetNrecs; $chkIdx++) {
+                    if ($chkIdx === $targetRecIdx) {
+                        continue;
+                    }
+                    $otherOff = unpack('v', substr($targetPage, 14 + ($chkIdx * 2), 2))[1] & 0x0FFF;
+                    if ($otherOff > $start && $otherOff < $end) {
+                        $end = $otherOff;
+                    }
+                }
                 if ($end <= $start) {
                     continue;
                 }
@@ -497,13 +504,7 @@ class AttendanceService
     public static function scanTimeRecorderLog($fromDate, $toDate = null, $employeeID = null, $mdbFilePath = null)
     {
         global $selectedDatabase;
-		
-		if(!$mdbFilePath) {
-			// TODO [TEST LOCAL]: tạm trỏ tới file mẫu tmp/MITACOACCESS.mdb để kiểm tra, trả về LEGACY_MDB_PATH khi deploy
-			$mdbFilePath = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'tmp' . DIRECTORY_SEPARATOR . 'MITACOACCESS.mdb';
-			//$mdbFilePath = self::LEGACY_MDB_PATH;
-		}
-		
+
         if (empty($toDate)) {
             $toDate = $fromDate;
         }
@@ -512,7 +513,6 @@ class AttendanceService
         self::syncEmployeeCardId($mdbFilePath);
 
         $mdbResult = self::readLogFromMdb($fromDate, $toDate, $mdbFilePath);
-
         if (!$mdbResult['success']) {
             return array(
                 'success'  => false,

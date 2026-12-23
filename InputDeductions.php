@@ -41,7 +41,7 @@ echo
 
 $title = $translate['MANAGEMENT_INPUT_DEDUCTIONS'];
 include_once('includes/xheader.inc');
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "InputDeductions.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 

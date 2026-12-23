@@ -172,7 +172,7 @@ Ext.onReady(function(){
         storeLog.baseParams.to_date = toDate.dateFormat('Y-m-d');
 
         if(userId != ''){
-            storeLog.baseParams.user_id = userId;
+            storeLog.baseParams.userid = userId;
         }
 
     });

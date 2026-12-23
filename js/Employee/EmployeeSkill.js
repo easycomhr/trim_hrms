@@ -29,7 +29,9 @@ Ext.onReady(function(){
 		try{
 			if(value == null || value == '')
 				return '';
-			return storeSkill.query('id',value).items[0].data.skill;		
+			return storeSkill.queryBy(function(rec){
+				return rec.data.id == value;
+			}).itemAt(0).data.skill;		
 		}catch(e){}
 	}
 	/* ---------------Group------------------- */
@@ -159,6 +161,7 @@ Ext.onReady(function(){
 									 	},
 									 	success: function(resp,opt){
 									 		grid_skill.getStore().remove(sel);
+									 		grid_skill.bottomToolbar.items.get('add_skill').enable();
 									 	},
 									 	failure: function(resp,opt){
 									 		Ext.Msg.alert(ERROR, UNABLE_TO_DELETE+' '+SKILL);
@@ -230,6 +233,7 @@ Ext.onReady(function(){
 								 	},
 								 	success: function(resp,opt){
 								 		grid_skill.getStore().remove(sel);
+								 		grid_skill.bottomToolbar.items.get('add_skill').enable();
 								 	},
 								 	failure: function(resp,opt){
 								 		Ext.Msg.alert(ERROR, UNABLE_TO_DELETE+' '+SKILL);

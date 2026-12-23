@@ -492,8 +492,8 @@ Ext.onReady(function(){
 			cls: 'x-btn-text-icon',
 			handler: function() {
 
-				var user_id = grid_user.topToolbar.items.get('employee_id').getValue();
-				if(user_id == null || user_id == ''){
+				var userid = grid_user.topToolbar.items.get('employee_id').getValue();
+				if(userid == null || userid == ''){
 					Ext.Msg.alert(WARNING, PLEASE_ENTER+' '+EMPLOYEE_ID);
 					return;
 				}
@@ -503,7 +503,7 @@ Ext.onReady(function(){
 					url: URL,
 					params: {
 						action: 'insert',
-						user_id: user_id
+						userid: userid
 					},
 					success: function(resp,opt){
 						var result = Ext.util.JSON.decode(
@@ -520,7 +520,7 @@ Ext.onReady(function(){
 						addnew = true;
 						new_inser_id_salary = insert_id_userleave_by_dep;
 
-						var newcountry = new transportationRecord({id: insert_id_userleave_by_dep, userid: user_id, realname:real_name, register_date: new Date(), leavedate: '', leaveamount: 8, leavetypeid: 4, approved: 0});
+						var newcountry = new transportationRecord({id: insert_id_userleave_by_dep, userid: userid, realname:real_name, register_date: new Date(), leavedate: '', leaveamount: 8, leavetypeid: 4, approved: 0});
 						insert_id_userleave_by_dep = newcountry.id;
 
 						grid_user.getStore().insert(grid_user.getStore().getCount(), newcountry);

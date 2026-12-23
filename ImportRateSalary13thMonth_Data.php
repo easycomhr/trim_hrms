@@ -45,7 +45,7 @@ for ($j = 2; $j <= $numberRow; $j++){
 		exit;
 	}
 
-	$sql = "INSERT INTO tbl_rate_salary_13th(user_id, year, rate) VALUES('$userId',$year,$rate)";
+	$sql = "INSERT INTO tbl_rate_salary_13th(userid, year, rate) VALUES('$userId',$year,$rate)";
 	$result = DB_query($sql,$db);
 
 	if ($result){

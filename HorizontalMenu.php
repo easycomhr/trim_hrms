@@ -156,7 +156,7 @@ if (is_numeric($_SESSION['Module'])) {
 			$functiongroupnameid = $funcgroup_row['applicationfunctiongroupid'];
 
 			// Get funtions which available for this Function Group into a 2-way array
-			$functionassignment_sql =	" SELECT ar.applicationresourceid, ar.filename, ar.pagesecurity, lt.".$_SESSION['language']." AS applicationresource" .
+			$functionassignment_sql =	" SELECT ar.applicationresourceid, ar.filename, ar.pagesecurity, fa.comment AS fa_comment, lt.".$_SESSION['language']." AS applicationresource" .
 				" FROM tblfunctionassignment fa ".
 				" INNER JOIN tblapplicationresources ar ON fa.applicationresourceid = ar.applicationresourceid " .
 				" INNER JOIN tbllanguagetranslate lt ON ar.applicationresource=lt.languagetranslatecode".
@@ -168,7 +168,11 @@ if (is_numeric($_SESSION['Module'])) {
 					echo '<tr>';
 					echo "<td class='menu_group_item'>";
 					$applicationresource = $funcassignment_row['applicationresource'];
-					echo "<a href='" . $rootpath . "/" . $funcassignment_row['filename'] . "'><li>" . _("$applicationresource") . '</li></a>';
+					if ($funcassignment_row['fa_comment'] === 'deprecated') {
+						echo "<a class='menu-deprecated' style='text-decoration:line-through;color:#888;pointer-events:none;' href='#' tabindex='-1'><li>" . _("$applicationresource") . '</li></a>';
+					} else {
+						echo "<a href='" . $rootpath . "/" . $funcassignment_row['filename'] . "'><li>" . _("$applicationresource") . '</li></a>';
+					}
 					echo '</td>';
 					echo '</tr>';
 				}

@@ -52,7 +52,7 @@ var read_only = <?php echo $read_only ? 'true' : 'false';?>;
 var menuVertical = '<?php echo $menuVertical; ?>';
 </script>
 
-<script type="text/javascript" src="js/PreprocessData.js"></script>
+<script type="text/javascript" src="js/PreprocessData.js?v=20261217"></script>
 
 <center>
 	<div id="tabs1" style="margin: 0 auto; width:240px; margin-top: 10px; text-align: left;">

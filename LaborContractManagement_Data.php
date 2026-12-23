@@ -265,7 +265,7 @@ if($action == 'get'){
 //insert new data
 elseif($action == 'insert'){
 
-	$userId = $_REQUEST['user_id'];
+	$userId = $_REQUEST['userid'];
 	$today = date('Y-m-d');
 	$now = explode("-", $today);
 	$curYear = $now[0];
@@ -313,7 +313,7 @@ elseif($action == 'insert'){
 	$result = DB_query($sql,$db);
 
 	if($result)
-		echo '{success:true,id:'.DB_Last_Insert_ID($db, 'tbllabourcontracts', '').', contract_no: "'.$contractNo.'", user_id: "'.$userId.'", real_name: "'.$realName.'", department: "'.$department.'"}';
+		echo '{success:true,id:'.DB_Last_Insert_ID($db, 'tbllabourcontracts', '').', contract_no: "'.$contractNo.'", userid: "'.$userId.'", real_name: "'.$realName.'", department: "'.$department.'"}';
 	else
 		echo '{success:false, msg: "'. $sql. '"}';
 

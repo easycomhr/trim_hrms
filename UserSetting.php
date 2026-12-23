@@ -28,7 +28,7 @@ if( $result ) {
 }
 
 
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $pass = $_SESSION['Pass'];
 $user_name = $_SESSION['UserRealName'];
 $language = $_SESSION['Language'];
@@ -38,7 +38,7 @@ $display = $_SESSION['DisplayRecordsMax'];
 ?>
 <script type="text/javascript">
 var menuVertical = '<?php echo $menuVertical; ?>';
-var userid = '<?php echo $user_id; ?>';
+var userid = '<?php echo $userid; ?>';
 var theme = '<?php echo $theme; ?>';
 var language = '<?php echo $language; ?>';
 var username = '<?php echo $user_name; ?>';

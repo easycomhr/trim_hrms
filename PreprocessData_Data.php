@@ -1,43 +1,20 @@
 <?php
 include_once('includes/session.inc');
+include_once('TimeAttendanceService.php');
 
-$processBy = $_REQUEST['ProcessBy'];
-$fromDate = $_REQUEST['FromDate'];
-$toDate = $_REQUEST['ToDate'];
+$processBy  = isset($_REQUEST['ProcessBy']) ? trim((string)$_REQUEST['ProcessBy']) : 'All';
+$fromDate   = isset($_REQUEST['FromDate']) ? trim((string)$_REQUEST['FromDate']) : '';
+$toDate     = isset($_REQUEST['ToDate']) ? trim((string)$_REQUEST['ToDate']) : '';
+$employeeID = isset($_REQUEST['ID']) ? trim((string)$_REQUEST['ID']) : '';
 
-$isReadLog = (isset($_REQUEST['checkreadfile']) && $_REQUEST['checkreadfile'] == 'true') ? true : false;
+$rawCheck = isset($_REQUEST['checkreadfile']) ? strtolower(trim((string)$_REQUEST['checkreadfile'])) : '';
+$isReadLog = in_array($rawCheck, array('true', '1', 'on', 'yes'), true);
 
-$numberDates = Num(differenceDateTime($fromDate, $toDate)) / (60 * 60 * 24);
+// Khi $isReadLog = true (tick "Lay du lieu may cham cong"):
+//  Buoc 1: TimeAttendanceService::syncRawLogs() keo log tho tu SQL Server (HRM) -> ghi vao tbltimerecorderlog
+//  Buoc 2: Xu ly cong (CreateWorkDay -> Match In/Out -> Recalculate Shift/OT/Late/Early/Leave)
+$result = TimeAttendanceService::processAttendance($fromDate, $toDate, $processBy, $employeeID, $isReadLog);
 
-if ($isReadLog){
-	for($i = 0; $i <= $numberDates; $i++){
-		$date = Date_Add_In_YMDFormat($fromDate, $i);
-		TimeRecorderLogScanner($date);
-	}
-}
-
-if($processBy == 'Employee'){
-
-	$employeeID = $_REQUEST['ID'];
-	CreateWorkDayForOneUser($employeeID, $fromDate, $toDate);
-	FindInOutTimeRecorderLogByWorkHourEmpty($fromDate, $toDate, $employeeID);
-	RecalculateShiftForMarkedRecords($fromDate, $toDate, $employeeID);
-
-}else{
-
-	$sql = "SELECT userid FROM tblusers WHERE sys=0 AND (terminatedate='0000-00-00' OR terminatedate>'$fromDate')";
-	$result = DB_query($sql, $db);
-
-	while($row = DB_fetch_array($result)){
-
-		$employeeID = $row['userid'];
-		CreateWorkDayForOneUser($employeeID, $fromDate, $toDate);
-		FindInOutTimeRecorderLogByWorkHourEmpty($fromDate, $toDate, $employeeID);
-		RecalculateShiftForMarkedRecords($fromDate, $toDate, $employeeID);
-
-	}
-
-}
-
-echo '{success:true,sql:"'.$sql.'"}';
+header('Content-Type: application/json; charset=utf-8');
+echo json_encode($result);
 ?>

@@ -1,7 +1,7 @@
 <?php
 
 //DefaultLanguage to use for the login screen and the setup of new users - the users language selection will override
-$DefaultLanguage ='vn';
+$DefaultLanguage = 'vn';
 
 // Whether to display the demo login and password or not on the login screen
 $allow_demo_mode = false;
@@ -24,7 +24,14 @@ $dbuser = 'root';
 //$dbuser = 'sa';
 $dbpassword = '';
 //$dbpassword = '1';
-$dbport = '3307';
+$dbport = '3308';
+
+// Time Attendance SQL Server connection (ZK / BioTime - HRM)
+$TA_SQL_SERVER   = 'localhost\\SQLEXPRESS';
+$TA_SQL_PORT     = '1433';
+$TA_SQL_DATABASE = 'HRM';
+$TA_SQL_USER     = 'access';
+$TA_SQL_PASSWORD = 'access';
 //$dbport= '1433';
 
 $DefaultCompany = 'trim';
@@ -34,7 +41,7 @@ $DefaultCompany = 'trim';
 $SessionLifeTime = 3600;
 
 //The maximum time that a script can execute for before the web-server should terminate it
-$MaximumExecutionTime =2*3600;
+$MaximumExecutionTime = 2 * 3600;
 
 // which encryption function should be used
 $CryptFunction = 'sha1'; // SHA1 Hash
@@ -55,7 +62,7 @@ if ($rootpath == '/' or $rootpath == '\\') {
 	$rootpath = '';
 }
 
-$autoAddWorkingDay=true;
+$autoAddWorkingDay = true;
 
 /* Report all errors except E_NOTICE
 This is the default value set in php.ini for most installations but just to be sure it is forced here

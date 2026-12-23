@@ -154,7 +154,7 @@ $num = 1;
 
 $sql = " SELECT adv.advance, us.bankaccountnumber, us.realname, off.officename ".
 	" FROM tbladvance adv".
-	" LEFT JOIN tblusers us ON us.userid=adv.user_id ".
+	" LEFT JOIN tblusers us ON us.userid=adv.userid ".
 	" LEFT JOIN tbloffices off ON adv.us=off.officeid ".
 	" WHERE adv.ofyear='".$year."' AND adv.ofmonth='".$month."' AND adv.advance > 0 AND us.bankaccountnumber<>'' ".
 	" ORDER BY off.officename, us.realname";

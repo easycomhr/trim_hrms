@@ -531,9 +531,9 @@ Ext.onReady(function(){
 			cls: 'x-btn-text-icon',
 			handler: function() {
 
-				var user_id = grid_user.topToolbar.items.get('firsttbar').items.get('employee_id').getValue();
+				var userid = grid_user.topToolbar.items.get('firsttbar').items.get('employee_id').getValue();
 
-				if(user_id == null || user_id == ''){
+				if(userid == null || userid == ''){
 					Ext.Msg.alert(WARNING, PLEASE_ENTER+' '+EMPLOYEE_ID);
 					return;
 				}
@@ -543,7 +543,7 @@ Ext.onReady(function(){
 					url: 'OverTimeList_Data.php',
 					params: {
 						action: 'insert',
-						user_id: user_id
+						userid: userid
 					},
 					success: function(resp,opt){
 						var result = Ext.util.JSON.decode(
@@ -559,7 +559,7 @@ Ext.onReady(function(){
 						new_inser_id_overtime = result.overtimelistid;
 						userworkhourid = result.userworkhourid;
 						var newOT = new overtimeRecord ({id: new_inser_id_overtime,
-																	userid: user_id,
+																	userid: userid,
 																	realname: result.realname,
 																	otdate: '',
 																	overtimeearlytypeid: '',

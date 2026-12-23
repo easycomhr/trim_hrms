@@ -54,9 +54,15 @@ Ext.onReady(function(){
 
 	store_user.on('beforeload', function(){
 		store_user.baseParams.not_work = not_work;
+		if(grid_user && grid_user.topToolbar){
+			var empItem = grid_user.topToolbar.items.get('employee_id');
+			var nameItem = grid_user.topToolbar.items.get('fullname');
+			var userid = empItem ? empItem.getValue() : '';
+			var realname = nameItem ? nameItem.getValue() : '';
+			store_user.baseParams.userid = (userid != null && userid != '') ? userid : '';
+			store_user.baseParams.realname = (realname != null && realname != '') ? realname : '';
+		}
 	});
-
-	store_user.load({params:{start: 0, limit: 20}});
 
 	// create the editor grid
 	var grid_user = new Ext.grid.EditorGridPanel({
@@ -105,11 +111,7 @@ Ext.onReady(function(){
 			listeners: {
 				specialkey: function(s,e){
 					if(e.getKey() == Ext.EventObject.ENTER){
-						if(grid_user.topToolbar.items.get('employee_id').getValue() == null || grid_user.topToolbar.items.get('employee_id').getValue() == ''){
-							Ext.Msg.alert(WARNING, PLEASE_ENTER+' '+EMPLOYEE_ID);
-							return;
-						}
-						store_user.load({params:{start: 0, limit: 20}});
+						store_user.load({params:{start: 0, limit: 15}});
 					}
 				}
 			}
@@ -123,11 +125,7 @@ Ext.onReady(function(){
 			listeners: {
 				specialkey: function(s,e){
 					if(e.getKey() == Ext.EventObject.ENTER){
-						if(grid_user.topToolbar.items.get('fullname').getValue() == null || grid_user.topToolbar.items.get('fullname').getValue() == ''){
-							Ext.Msg.alert(WARNING, PLEASE_ENTER+' '+EMPLOYEE_NAME);
-							return;
-						}
-						store_user.load({params:{start: 0, limit: 20}});
+						store_user.load({params:{start: 0, limit: 15}});
 					}
 				}
 			}
@@ -141,11 +139,7 @@ Ext.onReady(function(){
 			cls:'x-btn-text-icon',
 			icon: './js/settings/img/find.png',
 			handler: function(){
-				if((grid_user.topToolbar.items.get('employee_id').getValue() == null || grid_user.topToolbar.items.get('employee_id').getValue() == '') && (grid_user.topToolbar.items.get('fullname').getValue() == null || grid_user.topToolbar.items.get('fullname').getValue() == '') && (grid_user.topToolbar.items.get('nickname').getValue() == null || grid_user.topToolbar.items.get('nickname').getValue() == '')){
-					Ext.Msg.alert(WARNING, PLEASE_ENTER+' '+EMPLOYEE_ID+','+FULL_NAME+' '+OR+' '+NICK_NAME);
-					return;
-				}
-				store_user.load({params:{start: 0, limit: 20}});
+				store_user.load({params:{start: 0, limit: 15}});
 			}
 		}],
 		bbar:[{
@@ -219,18 +213,8 @@ Ext.onReady(function(){
 
 	});
 
-	store_user.on('beforeload', function(){
-		var user_id = grid_user.topToolbar.items.get('employee_id').getValue();
-		var realname = grid_user.topToolbar.items.get('fullname').getValue();
-		if(user_id != ''){
-			store_user.baseParams.user_id = user_id;
-			store_user.baseParams.realname = '';
-		}else if(realname != ''){
-			store_user.baseParams.realname = realname;
-			store_user.baseParams.user_id = '';
-		}
-	});
 	grid_user.render();
+	store_user.load({params:{start: 0, limit: 15}});
 
 	var selectUser = function(user){
 		grid_user.getGridEl().mask('Loading data', 'x-mask');

@@ -1,295 +1,196 @@
 <?php
-include_once ('includes/session.inc');
-set_include_path(get_include_path() . PATH_SEPARATOR . 'includes/PHPExcel/Classes/');
-require_once 'PHPExcel.php';
-require_once 'PHPExcel/Writer/Excel2007.php';
-require_once 'PHPExcel/RichText.php';
-include 'includes/PHPExcel/Classes/PHPExcel/IOFactory.php';
-
-$border_thin = array (
-    'style' => PHPExcel_Style_Border :: BORDER_THIN,
-
-);
-
-$border_dot = array (
-    'style' => PHPExcel_Style_Border :: BORDER_HAIR,
-
-);
-
-$border_all = array (
-    'borders' => array (
-        'top' => $border_thin,
-        'left' => $border_thin,
-        'right' => $border_thin,
-        'bottom' => $border_thin
-    )
-);
-
-$border_LRB_D = array (
-    'borders' => array (
-        'left' => $border_thin,
-        'right' => $border_thin,
-        'bottom' => $border_dot
-    )
-);
-
-$border_LRB_T = array (
-    'borders' => array (
-        'left' => $border_thin,
-        'right' => $border_thin,
-        'bottom' => $border_thin
-    )
-);
-
-
-$objPHPExcel = new PHPExcel();
-
-$objPHPExcel->getProperties()->setCreator("EASYCOM VIETNAM");
-$objPHPExcel->getProperties()->setLastModifiedBy("EASYCOM VIET NAM");
-$objPHPExcel->getProperties()->setTitle("Office 2007 XLSX Test Document");
-$objPHPExcel->getProperties()->setSubject("Office 2007 XLSX Test Document");
-$objPHPExcel->getProperties()->setDescription("Test document for Office 2007 XLSX, generated using PHP classes.");
-$objPHPExcel->getProperties()->setKeywords("office 2007 openxml php");
-$objPHPExcel->getProperties()->setCategory("Test result file");
-
-$objWorkSheet = $objPHPExcel->getActiveSheet();
-
-$objWorkSheet->getPageSetup()->setScale(100);
-$objWorkSheet->getPageSetup()->setPaperSize(PHPExcel_Worksheet_PageSetup::PAPERSIZE_A4);
-$objWorkSheet->getPageSetup()->setOrientation(PHPExcel_Worksheet_PageSetup::ORIENTATION_LANDSCAPE);
-$objWorkSheet->getPageMargins()->setTop(0.2);
-$objWorkSheet->getPageMargins()->setLeft(0.0);
-$objWorkSheet->getPageMargins()->setRight(0.0);
-$objWorkSheet->getPageMargins()->setBottom(0.2);
-$objWorkSheet->getDefaultStyle()->getFont()->setName('Times New Roman');
-$objWorkSheet->getDefaultRowDimension()->setRowHeight(18);
-$objWorkSheet->getDefaultStyle()->getAlignment()->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-$objWorkSheet->getDefaultStyle()->getFont()->setSize(10);
-//$objWorkSheet->freezePane('F8');
-
-$month = (isset($_REQUEST['month'])) ? $_REQUEST['month'] : '';
-$year = (isset($_REQUEST['year'])) ? $_REQUEST['year'] : '';
-
-$lastDay = getLastDayOfMonth($month, $year);
-
-$fromDate = "$year-$month-01";
-$toDate = "$year-$month-$lastDay";
-
-$deptId = (isset($_REQUEST['departmentid'])) ? $_REQUEST['departmentid'] : '';
-$userId = (isset($_REQUEST['employeeid'])) ? $_REQUEST['employeeid'] : '';
-
-/*$sql = "SELECT fts.*, us.realname, us.probationstart, us.probationend, us.is_office, dp.departmentname, divi.division, abm.start_annual, abm.end_annual FROM tblfinaltimesheet fts ".
-    "LEFT JOIN tblusers us ON us.userid = fts.userid ".
-    "LEFT JOIN tbldepartments dp ON us.departmentid = dp.departmentid ".
-    "LEFT JOIN tbldivisions divi ON divi.divisionid = us.divisionid ".
-    "LEFT JOIN tbl_annual_by_month abm ON abm.user_id = fts.userid AND abm.month=fts.ofmonth AND abm.year=fts.ofyear ".
-    "WHERE fts.ofyear=$year AND fts.ofmonth=$month $condition ".
-    "ORDER BY fts.userid ";
-
-$result = DB_query($sql, $db);*/
-
-$sql_leave_type = " SELECT * FROM tblleavetypes WHERE display_report = 1 ";
-$list_leave_type = BaseService::getList($sql_leave_type);
-
-$sql = "
-    SELECT ts.*, us.realname, us.probationstart, us.probationend, us.is_office, dp.departmentname
-    FROM timesheets ts
-    LEFT JOIN tblusers us ON us.userid = ts.userid
-    LEFT JOIN tbldepartments dp ON us.departmentid = dp.departmentid
-    LEFT JOIN tbldivisions divi ON divi.divisionid = us.divisionid
-    WHERE ts.ofyear=$year AND ts.ofmonth=$month
-";
-
-if(!empty($userId)){ $sql .= " AND ts.userid='$userId' "; }
-if(!empty($deptId)){ $sql .= " AND ts.departmentid='$deptId' "; }
-
-$list = BaseService::getList($sql);
-
-$sql_leave = "
-        SELECT * 
-        FROM `tbluserleaves` 
-        WHERE `leavedate` >= '$fromDate' 
-        AND `leavedate` <= '$toDate'
-        AND approved = 1
-    ";
-if($userId != ''){ $sql_leave .= " AND `userid`='$userId' "; }
-
-$list_leaves = BaseService::getList($sql_leave);
-
-$sql_holidays = " SELECT * FROM `tblholidays` WHERE year(holidaydate)='$year' AND month(holidaydate) = '$month' ";
-$list_holidays = BaseService::pluck($sql_holidays, 'holidaydate');
-
-$salary_period_name = str_pad($month, 2, 0, STR_PAD_LEFT).'-'.$year;
-$sql_period = "SELECT * FROM `tblsalaryperiods` WHERE salaryperiodname= '$salary_period_name'  ";
-$salary_period = BaseService::first($sql_period);
-
-$beginRow = 1;
-$objWorkSheet->setCellValue('A'.($beginRow + 1), "BẢNG CHẤM CÔNG THÁNG $month/$year");
-$objWorkSheet->setCellValue('A'.($beginRow + 2), "出勤明細表");
-$objWorkSheet->setCellValue('B'.($beginRow + 3), "Công trong tháng");
-$objWorkSheet->setCellValue('C'.($beginRow + 3), isset($salary_period['standardworkingday']) ? $salary_period['standardworkingday'] : 0);
-
-
-$index_title = $beginRow + 4;
 /**
- * Set title
+ * Báo cáo Bảng tổng hợp công tháng (Master Timesheet) — chuẩn HR 3 khối (spec 3.3), xuất .xlsx
+ *  Khối 1: Định danh | Khối 2: Lưới ngày 1..N (1 ký hiệu/ô) | Khối 3: Tổng hợp tính lương
+ * Tham số: month, year, departmentid (tùy chọn), employeeid (tùy chọn).
+ * Logic cũ giữ ở ExportTableTimekeeper_Data_legacy.php.
  */
+include_once('includes/session.inc');
+include_once('includes/HRReportHelper.inc');
 
-$list_columns = array(
-    array('label' => 'A', 'width' => 5),
-    array('label' => 'B', 'width' => 20),
-    array('label' => 'C', 'width' => 24),
-    array('label' => 'D', 'width' => 15),
-    array('label' => 'E', 'width' => 32),
-    array('label' => 'F', 'width' => 11),
-    array('label' => 'G', 'width' => 10),
-    array('label' => 'H', 'width' => 10),
-    array('label' => 'I', 'width' => 10),
-    array('label' => 'J', 'width' => 10),
-    array('label' => 'K', 'width' => 10),
+list($year, $month) = rpt_period();
+$deptId = (int)rpt_req('departmentid');
+$userId = rpt_req('employeeid');
+$days = (int)date('t', strtotime(sprintf('%04d-%02d-01', $year, $month)));
+$first = sprintf('%04d-%02d-01', $year, $month);
+$last = sprintf('%04d-%02d-%02d', $year, $month, $days);
+
+rpt_ensure_summary($year, $month, $deptId, $userId);
+$rows = rpt_summary_rows($year, $month, $deptId, $userId);
+
+// Lưới ký hiệu ngày
+$grid = array();
+$r = DB_query("SELECT userid, DAY(dateworked) d, attendance_symbol sym, error_flag err FROM tbluserworkhours WHERE dateworked BETWEEN '$first' AND '$last'", $db);
+while ($x = DB_fetch_assoc($r)) $grid[$x['userid']][(int)$x['d']] = $x;
+$holidays = array();
+$r = DB_query("SELECT DAY(holidaydate) d FROM tblholidays WHERE holidaydate BETWEEN '$first' AND '$last'", $db);
+while ($x = DB_fetch_assoc($r)) $holidays[(int)$x['d']] = true;
+
+$xl = rpt_new_workbook('Bảng tổng hợp công');
+$ws = $xl->getActiveSheet();
+$ws->setTitle('BCC');
+
+$idCols = 5;            // A..E
+$gridStart = $idCols;   // cột F
+$totStart = $gridStart + $days;
+$totHeaders = array("Công\nchuẩn", "Công\nthực tế", "Phép năm\n(P)", "Phép PN\n(PN)", "Nghỉ lễ\n(L)", "Nghỉ KL\n(KL)", "Tổng công\ntính lương");
+$lastColIdx = $totStart + count($totHeaders) - 1;
+$lastCol = rpt_col($lastColIdx);
+$payCol = rpt_col($totStart + 6);
+
+$scope = $userId !== '' ? ('Mã NV: ' . $userId) : ('Phòng ban: ' . rpt_dept_name($deptId));
+rpt_style_banner(
+    $ws,
+    $lastCol,
+    sprintf('BẢNG TỔNG HỢP CÔNG THÁNG %02d/%d', $month, $year),
+    $scope . '   |   Số nhân viên: ' . count($rows) . '   |   Ngày xuất: ' . date('d/m/Y H:i'),
+    16
 );
 
-$objWorkSheet->setCellValue('A'.$index_title, 'STT');
-$objWorkSheet->setCellValue('B'.($index_title), 'MÃ NV');
-$objWorkSheet->setCellValue('C'.($index_title), 'HỌ TÊN');
-$objWorkSheet->setCellValue('D'.($index_title), 'NGÀY VÀO LÀM');
-$objWorkSheet->setCellValue('E'.($index_title), 'Bộ phận');
-$objWorkSheet->setCellValue('F'.($index_title), 'Công thực tế (ngày)');
-$objWorkSheet->setCellValue('G'.($index_title), 'Số giờ TC x1.5');
-$objWorkSheet->setCellValue('H'.($index_title), 'Số giờ ngày CN x2');
-$objWorkSheet->setCellValue('I'.($index_title), 'Số phần cơm TC');
-$objWorkSheet->setCellValue('J'.($index_title), 'Chế độ cho NLĐ có con nhỏ dưới 1T (tiếng)');
-$objWorkSheet->setCellValue('K'.($index_title), 'Số ngày nghỉ trong tháng');
+// 2 tầng Header phân màu 3 khối
+$hg = 4; $hr = 5; $r0 = 6;
+$ws->getRowDimension($hg)->setRowHeight(22);
+$ws->getRowDimension($hr)->setRowHeight(36);
 
-$objWorkSheet->setCellValue('A'.($index_title + 1), '');
-$objWorkSheet->setCellValue('B'.($index_title + 1), '');
-$objWorkSheet->setCellValue('C'.($index_title + 1), '氏名');
-$objWorkSheet->setCellValue('D'.($index_title + 1), '入社日');
-$objWorkSheet->setCellValue('E'.($index_title + 1), '部署');
-$objWorkSheet->setCellValue('F'.($index_title + 1), '勤務日数');
-$objWorkSheet->setCellValue('G'.($index_title + 1), '残業時間');
-$objWorkSheet->setCellValue('H'.($index_title + 1), '');
-$objWorkSheet->setCellValue('I'.($index_title + 1), '残業食');
-$objWorkSheet->setCellValue('J'.($index_title + 1), '');
-$objWorkSheet->setCellValue('K'.($index_title + 1), '休暇');
+$idEndCol = rpt_col($idCols - 1);
+$gridStartCol = rpt_col($gridStart);
+$gridEndCol = rpt_col($totStart - 1);
+$totStartCol = rpt_col($totStart);
 
-$dynamic_column = 11;
-$list_dynamic_columns = array();
+$ws->mergeCells("A{$hg}:{$idEndCol}{$hg}");         $ws->setCellValue("A{$hg}", 'THÔNG TIN NHÂN VIÊN');
+$ws->mergeCells("{$gridStartCol}{$hg}:{$gridEndCol}{$hg}"); $ws->setCellValue("{$gridStartCol}{$hg}", 'CHẤM CÔNG CHI TIẾT THEO NGÀY');
+$ws->mergeCells("{$totStartCol}{$hg}:{$lastCol}{$hg}");     $ws->setCellValue("{$totStartCol}{$hg}", 'TỔNG HỢP TÍNH LƯƠNG');
 
-foreach ($list_leave_type as $leave_type){
-    $label = PHPExcel_Cell::stringFromColumnIndex($dynamic_column);
+rpt_style_group_header($ws, "A{$hg}:{$idEndCol}{$hg}", '1F4E78');
+rpt_style_group_header($ws, "{$gridStartCol}{$hg}:{$gridEndCol}{$hg}", '2F5597');
+rpt_style_group_header($ws, "{$totStartCol}{$hg}:{$lastCol}{$hg}", '385723');
 
-    $objWorkSheet->setCellValue($label.$index_title, $leave_type['leavetype']);
+$ids = array('STT', 'Mã NV', 'Họ và tên', 'Phòng ban / Tổ', 'Chức vụ');
+foreach ($ids as $i => $t) $ws->setCellValue(rpt_col($i) . $hr, $t);
 
-    $list_dynamic_columns[$leave_type['leavetypeid']] = $label;
-    $list_columns[] = array('label' => $label, 'width' => 10, );
-
-    $dynamic_column++;
+$wkdays = array('CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7');
+for ($d = 1; $d <= $days; $d++) {
+    $dow = (int)date('w', strtotime(sprintf('%04d-%02d-%02d', $year, $month, $d)));
+    $ws->setCellValue(rpt_col($gridStart + $d - 1) . $hr, $d . "\n" . $wkdays[$dow]);
 }
+foreach ($totHeaders as $i => $t) $ws->setCellValue(rpt_col($totStart + $i) . $hr, $t);
 
-// Nghỉ đột xuất thứ 7
-$unexpected_leave_saturday = PHPExcel_Cell::stringFromColumnIndex($dynamic_column);
+rpt_style_header($ws, "A{$hr}:{$idEndCol}{$hr}", 'D9E1F2', '1F4E78');
+rpt_style_header($ws, "{$gridStartCol}{$hr}:{$gridEndCol}{$hr}", 'E9EDF4', '1F4E78');
+rpt_style_header($ws, "{$totStartCol}{$hr}:{$lastCol}{$hr}", 'E2EFDA', '274E13');
+rpt_style_header($ws, "{$payCol}{$hr}", 'C6E0B4', '1B3A0D');
 
-$col_annual_leave_remain = PHPExcel_Cell::stringFromColumnIndex($dynamic_column + 1);
-$col_women_leave_remain = PHPExcel_Cell::stringFromColumnIndex($dynamic_column + 2);
-$col_note = PHPExcel_Cell::stringFromColumnIndex($dynamic_column + 3);
-$col_signature = PHPExcel_Cell::stringFromColumnIndex($dynamic_column + 4);
-
-$objWorkSheet->setCellValue($unexpected_leave_saturday.$index_title, 'Nghỉ đột xuất thứ 7');
-$objWorkSheet->setCellValue($col_annual_leave_remain.$index_title, 'Số ngày phép năm còn lại đến cuối T'.$month);
-$objWorkSheet->setCellValue($col_women_leave_remain.$index_title, "Phép Phụ Nữ còn lại T$month (ngày)");
-$objWorkSheet->setCellValue($col_note.$index_title, 'Ghi chú');
-$objWorkSheet->setCellValue($col_signature.$index_title, 'Ký tên');
-
-$list_columns[] = array('label' => $col_annual_leave_remain, 'width' => 10, );
-$list_columns[] = array('label' => $col_women_leave_remain, 'width' => 10, );
-$list_columns[] = array('label' => $col_note, 'width' => 20, );
-$list_columns[] = array('label' => $col_signature, 'width' => 15, );
-
-$begin_data = $index_title + 2;
-foreach ($list as $key => $item){
-
-    $objWorkSheet->setCellValue('A'.$begin_data, Num($key) + 1);
-    $objWorkSheet->setCellValue('B'.($begin_data), $item['userid']);
-    $objWorkSheet->setCellValue('C'.($begin_data), $item['realname']);
-    $objWorkSheet->setCellValue('D'.($begin_data), $item['probationstart']);
-    $objWorkSheet->setCellValue('E'.($begin_data), $item['departmentname']);
-    $objWorkSheet->setCellValue('F'.($begin_data), $item['workdays']);
-    $objWorkSheet->setCellValue('G'.($begin_data), $item['ot_150_hours']);
-    $objWorkSheet->setCellValue('H'.($begin_data), $item['ot_200_hours']);
-    $objWorkSheet->setCellValue('I'.($begin_data), $item['ot_meal']);
-    $objWorkSheet->setCellValue('J'.($begin_data), $item['child_allowance']);
-    $objWorkSheet->setCellValue('K'.($begin_data), $item['total_leave']);
-
-    foreach ($list_leave_type as $leave_type){
-
-        $total_leave = 0;
-        foreach ($list_leaves as $user_leave){
-            if(
-                $user_leave['userid'] == $item['userid'] &&
-                $user_leave['leavetypeid'] == $leave_type['leavetypeid'] &&
-                !in_array($user_leave['leavedate'], $list_holidays)
-            ){
-                $total_leave = Num($total_leave) + (Num($user_leave['leaveamount']) == 8 ? 1 : 0.5);
-            }
-
-        }
-        $label = $list_dynamic_columns[$leave_type['leavetypeid']];
-        $objWorkSheet->setCellValue($label.$begin_data, $total_leave);
-
+for ($d = 1; $d <= $days; $d++) {
+    $dow = (int)date('w', strtotime(sprintf('%04d-%02d-%02d', $year, $month, $d)));
+    $c = rpt_col($gridStart + $d - 1);
+    if (isset($holidays[$d])) {
+        rpt_style_fill($ws, "{$c}{$hr}", 'FFF2CC');
+        $ws->getStyle("{$c}{$hr}")->getFont()->getColor()->setRGB('7F6000');
+    } elseif ($dow == 0 || $dow == 6) {
+        rpt_style_fill($ws, "{$c}{$hr}", 'FCE4D6');
+        $ws->getStyle("{$c}{$hr}")->getFont()->getColor()->setRGB('C55A11');
     }
-
-    $objWorkSheet->setCellValue($unexpected_leave_saturday.$begin_data, $item['unexpected_leave_saturday']);
-    $objWorkSheet->setCellValue($col_annual_leave_remain.$begin_data, $item['annual_remain']);
-    $objWorkSheet->setCellValue($col_annual_leave_remain.$begin_data, $item['annual_remain']);
-    $objWorkSheet->setCellValue($col_women_leave_remain.$begin_data, $item['woman_leave_remain']);
-
-    $begin_data++;
-
-
 }
 
-$last_column = $col_signature;
-$last_row = $begin_data - 1;
+$row = $r0; $stt = 1;
+$sum = array_fill(0, 7, 0.0);
+$dayTot = array_fill(1, $days, 0.0);
+$specialCells = array();
 
-/**
- * Format template
- */
+foreach ($rows as $it) {
+    $uid = $it['userid'];
+    $ws->setCellValue("A$row", $stt++);
+    $ws->getCell("B$row")->setValueExplicit($uid, PHPExcel_Cell_DataType::TYPE_STRING);
+    $ws->setCellValue("C$row", $it['realname']);
+    $ws->setCellValue("D$row", $it['departmentname']);
+    $ws->setCellValue("E$row", $it['position']);
 
-$objWorkSheet->mergeCells('A'.($beginRow + 1).":".$last_column.($beginRow + 1));
-$objWorkSheet->mergeCells('A'.($beginRow + 2).":".$last_column.($beginRow + 2));
+    for ($d = 1; $d <= $days; $d++) {
+        $c = rpt_col($gridStart + $d - 1);
+        $dow = (int)date('w', strtotime(sprintf('%04d-%02d-%02d', $year, $month, $d)));
+        $g = isset($grid[$uid][$d]) ? $grid[$uid][$d] : null;
+        $sym = $g ? (string)$g['sym'] : '';
+        if ($sym !== '') $ws->setCellValueExplicit("$c$row", $sym, PHPExcel_Cell_DataType::TYPE_STRING);
+        if ($sym === 'X') $dayTot[$d] += 1; elseif ($sym === 'X/2') $dayTot[$d] += 0.5;
 
-$title_range = 'A' . ($index_title).':'.$last_column.($index_title + 1);
-$objWorkSheet->getStyle($title_range)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment :: HORIZONTAL_CENTER);
-$objWorkSheet->getStyle('A'.($beginRow + 1).':A'.($beginRow + 2))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment :: HORIZONTAL_CENTER);
-$objWorkSheet->getStyle($title_range)->getAlignment()->setWrapText(true);
-$objWorkSheet->getStyle($title_range)->getFont()->setBold(true);
-$objWorkSheet->getStyle('A'.$beginRow.':C'.($beginRow + 3))->getFont()->setBold(true);
-$objWorkSheet->getRowDimension($index_title)->setRowHeight(76);
-$objWorkSheet->getRowDimension($beginRow + 1)->setRowHeight(30);
+        if ($g && ($sym === 'ERR' || ($g['err'] !== null && $g['err'] !== ''))) {
+            $specialCells[] = array("$c$row", 'FFD6D6', 'C00000', true);
+        } elseif (isset($holidays[$d])) {
+            $specialCells[] = array("$c$row", 'FFF2CC', '7F6000', false);
+        } elseif ($dow == 0 || $dow == 6) {
+            $specialCells[] = array("$c$row", 'F2F2F2', '595959', false);
+        } elseif ($sym === 'P' || $sym === 'PN') {
+            $specialCells[] = array("$c$row", null, '1F4E78', true);
+        } elseif ($sym === 'KL') {
+            $specialCells[] = array("$c$row", null, '833C0C', false);
+        }
+    }
+    $vals = array(
+        (float)$it['standard_work_days'],
+        (float)$it['actual_work_days'],
+        (float)$it['paid_leave_days'],
+        (float)$it['women_leave_hours'] / TS_FULL_DAY_HOURS,
+        (float)$it['holiday_days'],
+        (float)$it['unpaid_leave_days'],
+        (float)$it['total_payable_days']
+    );
+    foreach ($vals as $i => $v) {
+        $ws->setCellValue(rpt_col($totStart + $i) . $row, $v);
+        $sum[$i] += $v;
+    }
+    $row++;
+}
+$lastDataRow = $row - 1;
+rpt_style_body($ws, $r0, $lastDataRow, $lastCol);
 
-foreach ($list_columns as $column){
-    $objWorkSheet->getColumnDimension($column['label'])->setWidth($column['width']);
+// Highlight cột Tổng công tính lương & các ô ngày đặc biệt sau khi tô zebra
+if ($lastDataRow >= $r0) {
+    rpt_style_fill($ws, "{$payCol}{$r0}:{$payCol}{$lastDataRow}", 'EBF5E6');
+    $ws->getStyle("{$payCol}{$r0}:{$payCol}{$lastDataRow}")->getFont()->setBold(true)->getColor()->setRGB('1B3A0D');
+    foreach ($specialCells as $sc) {
+        if ($sc[1] !== null) rpt_style_fill($ws, $sc[0], $sc[1]);
+        if ($sc[2] !== null) $ws->getStyle($sc[0])->getFont()->getColor()->setRGB($sc[2]);
+        if ($sc[3]) $ws->getStyle($sc[0])->getFont()->setBold(true);
+    }
 }
 
-$borderStyleArray = array(
-    'borders' => array(
-        'allborders' => array(
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
-            'color' => array('argb' => 'FF000000'), // Black color
-        ),
-    ),
-);
+// Hàng tổng
+$ws->mergeCells("A$row:E$row");
+$ws->setCellValue("A$row", 'TỔNG CỘNG (' . count($rows) . ' nhân viên)');
+for ($d = 1; $d <= $days; $d++) $ws->setCellValue(rpt_col($gridStart + $d - 1) . $row, $dayTot[$d]);
+foreach ($sum as $i => $v) if ($i != 0) $ws->setCellValue(rpt_col($totStart + $i) . $row, $v);
+rpt_style_total_row($ws, $row, $lastCol, 'FFE699', 10);
+$ws->getStyle("A$row")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 
-$objWorkSheet->getStyle('A'.($beginRow + 1))->getFont()->setSize(16);
-// Apply the border style to the range
-$objWorkSheet->getStyle('A' . ($index_title).':'.$last_column.($last_row))->applyFromArray($borderStyleArray);
-$objWorkSheet->getStyle('B' . ($beginRow + 3).':C'.($beginRow + 3))->applyFromArray($borderStyleArray);
+// Căn lề & định dạng số
+$ws->getStyle("A{$r0}:B{$lastDataRow}")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+$ws->getStyle("C{$r0}:E{$lastDataRow}")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_LEFT);
+$ws->getStyle("{$gridStartCol}{$r0}:{$gridEndCol}{$row}")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+$ws->getStyle("{$totStartCol}{$r0}:{$lastCol}{$row}")->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
+$ws->getStyle("{$totStartCol}{$r0}:{$lastCol}{$row}")->getNumberFormat()->setFormatCode('#,##0.00;[Red]-#,##0.00;"-"');
+$ws->getStyle("{$gridStartCol}{$row}:{$gridEndCol}{$row}")->getNumberFormat()->setFormatCode('0.0;;"-"');
 
-$objWorkSheet->getStyle('F'.$begin_data.":".$col_women_leave_remain.$last_row)->getNumberFormat()->setFormatCode('#,##0.00;[Red]-#,##0.00;"-"');
+// Độ rộng cột
+$ws->getColumnDimension('A')->setWidth(5);
+$ws->getColumnDimension('B')->setWidth(11);
+$ws->getColumnDimension('C')->setWidth(24);
+$ws->getColumnDimension('D')->setWidth(20);
+$ws->getColumnDimension('E')->setWidth(16);
+for ($d = 0; $d < $days; $d++) $ws->getColumnDimension(rpt_col($gridStart + $d))->setWidth(4.5);
+for ($i = 0; $i < 7; $i++) $ws->getColumnDimension(rpt_col($totStart + $i))->setWidth(10.5);
 
-$objWorkSheet->setTitle('BCC');
-$objWriter = PHPExcel_IOFactory :: createWriter($objPHPExcel, 'Excel5');
-$objWriter->save("Tong_hop_cong.xls");
+$ws->freezePane('F' . $r0);
 
-?>
+// Chú giải gọn trong khung nhạt
+$lg = $row + 2;
+$ws->mergeCells("A{$lg}:{$lastCol}{$lg}");
+$ws->setCellValue("A{$lg}", 'Chú giải ký hiệu:  X = Đủ công  |  X/2 = Nửa công  |  P = Phép năm  |  PN = Phép phụ nữ  |  L = Nghỉ lễ  |  KL = Nghỉ không lương/Vắng  |  CT = Công tác  |  NP = Nghỉ hưởng lương khác  |  W = Nghỉ tuần  |  ERR = Lỗi quẹt thẻ (ô đỏ)  |  Ô vàng = Lễ  |  Ô xám = Cuối tuần.');
+$ws->getStyle("A{$lg}")->getFont()->setItalic(true)->setSize(9)->getColor()->setRGB('404040');
+$ws->getStyle("A{$lg}:{$lastCol}{$lg}")->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('F5F7FA');
+rpt_style_border($ws, "A{$lg}:{$lastCol}{$lg}", 'D9E1F2');
+$ws->getRowDimension($lg)->setRowHeight(22);
+
+rpt_add_signatures($ws, $lg + 2, $lastColIdx);
+rpt_setup_print($ws, $hr, PHPExcel_Worksheet_PageSetup::PAPERSIZE_A3);
+
+rpt_output($xl, sprintf('Tong_hop_cong_%02d_%d.xlsx', $month, $year));

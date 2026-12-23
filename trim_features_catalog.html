@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Mục 57 Tính Năng Hệ Thống VTM - TRIM HRMS</title>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --primary-light: #eff6ff;
+            --border: #cbd5e1;
+            --text: #1e293b;
+            --muted: #475569;
+            --bg: #f8fafc;
+            --badge-import-bg: #dcfce7;
+            --badge-import-text: #166534;
+            --badge-report-bg: #fef3c7;
+            --badge-report-text: #92400e;
+            --badge-calc-bg: #fae8ff;
+            --badge-calc-text: #86198f;
+            --badge-cat-bg: #e0f2fe;
+            --badge-cat-text: #075985;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+            line-height: 1.55;
+        }
+        .container {
+            max-width: 1480px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            padding: 28px;
+            border: 1px solid #e2e8f0;
+        }
+        header {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            color: var(--primary);
+        }
+        header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            align-items: center;
+            background: var(--primary-light);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+        }
+        .filter-bar input, .filter-bar select {
+            padding: 8px 12px;
+            border: 1px solid #93c5fd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+        }
+        .filter-bar input {
+            flex: 1;
+            min-width: 260px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        thead th {
+            background-color: var(--primary);
+            color: #ffffff;
+            text-align: left;
+            padding: 12px 14px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border: 1px solid #1e3a8a;
+        }
+        tbody td {
+            padding: 14px;
+            border: 1px solid var(--border);
+            vertical-align: top;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+        .col-stt {
+            width: 60px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .col-name {
+            width: 270px;
+            font-weight: 600;
+        }
+        .module-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            color: #334155;
+            margin-top: 6px;
+        }
+        .type-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+        .badge-import { background: var(--badge-import-bg); color: var(--badge-import-text); }
+        .badge-report { background: var(--badge-report-bg); color: var(--badge-report-text); }
+        .badge-calc { background: var(--badge-calc-bg); color: var(--badge-calc-text); }
+        .badge-cat { background: var(--badge-cat-bg); color: var(--badge-cat-text); }
+        .desc-item {
+            margin-bottom: 8px;
+        }
+        .desc-item:last-child {
+            margin-bottom: 0;
+        }
+        .desc-label {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12.5px;
+            color: #0f172a;
+            border: 1px solid #e2e8f0;
+        }
+        .table-chip {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+        .section-divider {
+            background: #dbeafe !important;
+            font-weight: 700;
+            color: #1e3a8a;
+            font-size: 15px;
+        }
+        .section-divider td {
+            padding: 10px 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>BẢNG ĐẶC TẢ TOÀN BỘ 57 CHỨC NĂNG HỆ THỐNG VTM - TRIM HRMS</h1>
+        <p>Tổng hợp chi tiết theo 4 phân hệ trên thanh Menu chính: <strong>Quản lý nhân sự (11)</strong> • <strong>Quản lý chấm công (24)</strong> • <strong>Quản lý lương (15)</strong> • <strong>Cài đặt (7)</strong></p>
+    </header>
+
+    <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="Tìm theo tên chức năng, URL (.php), bảng dữ liệu (tbl...), hoặc mục đích sử dụng..." onkeyup="filterTable()">
+        <select id="moduleFilter" onchange="filterTable()">
+            <option value="">-- Tất cả 4 Phân hệ (Ảnh 1 → 4) --</option>
+            <option value="Ảnh 1: Quản lý nhân sự">Ảnh 1: Quản lý nhân sự (11 chức năng)</option>
+            <option value="Ảnh 2: Quản lý chấm công">Ảnh 2: Quản lý chấm công (24 chức năng)</option>
+            <option value="Ảnh 3: Quản lý lương">Ảnh 3: Quản lý lương (15 chức năng)</option>
+            <option value="Ảnh 4: Cài đặt">Ảnh 4: Cài đặt (7 chức năng)</option>
+        </select>
+        <select id="typeFilter" onchange="filterTable()">
+            <option value="">-- Tất cả Loại chức năng --</option>
+            <option value="Import / Category Data">Import / Category Data (Nhập liệu & Danh mục)</option>
+            <option value="Tính toán / Xử lý">Tính toán / Xử lý dữ liệu (Calculation)</option>
+            <option value="Report / Export">Report / Export (Báo cáo & Kết xuất)</option>
+        </select>
+    </div>
+
+    <table id="featureTable">
+        <thead>
+            <tr>
+                <th class="col-stt">STT</th>
+                <th class="col-name">Tên chức năng</th>
+                <th>Mô tả</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- ==================== ẢNH 1: QUẢN LÝ NHÂN SỰ ==================== -->
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Import / Category Data">
+                <td class="col-stt">1</td>
+                <td class="col-name">
+                    Danh sách nhân viên
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Quản lý nhân viên</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>Employee.php</code> (Hồ sơ chi tiết: <code>EmployeeEditor.php</code> | Xử lý Backend: <code>Employee_Data.php</code>, <code>EmployeeWorkInfo_Data.php</code>, <code>EmployeeFamily_Data.php</code>, <code>EmployeeEducation_Data.php</code>, <code>EmployeeQualification_Data.php</code>, <code>EmployeeSkill_Data.php</code>, <code>EmployeeStatushs_Data.php</code>, <code>EmployeeLabourInfo_Data.php</code>, <code>EmployeeLeaveInfo_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> <code class="table-chip">tblusers</code>, <code class="table-chip">tblemployeepositions</code>, <code class="table-chip">tbluserstatushistory</code>, <code class="table-chip">tblentrancecards</code>, <code class="table-chip">tblgrouphistory</code>, <code class="table-chip">tblshiftkeys</code>, <code class="table-chip">tbluserworkinghistory</code>, <code class="table-chip">tblfamilyinfo</code>, <code class="table-chip">tbleducationhistory</code>, <code class="table-chip">tbluserqualifications</code>, <code class="table-chip">tbluserskills</code>, <code class="table-chip">tbllabourcontracts</code>, <code class="table-chip">tbluserinsurances</code>, <code class="table-chip">tblannualleaves</code>, <code class="table-chip">tbl_annual_by_month</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/Master Data):</span> Quản lý hồ sơ gốc của nhân viên đang làm việc. Dữ liệu nhập tại đây là nguồn chuẩn cho toàn hệ thống:
+                        (1) Mã thẻ từ (<code>employeecardid</code>, <code>tblentrancecards</code>) và mã ca mặc định (<code>tblshiftkeys</code>) dùng để quét máy chấm công và tính công hàng ngày;
+                        (2) Ngày vào làm (<code>joindate</code>), ngày thử việc (<code>probationstart</code>), giới tính (<code>sex</code>) dùng để tính thâm niên phép năm và phép phụ nữ;
+                        (3) Thông tin người phụ thuộc (<code>tblfamilyinfo</code>: <code>dependent=1</code>, <code>from_month</code>) dùng để tính giảm trừ gia cảnh Thuế TNCN (PIT) khi tính lương;
+                        (4) Trạng thái nhân sự (<code>tbluserstatushistory</code>: thai sản, nghỉ ốm dài ngày, đi làm lại) và số tài khoản ngân hàng (<code>atmnumber</code>) dùng để tính lương, trích BHXH và xuất bảng thanh toán lương qua ngân hàng.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Import / Category Data">
+                <td class="col-stt">2</td>
+                <td class="col-name">
+                    Danh sách nhân viên đã nghỉ việc
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Quản lý nhân viên</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>Employee.php?NotWork=yes</code> (Xử lý Backend: <code>Employee_Data.php</code> với tham số <code>NotWork=yes</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> <code class="table-chip">tblusers</code>, <code class="table-chip">tblemployeepositions</code>, <code class="table-chip">tbluserstatushistory</code>, <code class="table-chip">tblannualleaves</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/Master Data):</span> Quản lý và tra cứu danh sách nhân viên đã có ngày nghỉ việc (<code>terminatedate</code>) hoặc trạng thái nghỉ việc. Dữ liệu ngày nghỉ việc (<code>terminatedate</code>) dùng để:
+                        (1) Loại nhân viên đã nghỉ khỏi kỳ chấm công/tính lương các tháng sau;
+                        (2) Kích hoạt chế độ tất toán lương nghỉ việc giữa kỳ trong <code>CalculateSalary_Data.php</code> (tự động tính tiền thanh toán phép năm tồn <code>annual_leave_pay</code> và kiểm tra điều kiện đóng BHXH nếu nghỉ không lương/không làm việc <code>&ge; 14 ngày</code>);
+                        (3) Xuất báo cáo nhân viên nghỉ việc và báo cáo giảm lao động BHXH tháng/năm.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Import / Category Data">
+                <td class="col-stt">3</td>
+                <td class="col-name">
+                    Import nhân viên mới
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Quản lý nhân viên</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportEmployeeInformation.php</code> (Xử lý Backend: <code>ImportEmployeeInformation_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Ghi (INSERT/UPDATE) vào <code class="table-chip">tblusers</code>, <code class="table-chip">tbluserstatushistory</code>, <code class="table-chip">tbllabourcontracts</code>, <code class="table-chip">tbluserinsurances</code>, <code class="table-chip">tbleducationhistory</code>, <code class="table-chip">tblemployeepositions</code>; Đọc đối chiếu từ <code class="table-chip">tbldepartments</code>, <code class="table-chip">tblcompanypositions</code>, <code class="table-chip">tbldivisions</code>, <code class="table-chip">tbloffices</code>, <code class="table-chip">tbleducationtypes</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Nhập hàng loạt hồ sơ nhân viên mới từ file Excel vào hệ thống thay vì nhập tay từng người. Dữ liệu sau khi import tạo lập tức: thông tin cá nhân & thẻ chấm công (<code>tblusers</code>), vị trí công việc (<code>tblemployeepositions</code>), trạng thái làm việc ban đầu (<code>tbluserstatushistory</code>), hợp đồng lao động (<code>tbllabourcontracts</code>), sổ BHXH/BHYT (<code>tbluserinsurances</code>) và trình độ học vấn (<code>tbleducationhistory</code>), làm cơ sở để phân ca chấm công, tính phép năm, trích nộp bảo hiểm và tính lương hàng tháng.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Import / Category Data">
+                <td class="col-stt">4</td>
+                <td class="col-name">
+                    Bảo hiểm
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Quản lý nhân viên</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>EmployeeInsuranceEditor.php</code> (Xử lý Backend: <code>EmployeeInsuranceEditor_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> <code class="table-chip">tbluserinsurances</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category Data):</span> Cập nhật thông tin sổ BHXH (<code>socialinsuranceno</code>, ngày cấp, nơi cấp), thẻ BHYT (<code>healthinsuranceno</code>, nơi đăng ký KCB ban đầu, thời hạn thẻ) và lịch sử đóng bảo hiểm của từng nhân viên. Dữ liệu này được dùng trực tiếp để xuất <strong>Báo cáo biến động BHXH (Tháng)</strong> (<code>ExportInsMonth.php</code>), <strong>Báo cáo biến động BHXH (Năm)</strong> (<code>ExportInsYear.php</code>) và <strong>Export danh sách nhân viên</strong> (<code>ExportEmployee.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Import / Category Data">
+                <td class="col-stt">5</td>
+                <td class="col-name">
+                    Quản lý hợp đồng
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Quản lý nhân viên</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>LaborContractManagement.php</code> (Xử lý Backend: <code>LaborContractManagement_Data.php</code>, <code>AnnexContract_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> <code class="table-chip">tbllabourcontracts</code>, <code class="table-chip">tblcontracttypes</code>, <code class="table-chip">tblannexcontract</code>, <code class="table-chip">tbl_annex_allowance</code>, <code class="table-chip">tbl_annex_other</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category Data):</span> Quản lý vòng đời Hợp đồng lao động (HĐ thử việc, HĐ xác định thời hạn, HĐ không xác định thời hạn) và Phụ lục hợp đồng của nhân viên. Dữ liệu này được dùng để:
+                        (1) In ấn biểu mẫu Hợp đồng thử việc (<code>ExportProbationContract.php</code>), Hợp đồng chính thức (<code>ExportPermanentContract.php</code>) và Phụ lục hợp đồng (<code>ExportAnnexContract.php</code>);
+                        (2) Xuất báo cáo danh sách hợp đồng (<code>ExportContracts.php</code>);
+                        (3) Cảnh báo tự động các hợp đồng sắp hết hạn trên thanh thông báo hệ thống (<code>ScheduledTasks_Reminder.php</code> &rarr; <code>tblreminder</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Tính toán / Xử lý">
+                <td class="col-stt">6</td>
+                <td class="col-name">
+                    Thay đổi mã nhân viên
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Quản lý nhân viên</span></div>
+                    <div><span class="type-badge badge-calc">Tính toán / Xử lý</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ChangeEmployeeCode.php</code> (Xử lý Backend: <code>ChangeEmployeeCode_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đồng bộ cập nhật trường <code>userid</code> trên <strong>28 bảng dữ liệu</strong> toàn hệ thống: <code class="table-chip">tblusers</code>, <code class="table-chip">tbleducationhistory</code>, <code class="table-chip">tblemployeepositions</code>, <code class="table-chip">tblfamilyinfo</code>, <code class="table-chip">tblsalaryhistory</code>, <code class="table-chip">tbluserleaves</code>, <code class="table-chip">tbluserqualifications</code>, <code class="table-chip">tbluserskills</code>, <code class="table-chip">tbluserstatushistory</code>, <code class="table-chip">tbluserworkinghistory</code>, <code class="table-chip">tblovertimelist</code>, <code class="table-chip">tblshiftdurationcheck</code>, <code class="table-chip">tblshiftkeys</code>, <code class="table-chip">tblauditlogin</code>, <code class="table-chip">tblfinaltimesheet</code>, <code class="table-chip">tbldetailusersalarybymonthhistories</code>, <code class="table-chip">tbl_allowance_per_month</code>, <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tbluserinsurances</code>, <code class="table-chip">tbltimerecorderlog</code>, <code class="table-chip">tblreminder</code>, <code class="table-chip">tbllabourcontracts</code>, <code class="table-chip">tblemployeeactions</code>, <code class="table-chip">tblannexcontract</code>, <code class="table-chip">tblannualleaves</code>, <code class="table-chip">tbl_salary_13th</code>, <code class="table-chip">tbl_annual_increase</code>, <code class="table-chip">tbl_annual_by_month</code></div>
+                    <div class="desc-item"><span class="desc-label">• Dữ liệu xử lý &amp; Báo cáo sử dụng:</span> Chức năng thực hiện chuyển đổi mã nhân viên cũ (<code>oldId</code>) sang mã nhân viên mới (<code>newId</code>) xuyên suốt toàn bộ lịch sử nhân sự, quẹt thẻ, chấm công, phép năm, hợp đồng và bảng lương. Nhờ đó bảo toàn tính toàn vẹn dữ liệu lịch sử của nhân viên trên <strong>tất cả các báo cáo Nhân sự, Chấm công, Phép năm, Bảo hiểm, Lương và Quyết toán thuế TNCN</strong>.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Report / Export">
+                <td class="col-stt">7</td>
+                <td class="col-name">
+                    Export danh sách nhân viên
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportEmployee.php</code> (Xử lý xuất Excel: <code>ExportEmployee_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code>, <code class="table-chip">tbldivisions</code>, <code class="table-chip">tblemployeepositions</code>, <code class="table-chip">tblcompanypositions</code>, <code class="table-chip">tblcountries</code>, <code class="table-chip">tbluserstatus</code>, <code class="table-chip">tbluserstatushistory</code>, <code class="table-chip">tbloffices</code>, <code class="table-chip">tbllabourcontracts</code>, <code class="table-chip">tbluserinsurances</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel tổng hợp lý lịch trích ngang, phòng ban, chức vụ, ngày vào làm, thông tin CCCD/CMND, mã số thuế, tài khoản ngân hàng, số sổ BHXH/BHYT và loại hợp đồng của toàn bộ nhân viên đang làm việc để phục vụ công tác quản trị nhân sự, kiểm tra hồ sơ lao động định kỳ và cung cấp số liệu nhân khẩu học cho Ban Giám đốc / cơ quan quản lý lao động.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Report / Export">
+                <td class="col-stt">8</td>
+                <td class="col-name">
+                    Export danh sách nhân viên đã nghỉ việc
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportEmployeeTerminated.php</code> (Xử lý xuất Excel: <code>ExportEmployeeTerminated_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tblusers</code>, <code class="table-chip">tbldivisions</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel danh sách nhân viên đã nghỉ việc theo khoảng thời gian/phòng ban (kèm ngày vào làm, ngày nghỉ việc, lý do nghỉ) để bộ phận HR thống kê tỷ lệ biến động nhân sự (Turnover Rate), kiểm soát thủ tục bàn giao, chốt sổ BHXH và lưu trữ hồ sơ nhân sự nghỉ việc.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Report / Export">
+                <td class="col-stt">9</td>
+                <td class="col-name">
+                    Export biến động BHXH (Tháng)
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportInsMonth.php</code> (Xử lý xuất Excel: <code>ExportInsMonth_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tblsalaryperiods</code>, <code class="table-chip">tbldetailusersalarybymonthhistories</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tblcompanypositions</code>, <code class="table-chip">tbluserinsurances</code>, <code class="table-chip">tblbasicallowances</code>, <code class="table-chip">tblallowancetypes</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel báo cáo tình hình tham gia và biến động BHXH, BHYT, BHTN trong kỳ lương tháng (mức lương cơ bản đóng BH, các khoản phụ cấp tính BH và số tiền trích nộp của Công ty &amp; Người lao động) dùng để đối chiếu số phải nộp hàng tháng với cơ quan Bảo hiểm xã hội và lập hồ sơ báo tăng/giảm/điều chỉnh mức đóng BHXH trong tháng.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Report / Export">
+                <td class="col-stt">10</td>
+                <td class="col-name">
+                    Export biến động BHXH (Năm)
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportInsYear.php</code> (Xử lý xuất Excel: <code>ExportInsYear_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tblusers</code>, <code class="table-chip">tblemployeepositions</code>, <code class="table-chip">tblcompanypositions</code>, <code class="table-chip">tbluserstatus</code>, <code class="table-chip">tbluserstatushistory</code>, <code class="table-chip">tblsalaryhistory</code>, <code class="table-chip">tbluserinsurances</code>, <code class="table-chip">tblbasicallowances</code>, <code class="table-chip">tblallowancetypes</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel tổng hợp toàn bộ lịch sử biến động lương đóng BHXH, phụ cấp đóng BHXH và trạng thái tham gia BHXH của nhân viên xuyên suốt cả năm, dùng để rà soát quyết toán bảo hiểm cuối năm, kiểm toán chi phí tiền lương - bảo hiểm và đối chiếu hồ sơ thanh tra lao động / BHXH.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 1: Quản lý nhân sự" data-type="Report / Export">
+                <td class="col-stt">11</td>
+                <td class="col-name">
+                    Xuất hợp đồng lao động
+                    <div><span class="module-tag">Ảnh 1: Quản lý nhân sự &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportContracts.php</code> (Xử lý xuất Excel/In HĐ: <code>ExportContracts_Data.php</code>, <code>ExportProbationContract.php</code>, <code>ExportPermanentContract.php</code>, <code>ExportAnnexContract.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tbllabourcontracts</code>, <code class="table-chip">tblcontracttypes</code>, <code class="table-chip">tblannexcontract</code>, <code class="table-chip">tbl_annex_allowance</code>, <code class="table-chip">tbl_annex_other</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tblemployeepositions</code>, <code class="table-chip">tblcompanypositions</code>, <code class="table-chip">tbldepartments</code>, <code class="table-chip">tbloffices</code>, <code class="table-chip">tblsalaryhistory</code>, <code class="table-chip">tblbasicallowances</code>, <code class="table-chip">tblallowancetypes</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất báo cáo tổng hợp danh sách hợp đồng lao động và kết xuất các biểu mẫu Hợp đồng thử việc, Hợp đồng lao động chính thức, Phụ lục hợp đồng (tự động điền mức lương cơ bản và phụ cấp hiện hành) để bộ phận Nhân sự in ấn trình Ban Giám đốc và Người lao động ký kết, đồng thời theo dõi thời hạn tái ký hợp đồng.</div>
+                </td>
+            </tr>
+
+            <!-- ==================== ẢNH 2: QUẢN LÝ CHẤM CÔNG ==================== -->
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">12</td>
+                <td class="col-name">
+                    Chấm công tổng hợp
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ShiftAssignmentbyDept.php</code> (Xử lý Backend: <code>ShiftAssignmentbyDept_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi <code class="table-chip">tblshiftkeys</code>, <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblovertimelist</code>; Đọc <code class="table-chip">tbltimerecorderlog</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/Input Data &amp; Xử lý):</span> Dùng để phân ca làm việc theo ngày cho từng nhân viên/phòng ban (cập nhật <code>tblshiftkeys</code>) và xem/chỉnh sửa trực tiếp giờ vào - giờ ra thực tế trên bảng giờ công (<code>tbluserworkhours</code>). Khi thay đổi mã ca hoặc giờ vào/ra, hệ thống tự động gọi hàm tính lại giờ công hành chính, giờ tăng ca (<code>tblovertimelist</code>) và đi trễ/về sớm để phục vụ <strong>Tổng hợp công</strong> (<code>FinalProcessedTimesheet.php</code>) và <strong>Báo cáo bảng tổng hợp công</strong> (<code>ExportTableTimekeeper.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">13</td>
+                <td class="col-name">
+                    Chỉnh sửa giờ tăng ca
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>OverTimeList.php</code> (Xử lý Backend: <code>OverTimeList_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblovertimelist</code>; Đọc <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblovertime</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Input/Approval Data):</span> Dùng để kiểm tra, thêm mới, chỉnh sửa số giờ tăng ca (sớm <code>OTE</code>, muộn <code>OTL</code> theo các mức 150%, 200%, 300%) và <strong>phê duyệt tăng ca (<code>approved = 1</code>)</strong> trong bảng <code>tblovertimelist</code>. Dữ liệu tăng ca đã duyệt tại đây được dùng trực tiếp để:
+                        (1) Xuất <strong>Báo cáo giờ tăng ca</strong> (<code>ExportOverTimeInMonth.php</code>);
+                        (2) Tổng hợp tổng giờ OT 150%, 200%, 300% và tính <strong>phụ cấp cơm tăng ca</strong> trong chức năng <strong>Tổng hợp công</strong> (<code>FinalProcessedTimesheet.php</code> &rarr; <code>tblfinaltimesheet</code>) để tính tiền lương tăng ca trong <code>CalculateSalary.php</code>.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">14</td>
+                <td class="col-name">
+                    Chỉnh sửa giờ đi trễ về sớm
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ShiftDurationCheck.php</code> (Xử lý Backend: <code>ShiftDurationCheck_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblshiftdurationcheck</code>; Đọc <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tbluserleaves</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Input/Adjustment Data):</span> Quản lý, xác nhận hoặc điều chỉnh thời gian đi trễ (<code>kind='I'</code>), về sớm (<code>kind='O'</code>) và trạng thái vi phạm quy chế xin phép (<code>violate_leave_id</code>) trong bảng <code>tblshiftdurationcheck</code>. Dữ liệu này được dùng để:
+                        (1) Xuất <strong>Báo cáo giờ đi trễ về sớm</strong> (<code>ExportLateEarlyReport.php</code>) và <strong>Báo cáo sai ca</strong> (<code>ExportWrongShiftReport.php</code>);
+                        (2) Tổng hợp số giờ đi trễ/về sớm (<code>inlate</code>, <code>outearly</code>) vào <code>tblfinaltimesheet</code> để <strong>trừ tiền đi trễ về sớm</strong> (tính theo đơn giá phút) và <strong>xét cắt/trừ Phụ cấp chuyên cần</strong> khi tính lương tháng (<code>CalculateSalary.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">15</td>
+                <td class="col-name">
+                    Chỉnh sửa ngày phép
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>UserLeaveByDept.php</code> (Xử lý Backend: <code>UserLeaveByDept_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tbluserleaves</code>; Cập nhật <code class="table-chip">tblannualleaves</code>, <code class="table-chip">tbluserworkhours</code>; Đọc <code class="table-chip">tblleavetypes</code>, <code class="table-chip">tblshiftdurationcheck</code>, <code class="table-chip">tblsalaryperiods</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Input/Approval Data):</span> Đăng ký mới, chỉnh sửa số giờ nghỉ phép, loại phép (phép năm <code>AL</code>, phép phụ nữ <code>WL</code>, phép cưới/tang, nghỉ ốm BHXH, nghỉ không lương <code>UL</code>...) và phê duyệt phép (<code>approved = 1</code>) theo phòng ban vào bảng <code>tbluserleaves</code>. Dữ liệu này được dùng để:
+                        (1) Khấu trừ số phép năm/phép phụ nữ đã dùng trong tháng (<code>PreprocessAnnualLeaveData.php</code>, <code>PreprocessWomenLeaveData.php</code>);
+                        (2) Tổng hợp giờ nghỉ có lương (<code>paidleave</code>) và nghỉ không lương (<code>unpaidleave</code>) vào <code>tblfinaltimesheet</code> phục vụ tính lương và giảm trừ phụ cấp/công chuẩn;
+                        (3) Xuất <strong>Báo cáo thông tin nghỉ phép</strong> (<code>ExportMonthInLeave.php</code>), <strong>Báo cáo phép năm</strong> (<code>ExportAnnualLeave.php</code>) và <strong>Báo cáo bảng tổng hợp công</strong> (<code>ExportTableTimekeeper.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Tính toán / Xử lý">
+                <td class="col-stt">16</td>
+                <td class="col-name">
+                    Xử lý lại dữ liệu
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-calc">Tính toán / Xử lý</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>PreprocessData.php</code> (Xử lý Backend: <code>PreprocessData_Data.php</code>, gọi các hàm lõi trong <code>includes/UtilFunctions.inc</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi <code class="table-chip">tbltimerecorderlog</code>, <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblshiftkeys</code>, <code class="table-chip">tblovertimelist</code>, <code class="table-chip">tblshiftdurationcheck</code>, <code class="table-chip">tbluserleaves</code>, <code class="table-chip">tbl_annual_increase_baby</code>; Đọc <code class="table-chip">tblusers</code>, <code class="table-chip">tblworkshifts</code>, <code class="table-chip">tblholidays</code></div>
+                    <div class="desc-item"><span class="desc-label">• Tính toán dữ liệu gì &amp; Dùng cho các Report nào:</span>
+                        <br/>- <strong>Dữ liệu tính toán:</strong> Khi chọn khoảng ngày <code>FromDate &rarr; ToDate</code> (và tùy chọn <code>checkreadfile=true</code>), hệ thống: (1) Quét dữ liệu quẹt thẻ từ file Access máy chấm công <code>MITACOACCESS.mdb</code> đổ vào <code>tbltimerecorderlog</code> (<code>TimeRecorderLogScanner</code>); (2) Ghép giờ quẹt thẻ đầu tiên (In) và cuối cùng (Out) trong ngày của từng nhân viên vào bảng giờ công <code>tbluserworkhours</code> (<code>FindInOutTimeRecorderLogByWorkHourEmpty</code>); (3) Đối chiếu với ca làm việc (<code>tblshiftkeys</code>, <code>tblworkshifts</code>) và ngày lễ (<code>tblholidays</code>) để tự động tính số giờ làm việc thực tế, tách giờ tăng ca sớm/muộn ghi vào <code>tblovertimelist</code>, phát hiện đi trễ/về sớm ghi vào <code>tblshiftdurationcheck</code> và tạo bản ghi nghỉ mặc định nếu vắng mặt (<code>RecalculateShiftForMarkedRecords</code>).
+                        <br/>- <strong>Dùng cho các Report &amp; Chức năng:</strong> Cung cấp dữ liệu nguồn cho toàn bộ các báo cáo chấm công: <strong>Báo cáo giờ tăng ca</strong> (<code>ExportOverTimeInMonth.php</code>), <strong>Báo cáo giờ đi trễ về sớm</strong> (<code>ExportLateEarlyReport.php</code>), <strong>Báo cáo sai ca</strong> (<code>ExportWrongShiftReport.php</code>), <strong>Báo cáo quẹt thẻ sai</strong> (<code>ExportWrongCardSweeping.php</code>), <strong>Báo cáo bảng tổng hợp công</strong> (<code>ExportTableTimekeeper.php</code>) và chức năng <strong>Tổng hợp công</strong> (<code>FinalProcessedTimesheet.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">17</td>
+                <td class="col-name">
+                    Danh sách các ngày nghỉ lễ
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>HolidayEditor.php</code> (Xử lý Backend: <code>HolidayEditor_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblholidays</code>; Đọc <code class="table-chip">tblovertime</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category Data):</span> Khai báo danh mục các ngày nghỉ Lễ, Tết hưởng nguyên lương trong năm và mức hệ số tăng ca tương ứng (<code>overtimeid</code>, thường là OT 300%). Dữ liệu trong <code>tblholidays</code> được dùng để:
+                        (1) Tự động tính công nghỉ lễ hưởng nguyên lương và áp hệ số tăng ca ngày lễ (300%) khi chạy <strong>Xử lý lại dữ liệu</strong> (<code>PreprocessData.php</code>) và <strong>Tổng hợp công</strong> (<code>FinalProcessedTimesheet.php</code>);
+                        (2) Đánh dấu ngày nghỉ lễ (<code>H</code>) trên <strong>Báo cáo bảng tổng hợp công</strong> (<code>ExportTableTimekeeper.php</code>) và kiểm tra điều kiện hưởng lương ngày lễ trong <code>CalculateSalary.php</code>.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Tính toán / Xử lý">
+                <td class="col-stt">18</td>
+                <td class="col-name">
+                    Xử lý dữ liệu phép phụ nữ
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-calc">Tính toán / Xử lý</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>PreprocessWomenLeaveData.php</code> (Xử lý Backend: <code>PreprocessWomenLeaveData_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc <code class="table-chip">tblsalaryperiods</code>, <code class="table-chip">tblusers</code> (nữ <code>sex = 0</code>), <code class="table-chip">tbluserleaves</code> (<code>leavetypeid = $WOMAN_LEAVE_TYPE_ID</code>); Đọc/Ghi/Cập nhật <code class="table-chip">women_annual_leave_histories</code>, <code class="table-chip">women_annual_leaves</code></div>
+                    <div class="desc-item"><span class="desc-label">• Tính toán dữ liệu gì &amp; Dùng cho các Report nào:</span>
+                        <br/>- <strong>Dữ liệu tính toán:</strong> Tính toán quỹ Phép Phụ Nữ cho toàn bộ lao động nữ đang làm việc trong kỳ lương được chọn: lấy số tồn cuối tháng trước (<code>pre_remain</code>) cộng thêm định mức tăng trong tháng (<code>+1.5 giờ/tháng</code>), trừ đi số giờ phép phụ nữ đã nghỉ trong tháng (<code>used_amount</code> tổng hợp từ <code>tbluserleaves</code> đã duyệt) để tính ra tồn cuối tháng hiện tại (<code>remain</code>) lưu vào <code>women_annual_leave_histories</code>, đồng thời cập nhật tổng quỹ phép phụ nữ cả năm vào bảng <code>women_annual_leaves</code>.
+                        <br/>- <strong>Dùng cho các Report &amp; Chức năng:</strong> Cung cấp dữ liệu cho màn hình tra cứu/báo cáo <strong>Phép Phụ Nữ Theo Tháng</strong> (<code>WomanAnnualLeaveByMonth.php</code>), <strong>Phép Phụ Nữ</strong> tổng hợp năm (<code>WomanAnnualLeave.php</code>) và hiển thị số tồn phép phụ nữ trên <strong>Báo cáo bảng tổng hợp công</strong> (<code>ExportTableTimekeeper.php</code> qua <code>ProcessedTimesheet_Data.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Tính toán / Xử lý">
+                <td class="col-stt">19</td>
+                <td class="col-name">
+                    Xử lý dữ liệu phép năm
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-calc">Tính toán / Xử lý</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>PreprocessAnnualLeaveData.php</code> (Xử lý Backend: <code>PreprocessAnnualLeaveData_Data.php</code> &rarr; <code>BaseService::processAnnualLeave()</code> &amp; <code>BaseService::processAnnualLeaveByYear()</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc <code class="table-chip">tblsalaryperiods</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbluserleaves</code> (<code>leavetypeid = $ANNUAL_LEAVE_TYPE_ID</code>), <code class="table-chip">tbl_annual_increase</code>; Đọc/Ghi/Cập nhật <code class="table-chip">annual_leave_histories</code>, <code class="table-chip">annual_leaves</code></div>
+                    <div class="desc-item"><span class="desc-label">• Tính toán dữ liệu gì &amp; Dùng cho các Report nào:</span>
+                        <br/>- <strong>Dữ liệu tính toán:</strong> Tính toán biến động Phép Năm theo từng tháng và lũy kế cả năm: lấy số phép đầu kỳ (tháng 1 lấy từ dữ liệu import/kết chuyển đầu năm, các tháng sau lấy tồn <code>remain</code> của tháng trước) cộng số phép tăng thêm trong tháng (<code>amount_increase</code> từ <code>tbl_annual_increase</code>), trừ đi tổng số ngày phép năm đã nghỉ trong kỳ (<code>used_amount = round(total_leave_hours / 8, 1)</code> từ <code>tbluserleaves</code>) để ghi vào <code>annual_leave_histories</code>; sau đó tổng hợp lũy kế đầu kỳ (<code>opening_balance</code>), tổng phép tăng (<code>total_increase</code>), tổng đã dùng (<code>used_amount</code>) và phép còn lại (<code>remain</code>) của cả năm vào bảng <code>annual_leaves</code>.
+                        <br/>- <strong>Dùng cho các Report &amp; Chức năng:</strong> Cung cấp số liệu cho màn hình <strong>Phép Năm Theo Tháng</strong> (<code>AnnualLeaveByMonth.php</code>), <strong>Quản lý phép năm</strong> (<code>AnnualLeaveManager.php</code>), <strong>Báo cáo phép năm</strong> (<code>ExportAnnualLeave.php</code>) và <strong>Báo cáo bảng tổng hợp công</strong> (<code>ExportTableTimekeeper.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">20</td>
+                <td class="col-name">
+                    Quản lý phép năm
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>AnnualLeaveManager.php</code> (Xử lý Backend: <code>AnnualLeaveManager_Data.php</code>, <code>AttendanceService.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Cập nhật <code class="table-chip">annual_leaves</code>, <code class="table-chip">tblannualleaves</code>; Đọc <code class="table-chip">tblusers</code>, <code class="table-chip">tbluserleaves</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category &amp; Calculation Data):</span> Theo dõi tổng hợp quỹ phép năm của toàn bộ nhân viên theo từng năm (số tồn đầu kỳ, tổng phép tăng thêm trong năm, số ngày đã nghỉ, số ngày còn lại) và hỗ trợ chức năng <strong>Kết chuyển số dư phép năm sang năm mới</strong> (<code>AttendanceService::processAnnualLeave</code>). Dữ liệu tại đây dùng để kiểm soát hạn mức khi nhân viên xin nghỉ phép, tính tiền thanh toán phép năm tồn khi nghỉ việc hoặc lương tháng 13, và xuất <strong>Báo cáo bảng tổng hợp công</strong> / <strong>Báo cáo phép năm</strong>.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">21</td>
+                <td class="col-name">
+                    Nhập phép năm
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportAnnualByMonth.php</code> (Xử lý Backend: <code>ImportAnnualByMonth_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Ghi/Cập nhật (INSERT/UPDATE) vào <code class="table-chip">annual_leave_histories</code>, <code class="table-chip">annual_leaves</code>; Đọc <code class="table-chip">tblusers</code>, <code class="table-chip">tbluserleaves</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Import số liệu phép năm đầu kỳ hoặc phép năm theo tháng từ file Excel vào bảng <code>annual_leave_histories</code> (và tự động đồng bộ tổng hợp năm vào <code>annual_leaves</code> qua <code>BaseService::processAnnualLeaveByYear</code>). Dữ liệu import này làm số dư gốc để chức năng <strong>Xử lý dữ liệu phép năm</strong> (<code>PreprocessAnnualLeaveData.php</code>) tính lũy kế phép các tháng tiếp theo và hiển thị trên <strong>Phép Năm Theo Tháng</strong>, <strong>Quản lý phép năm</strong> và <strong>Báo cáo bảng tổng hợp công</strong>.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">22</td>
+                <td class="col-name">
+                    Phép Phụ Nữ
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>WomanAnnualLeave.php</code> (Xử lý Backend: <code>WomanAnnualLeave_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">women_annual_leaves</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/View Data):</span> Hiển thị và quản lý bảng tổng hợp quỹ Phép Phụ Nữ cả năm của từng nhân viên nữ (tổng số giờ/ngày phép phụ nữ được hưởng trong năm <code>amount</code>, đã sử dụng <code>used_amount</code> và còn lại <code>remain</code>). Dữ liệu này giúp HR theo dõi chế độ nghỉ phụ nữ trong năm và được đọc vào bảng tổng hợp chấm công tháng (<code>ProcessedTimesheet_Data.php</code> &rarr; <code>ExportTableTimekeeper.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">23</td>
+                <td class="col-name">
+                    Nhập Phép Phụ Nữ
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportWomanAnnualLeave.php</code> (Xử lý Backend: <code>ImportWomanAnnualLeave_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Ghi/Cập nhật (INSERT/UPDATE) vào <code class="table-chip">women_annual_leave_histories</code>; Đọc <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Import số liệu Phép Phụ Nữ theo tháng (tổng phép <code>amount</code>, đã nghỉ <code>used_amount</code>, còn lại <code>remain</code>) từ file Excel vào bảng <code>women_annual_leave_histories</code>. Dữ liệu này được dùng làm số dư đầu kỳ để chức năng <strong>Xử lý dữ liệu phép phụ nữ</strong> (<code>PreprocessWomenLeaveData.php</code>) tính toán tiếp cho các tháng sau và hiển thị trên màn hình <strong>Phép Phụ Nữ Theo Tháng</strong> (<code>WomanAnnualLeaveByMonth.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">24</td>
+                <td class="col-name">
+                    Phép Phụ Nữ Theo Tháng
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>WomanAnnualLeaveByMonth.php</code> (Xử lý Backend: <code>WomanAnnualLeaveByMonth_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">women_annual_leave_histories</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/View Data):</span> Tra cứu chi tiết số liệu Phép Phụ Nữ của từng nhân viên nữ theo từng tháng/năm cụ thể (Lũy kế tháng hiện tại, Đã nghỉ trong tháng, Tồn cuối tháng) để đối chiếu với bảng chấm công hàng tháng và kiểm tra kết quả sau khi chạy <strong>Xử lý dữ liệu phép phụ nữ</strong> hoặc <strong>Nhập Phép Phụ Nữ</strong>.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">25</td>
+                <td class="col-name">
+                    Phép Năm Theo Tháng
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>AnnualLeaveByMonth.php</code> (Xử lý Backend: <code>AnnualLeaveByMonth_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">annual_leave_histories</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/View Data):</span> Tra cứu chi tiết biến động Phép Năm của từng nhân viên theo từng tháng/năm (Số phép đầu tháng <code>amount</code>, Phép tăng trong tháng <code>amount_increase</code>, Số phép đã dùng trong tháng <code>used_amount</code>, Số phép tồn cuối tháng <code>remain</code>) nhằm kiểm tra và đối chiếu số liệu phép năm hàng tháng trước khi khóa công và tính lương.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">26</td>
+                <td class="col-name">
+                    Nhập đăng ký nghỉ phép
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Chấm công</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportRegisterLeave.php</code> (Xử lý Backend: <code>ImportRegisterLeave_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Ghi/Cập nhật (INSERT/UPDATE) vào <code class="table-chip">tbluserleaves</code>; Đọc đối chiếu từ <code class="table-chip">tblusers</code>, <code class="table-chip">tblleavetypes</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Nhập hàng loạt đơn đăng ký nghỉ phép của nhân viên từ file Excel (Mã NV, Ngày nghỉ, Loại nghỉ phép, Số giờ nghỉ, Lý do) vào bảng <code>tbluserleaves</code> với trạng thái đã duyệt (<code>approved = 1</code>). Dữ liệu này được sử dụng trực tiếp để:
+                        (1) Tính tổng giờ nghỉ có lương (<code>paidleave</code>) và nghỉ không lương (<code>unpaidleave</code>) trong chức năng <strong>Tổng hợp công</strong> (<code>FinalProcessedTimesheet.php</code>) phục vụ tính lương tháng;
+                        (2) Trừ quỹ phép năm / phép phụ nữ trong tháng (<code>PreprocessAnnualLeaveData.php</code>, <code>PreprocessWomenLeaveData.php</code>);
+                        (3) Xuất <strong>Báo cáo thông tin nghỉ phép</strong> (<code>ExportMonthInLeave.php</code>) và <strong>Báo cáo bảng tổng hợp công</strong> (<code>ExportTableTimekeeper.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Report / Export">
+                <td class="col-stt">27</td>
+                <td class="col-name">
+                    Báo cáo giờ tăng ca
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportOverTimeInMonth.php</code> (Xử lý xuất Excel: <code>ExportOverTimeInMonth_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tblovertimelist</code>, <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel liệt kê chi tiết số giờ tăng ca từng ngày trong tháng của từng nhân viên/bộ phận (chia theo các mức tăng ca ngày thường 150%, ngày nghỉ 200%, ngày lễ 300%, tăng ca đêm) để Quản lý bộ phận và Nhân sự rà soát, ký xác nhận phiếu tăng ca và đối chiếu hạn mức tăng ca trước khi chốt công tính lương.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Report / Export">
+                <td class="col-stt">28</td>
+                <td class="col-name">
+                    Báo cáo giờ đi trễ về sớm
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportLateEarlyReport.php</code> (Xử lý xuất Excel: <code>ExportLateEarlyReport_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tblshiftdurationcheck</code>, <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblworkshifts</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel thống kê các trường hợp nhân viên đi trễ, về sớm trong kỳ (kèm ngày, ca làm việc, giờ vào/ra thực tế, số phút/giờ đi trễ về sớm) để bộ phận Nhân sự theo dõi kỷ luật lao động, gửi các bộ phận xác nhận lý do và làm căn cứ khấu trừ giờ đi trễ/về sớm cũng như xét thưởng chuyên cần khi tính lương.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Report / Export">
+                <td class="col-stt">29</td>
+                <td class="col-name">
+                    Báo cáo thông tin nghỉ phép
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportMonthInLeave.php</code> (Xử lý xuất Excel: <code>ExportMonthInLeave_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tbluserleaves</code>, <code class="table-chip">tblleavetypes</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel chi tiết toàn bộ các ngày/giờ nghỉ phép phát sinh trong tháng của nhân viên theo từng loại phép (Phép năm, Phép phụ nữ, Nghỉ không lương, Nghỉ ốm, Thai sản, Hiếu/Hỷ...) để đối chiếu với đơn xin nghỉ phép giấy của các phòng ban trước khi khóa bảng tổng hợp công tháng.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Report / Export">
+                <td class="col-stt">30</td>
+                <td class="col-name">
+                    Báo cáo sai ca
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportWrongShiftReport.php</code> (Xử lý xuất Excel: <code>ExportWrongShiftReport_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tblshiftdurationcheck</code>, <code class="table-chip">tblshiftkeys</code>, <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel phát hiện các trường hợp giờ quẹt thẻ thực tế của nhân viên bị lệch bất thường so với khung giờ của ca làm việc đã phân công (ví dụ phân ca ngày nhưng đi làm ca đêm hoặc đổi ca chưa cập nhật trên hệ thống), giúp HR kịp thời điều chỉnh lại mã ca tại chức năng <strong>Chấm công tổng hợp</strong> (<code>ShiftAssignmentbyDept.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Report / Export">
+                <td class="col-stt">31</td>
+                <td class="col-name">
+                    Báo cáo quẹt thẻ sai
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportWrongCardSweeping.php</code> (Xử lý xuất Excel: <code>ExportWrongCardSweeping_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel danh sách các bản ghi chấm công bị thiếu giờ Vào (<code>inDateTime</code> trống) hoặc thiếu giờ Ra (<code>outDateTime</code> trống) do nhân viên quên quẹt thẻ hoặc quẹt nhầm đầu đọc, để bộ phận Nhân sự yêu cầu nhân viên/trưởng bộ phận xác nhận bổ sung giờ công trước khi chốt bảng công tháng.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Report / Export">
+                <td class="col-stt">32</td>
+                <td class="col-name">
+                    Báo cáo bảng tổng hợp công
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportTableTimekeeper.php</code> (Xử lý tổng hợp &amp; xuất Excel: <code>ProcessedTimesheet_Data.php</code>, <code>ExportTableTimekeeper_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Tổng hợp và ghi vào bảng <code class="table-chip">timesheets</code>; Đọc từ <code class="table-chip">tblfinaltimesheet</code>, <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblovertimelist</code>, <code class="table-chip">tbluserleaves</code>, <code class="table-chip">tblleavetypes</code>, <code class="table-chip">annual_leaves</code>, <code class="table-chip">women_annual_leaves</code>, <code class="table-chip">tbl_annual_by_month</code>, <code class="table-chip">tblholidays</code>, <code class="table-chip">tblsalaryperiods</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code>, <code class="table-chip">tbldivisions</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Kết xuất file Excel <strong>Bảng Chấm Công Tháng (Timekeeper)</strong> hiển thị chi tiết công và tăng ca của từng ngày trong tháng (từ ngày đầu kỳ đến cuối kỳ) cùng các cột tổng hợp: Tổng ngày công thực tế, Tổng giờ OT (150%, 200%, 300%), Giờ ca đêm, Giờ nghỉ có lương/không lương, Phép năm tồn, Phép phụ nữ tồn. Báo cáo này dùng để gửi các bộ phận/nhân viên kiểm tra, ký xác nhận công cuối tháng và lưu hồ sơ kiểm toán lao động - tiền lương.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Report / Export">
+                <td class="col-stt">33</td>
+                <td class="col-name">
+                    Báo cáo phép năm
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportAnnualLeave.php</code> (Xử lý xuất Excel: <code>ExportAnnualLeave_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tblannualleaves</code>, <code class="table-chip">tbl_annual_by_month</code>, <code class="table-chip">tbluserleaves</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel theo dõi chi tiết tổng quỹ phép năm được hưởng, số ngày phép đã nghỉ trong từng tháng từ tháng 1 đến tháng 12 và số phép năm còn tồn của toàn bộ nhân viên, phục vụ theo dõi chế độ phép năm định kỳ, kết chuyển phép cuối năm hoặc tính thanh toán tiền phép năm chưa nghỉ.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">34</td>
+                <td class="col-name">
+                    Dữ liệu gốc máy chấm công
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Dữ liệu máy chấm công</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>TimeAttendantRecord.php</code> (Xử lý Backend: <code>TimeAttendantRecord_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tbltimerecorderlog</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tblsalaryperiods</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Raw Log Data):</span> Tra cứu nhật ký quẹt thẻ gốc (Raw Time Recorder Logs) trong bảng <code>tbltimerecorderlog</code> theo từng nhân viên và khoảng ngày (hiển thị chính xác thời điểm quẹt thẻ <code>atdatetime</code>, chiều quẹt thẻ Vào <code>direction=1</code> / Ra <code>direction=2</code>, mã thiết bị). Dùng để kiểm chứng bằng chứng gốc khi nhân viên khiếu nại thiếu công, quên quẹt thẻ hoặc lệch giờ tăng ca.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 2: Quản lý chấm công" data-type="Import / Category Data">
+                <td class="col-stt">35</td>
+                <td class="col-name">
+                    Import giờ công
+                    <div><span class="module-tag">Ảnh 2: Quản lý chấm công &rsaquo; Dữ liệu máy chấm công</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportTimeRecorderLog.php</code> (Xử lý Backend: <code>ImportTimeRecorderLog_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Xóa log cũ cùng chiều và Ghi mới (DELETE/INSERT) vào <code class="table-chip">tbltimerecorderlog</code>; Tự động cập nhật sang <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblshiftkeys</code>, <code class="table-chip">tblovertimelist</code>, <code class="table-chip">tblshiftdurationcheck</code>; Đọc <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Import dữ liệu giờ vào (<code>timeIn</code>) và giờ ra (<code>timeOut</code>) theo ngày của nhân viên từ file Excel vào bảng <code>tbltimerecorderlog</code>. Ngay sau khi import, hệ thống tự động chạy <code>FindInOutTimeRecorderLogByWorkHourEmpty()</code> và <code>RecalculateShiftForMarkedRecords()</code> để ghép giờ Vào/Ra vào <code>tbluserworkhours</code>, tính lại ca làm việc, giờ tăng ca (<code>tblovertimelist</code>) và đi trễ/về sớm (<code>tblshiftdurationcheck</code>), phục vụ cho <strong>Tổng hợp công</strong> (<code>FinalProcessedTimesheet.php</code>) và toàn bộ các <strong>Báo cáo chấm công</strong>.</div>
+                </td>
+            </tr>
+
+            <!-- ==================== ẢNH 3: QUẢN LÝ LƯƠNG ==================== -->
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Import / Category Data">
+                <td class="col-stt">36</td>
+                <td class="col-name">
+                    Lịch sử thông tin lương
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>SalaryHistories.php</code> (Xử lý Backend: <code>SalaryHistories_Data.php</code> | Xuất Excel: <code>SalaryHistories_Export.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblsalaryhistory</code>; Đọc <code class="table-chip">tblsalarymatrixdetail</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tblcompanypositions</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/Master Data):</span> Quản lý lịch sử mức lương cơ bản (<code>finalsalary</code>), mức lương đóng BHXH (<code>insurancesalary</code>), ngày hiệu lực (<code>applieddate</code>) và trạng thái áp dụng thuế TNCN 10% thử việc (<code>is_pit10</code>) của từng nhân viên. Dữ liệu trong <code>tblsalaryhistory</code> là đầu vào cốt lõi để:
+                        (1) <strong>Quản lý tính lương</strong> (<code>CalculateSalary.php</code>) tính lương cơ bản tháng (hỗ trợ tách 2 mức lương cũ/mới nếu tăng lương giữa kỳ), tính đơn giá ngày/giờ/phút, tính tiền tăng ca OT, tính tiền trích nộp BHXH/BHYT/BHTN và tính lương tháng 13;
+                        (2) Điền mức lương vào biểu mẫu Hợp đồng lao động / Phụ lục HĐ và xuất <strong>Báo cáo biến động BHXH (Năm)</strong> (<code>ExportInsYear.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Import / Category Data">
+                <td class="col-stt">37</td>
+                <td class="col-name">
+                    Import thông tin lương
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportSalaryHistory.php</code> (Xử lý Backend: <code>ImportSalaryHistory_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Ghi/Cập nhật (INSERT/UPDATE) vào <code class="table-chip">tblsalaryhistory</code>, <code class="table-chip">tblbasicallowances</code>, <code class="table-chip">tblannualleaves</code>, <code class="table-chip">tbl_annual_by_month</code>, <code class="table-chip">tblfinaltimesheet</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Import hàng loạt thông tin lương cơ bản mới / điều chỉnh lương (<code>tblsalaryhistory</code>) và các khoản phụ cấp cố định (<code>tblbasicallowances</code>) từ file Excel khi công ty có đợt xét tăng lương định kỳ hoặc tiếp nhận nhân viên mới. Dữ liệu sau khi import được dùng trực tiếp để tính lương hàng tháng (<code>CalculateSalary.php</code>), tính lương tháng 13 (<code>CalculateSalary13thMonth.php</code>) và báo cáo BHXH.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Import / Category Data">
+                <td class="col-stt">38</td>
+                <td class="col-name">
+                    Quản lý phụ cấp
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>AllowanceManagement.php</code> (Xử lý Backend: <code>AllowanceManagement_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblbasicallowances</code>; Đọc <code class="table-chip">tblallowancetypes</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/Master Data):</span> Quản lý định mức các khoản phụ cấp cố định theo tháng của từng nhân viên (Chức vụ, Trách nhiệm, Kỹ năng, Chuyên cần, Nhà ở, Đi lại/Xăng xe, Độc hại...) kèm ngày áp dụng (<code>applieddate</code>) trong bảng <code>tblbasicallowances</code>. Dữ liệu này được dùng trực tiếp trong:
+                        (1) <strong>Quản lý tính lương</strong> (<code>CalculateSalary.php</code>) để tính từng khoản phụ cấp thực nhận trong tháng (<code>tbl_allowance_per_month</code>), cộng vào đơn giá tính tăng ca OT, tính mức lương đóng BHXH và tính thu nhập chịu thuế TNCN;
+                        (2) Xuất <strong>Bảng lương</strong> (<code>Payroll.php</code>), <strong>Export biến động BHXH</strong> (<code>ExportInsMonth.php</code>, <code>ExportInsYear.php</code>) và in <strong>Hợp đồng lao động / Phụ lục HĐ</strong>.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Tính toán / Xử lý">
+                <td class="col-stt">39</td>
+                <td class="col-name">
+                    Tổng hợp công
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-calc">Tính toán / Xử lý</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>FinalProcessedTimesheet.php</code> (Xử lý Backend: <code>FinalProcessedTimesheet_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Tính toán và Ghi/Cập nhật/Xóa vào <code class="table-chip">tblfinaltimesheet</code> (và xóa bản ghi lương cũ trong <code class="table-chip">tbldetailusersalarybymonthhistories</code> khi tổng hợp lại); Đọc từ <code class="table-chip">tblsalaryperiods</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code>, <code class="table-chip">tbluserworkhours</code>, <code class="table-chip">tblworkshifts</code>, <code class="table-chip">tblovertimelist</code>, <code class="table-chip">tbluserleaves</code>, <code class="table-chip">tblleavetypes</code>, <code class="table-chip">tblshiftdurationcheck</code>, <code class="table-chip">tbl_violate_leave</code>, <code class="table-chip">tblholidays</code>, <code class="table-chip">tblsalaryhistory</code>, <code class="table-chip">tbluserstatushistory</code>, <code class="table-chip">tblannualleaves</code></div>
+                    <div class="desc-item"><span class="desc-label">• Tính toán dữ liệu gì &amp; Dùng cho các Report nào:</span>
+                        <br/>- <strong>Dữ liệu tính toán:</strong> Chốt toàn bộ số liệu chấm công trong kỳ lương (<code>fromdate &rarr; todate</code>) của từng nhân viên để ghi vào bảng <code>tblfinaltimesheet</code> (và cho phép chỉnh sửa trực tiếp trên lưới), bao gồm: Tổng ngày công làm việc thực tế (<code>workingday</code>, tách <code>workingday_old</code> / <code>workingday_new</code> nếu đổi lương giữa kỳ), ngày đi lại (<code>transportationday</code>), giờ tăng ca theo từng hệ số (<code>ot150</code>, <code>ot200</code>, <code>ot300</code>, <code>otother</code> — tách cũ/mới), giờ ca đêm (<code>nightshifthour</code>), tổng giờ nghỉ có lương (<code>paidleave</code>) &amp; nghỉ không lương (<code>unpaidleave</code>), tổng giờ đi trễ (<code>inlate</code>) &amp; về sớm (<code>outearly</code>), số lần vi phạm xin phép (<code>violate_leave_qty</code>), và số tiền/suất <strong>Phụ cấp cơm tăng ca</strong> (<code>meal_allowance</code>).
+                        <br/>- <strong>Dùng cho các Report &amp; Chức năng:</strong> Là bảng dữ liệu đầu vào bắt buộc cho chức năng <strong>Quản lý tính lương</strong> (<code>CalculateSalary.php</code>), từ đó phục vụ cho tất cả các báo cáo: <strong>Bảng lương &amp; Phiếu lương</strong> (<code>Payroll.php</code> &rarr; <code>ExportTableSalaryFull.php</code>, <code>ExportTableSalaryDetail.php</code>), <strong>Xuất bảng lương chuyển NH</strong> (<code>ExportSalaryToBank.php</code>), <strong>Xuất quyết toán thuế</strong> (<code>ExportTaxFinalization.php</code>), <strong>Export biến động BHXH (Tháng)</strong> (<code>ExportInsMonth.php</code>) và <strong>Báo cáo bảng tổng hợp công</strong> (<code>ExportTableTimekeeper.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Import / Category Data">
+                <td class="col-stt">40</td>
+                <td class="col-name">
+                    Khoảng cộng
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>InputAllowance.php</code> (Xử lý Backend: <code>InputAllowance_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblinputaddition</code>; Đọc <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Input Data):</span> Nhập và quản lý các khoản cộng phát sinh đột xuất trong tháng lương của nhân viên vào bảng <code>tblinputaddition</code>, phân loại theo: Khoản cộng có tính thuế TNCN (<code>taxable = 1</code>) và Khoản cộng không tính thuế TNCN (<code>taxable = 0</code>), kèm ghi chú lý do cộng (bù lương tháng trước, thưởng đột xuất, thanh toán phép năm khi nghỉ việc...). Dữ liệu này được <strong>Quản lý tính lương</strong> (<code>CalculateSalary.php</code>) đọc trực tiếp để cộng vào Tổng thu nhập / Thu nhập chịu thuế và hiển thị trên <strong>Bảng lương &amp; Phiếu lương</strong> (<code>Payroll.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Import / Category Data">
+                <td class="col-stt">41</td>
+                <td class="col-name">
+                    Khoảng trừ
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>InputDeductions.php</code> (Xử lý Backend: <code>InputDeductions_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblinputdeductions</code>; Đọc <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Input Data):</span> Nhập và quản lý các khoản khấu trừ phát sinh trong tháng của nhân viên vào bảng <code>tblinputdeductions</code>, phân loại theo: Khoản trừ trước thuế/giảm thu nhập chịu thuế (<code>taxable = 1</code>) và Khoản trừ sau thuế (<code>taxable = 0</code>, như truy thu, bồi thường, trừ phép năm âm khi nghỉ việc...). Dữ liệu này được <strong>Quản lý tính lương</strong> (<code>CalculateSalary.php</code>) đọc để giảm trừ khỏi lương thực lĩnh (<code>net_salary</code>) và xuất ra trên <strong>Bảng lương &amp; Phiếu lương</strong> (<code>Payroll.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Import / Category Data">
+                <td class="col-stt">42</td>
+                <td class="col-name">
+                    Import khoản trừ / khoản cộng
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportAdditionDeduction.php</code> (Xử lý Backend: <code>ImportAdditionDeduction_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Xóa dữ liệu cũ của kỳ lương và Ghi mới (DELETE/INSERT) vào <code class="table-chip">tblinputaddition</code>, <code class="table-chip">tblinputdeductions</code>; Đọc đối chiếu <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Import hàng loạt các khoản cộng phát sinh (chịu thuế / miễn thuế vào <code>tblinputaddition</code>) và các khoản trừ phát sinh (trước thuế / sau thuế vào <code>tblinputdeductions</code>) của nhân viên trong kỳ lương từ file Excel. Dữ liệu này được đưa vào <strong>Quản lý tính lương</strong> (<code>CalculateSalary.php</code>) để tính Thu nhập chịu thuế TNCN, Tổng thu nhập, Tổng khấu trừ và Lương thực nhận trên <strong>Bảng lương</strong> (<code>Payroll.php</code>) và <strong>Xuất bảng lương chuyển NH</strong> (<code>ExportSalaryToBank.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Import / Category Data">
+                <td class="col-stt">43</td>
+                <td class="col-name">
+                    Import tỉ lệ lương tháng 13
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportRateSalary13thMonth.php</code> (Xử lý Backend: <code>ImportRateSalary13thMonth_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Xóa dữ liệu cũ theo năm và Ghi mới (DELETE/INSERT) vào <code class="table-chip">tbl_rate_salary_13th</code>; Đọc đối chiếu <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Import hệ số/tỷ lệ đánh giá thưởng lương tháng 13 (<code>rate</code>) và số tiền cộng thêm tháng 13 (<code>addition_amount</code>) theo năm từ file Excel vào bảng <code>tbl_rate_salary_13th</code>. Dữ liệu này được sử dụng trực tiếp khi chạy <strong>Quản lý tính lương</strong> cho kỳ lương tháng 13 (<code>CalculateSalary13thMonth.php</code> &rarr; <code>tbl_salary_13th</code>) để nhân tỷ lệ thưởng và xuất ra <strong>Bảng lương &amp; Phiếu lương tháng 13</strong> (<code>ExportTableSalary13thFull.php</code>, <code>ExportTableSalary13thDetail.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Import / Category Data">
+                <td class="col-stt">44</td>
+                <td class="col-name">
+                    Import tạm ứng
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportAdvance.php</code> (Xử lý Backend: <code>ImportAdvance_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Xóa dữ liệu cũ theo kỳ và Ghi mới (DELETE/INSERT) vào <code class="table-chip">tbladvance</code>; Đọc đối chiếu <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Import danh sách và số tiền tạm ứng lương giữa tháng (<code>advanceamount</code>) của nhân viên từ file Excel vào bảng <code>tbladvance</code>. Dữ liệu này được dùng cho 2 mục đích:
+                        (1) Xuất danh sách chi trả tiền tạm ứng qua ngân hàng tại chức năng <strong>Xuất tạm ứng chuyển ngân hàng</strong> (<code>ExportAdvanceToBank.php</code>);
+                        (2) Tự động khấu trừ khoản tạm ứng (<code>advance</code>) khi tính số tiền thực lĩnh cuối tháng trong <strong>Quản lý tính lương</strong> (<code>CalculateSalary.php</code>) và hiển thị trên <strong>Bảng lương / Phiếu lương</strong> (<code>Payroll.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Import / Category Data">
+                <td class="col-stt">45</td>
+                <td class="col-name">
+                    Import các khoảng trợ cấp
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Quản lý lương</span></div>
+                    <div><span class="type-badge badge-import">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ImportAllowance.php</code> (Xử lý Backend: <code>ImportAllowance_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Ghi/Cập nhật (INSERT/UPDATE) vào <code class="table-chip">tblbasicallowances</code>; Đọc đối chiếu <code class="table-chip">tblallowancetypes</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Import Data):</span> Import hàng loạt định mức phụ cấp/trợ cấp cố định hàng tháng (Chức vụ, Kỹ năng, Chuyên cần, Nhà ở, Đi lại/Xăng xe...) kèm ngày áp dụng từ file Excel vào bảng <code>tblbasicallowances</code>. Dữ liệu này được dùng để:
+                        (1) Tính các khoản phụ cấp hàng tháng (<code>tbl_allowance_per_month</code>), tính đơn giá tăng ca OT và tính mức đóng BHXH trong <strong>Quản lý tính lương</strong> (<code>CalculateSalary.php</code>);
+                        (2) Hiển thị trên màn hình <strong>Quản lý phụ cấp</strong> (<code>AllowanceManagement.php</code>), <strong>Bảng lương</strong> (<code>Payroll.php</code>) và <strong>Báo cáo biến động BHXH</strong> (<code>ExportInsMonth.php</code>, <code>ExportInsYear.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Tính toán / Xử lý">
+                <td class="col-stt">46</td>
+                <td class="col-name">
+                    Quản lý tính lương
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Tính lương</span></div>
+                    <div><span class="type-badge badge-calc">Tính toán / Xử lý</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>CalculateSalary.php</code> (Xử lý Backend: <code>CalculateSalary_Data.php</code> cho lương tháng thường; <code>CalculateSalary13thMonth.php</code> khi kỳ lương có <code>is_month13 = 1</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span>
+                        <br/>- <strong>Đọc đầu vào:</strong> <code class="table-chip">tblsalaryperiods</code>, <code class="table-chip">tblparameters</code>, <code class="table-chip">tblfinaltimesheet</code>, <code class="table-chip">tblsalaryhistory</code>, <code class="table-chip">tblbasicallowances</code>, <code class="table-chip">tblallowancetypes</code>, <code class="table-chip">tblinputaddition</code>, <code class="table-chip">tblinputdeductions</code>, <code class="table-chip">tbladvance</code>, <code class="table-chip">tblfamilyinfo</code>, <code class="table-chip">tbluserstatushistory</code>, <code class="table-chip">tblannualleaves</code>, <code class="table-chip">tblholidays</code>, <code class="table-chip">tblovertime</code>, <code class="table-chip">tbl_rate_salary_13th</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tblemployeepositions</code>, <code class="table-chip">tbldepartments</code>.
+                        <br/>- <strong>Ghi đầu ra (INSERT/UPDATE/DELETE):</strong> <code class="table-chip">tbldetailusersalarybymonthhistories</code>, <code class="table-chip">tbl_allowance_per_month</code> (và <code class="table-chip">tbl_salary_13th</code> nếu là kỳ lương tháng 13).</div>
+                    <div class="desc-item"><span class="desc-label">• Tính toán dữ liệu gì &amp; Dùng cho các Report nào:</span>
+                        <br/>- <strong>Dữ liệu tính toán:</strong> Là bộ máy tính lương trung tâm của hệ thống. Dựa trên công chuẩn <code>25 ngày</code> và dữ liệu chốt công <code>tblfinaltimesheet</code>, hệ thống tính toán toàn bộ các chỉ tiêu lương tháng:
+                        (1) Lương cơ bản thực tế theo ngày công (tách mức cũ/mới nếu đổi lương giữa kỳ);
+                        (2) Từng khoản phụ cấp tháng lưu vào <code>tbl_allowance_per_month</code> (tự động giảm trừ theo tỷ lệ nếu nghỉ không lương <code>&ge; 8h</code>, xét cắt/giảm Phụ cấp chuyên cần <code>allowanceID=4</code> theo số giờ nghỉ và số lần vi phạm xin phép);
+                        (3) Tiền tăng ca OT 150%, 200%, 300%, phụ cấp ca đêm (30%) và phụ cấp cơm tăng ca;
+                        (4) Tiền giảm trừ đi trễ/về sớm và nghỉ không lương;
+                        (5) Tiền thanh toán hoặc khấu trừ phép năm tồn khi nhân viên nghỉ việc (<code>is_terminate = 1</code>);
+                        (6) Trích BHXH (8%), BHYT (1.5%), BHTN (1%), Kinh phí Công đoàn (2% Cty, 1% NLĐ) theo lương đóng BH (nếu nghỉ không lương/nghỉ việc <code>&lt; 14 ngày</code>);
+                        (7) Giảm trừ bản thân, giảm trừ người phụ thuộc (<code>tblfamilyinfo</code>) và tính Thuế TNCN lũy tiến từng phần (hoặc khấu trừ 10% thử việc <code>is_pit10=1</code>) và Lương thực lĩnh (<code>net_salary</code>) lưu vào <code>tbldetailusersalarybymonthhistories</code>. Nếu là kỳ lương tháng 13, tính thưởng tháng 13 theo số tháng làm việc và tỷ lệ thưởng lưu vào <code>tbl_salary_13th</code>.
+                        <br/>- <strong>Dùng cho các Report nào:</strong> Kết quả tính toán tại đây được dùng trực tiếp cho <strong>5 báo cáo trọng yếu</strong>:
+                        (1) <strong>Bảng lương</strong> (<code>Payroll.php</code> &rarr; Xuất Bảng lương tổng hợp <code>ExportTableSalaryFull.php</code> kèm Bảng hạch toán kế toán Debit/Credit, Phiếu lương cá nhân <code>ExportTableSalaryDetail.php</code>, Bảng lương &amp; Phiếu lương tháng 13 <code>ExportTableSalary13thFull.php</code> / <code>ExportTableSalary13thDetail.php</code>);
+                        (2) <strong>Xuất bảng lương chuyển NH</strong> (<code>ExportSalaryToBank.php</code>);
+                        (3) <strong>Xuất quyết toán thuế</strong> (<code>ExportTaxFinalization.php</code>);
+                        (4) <strong>Export biến động BHXH (Tháng)</strong> (<code>ExportInsMonth.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Report / Export">
+                <td class="col-stt">47</td>
+                <td class="col-name">
+                    Bảng lương
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>Payroll.php</code> (Xử lý &amp; Xuất Excel: <code>Payroll_Data.php</code>, <code>ExportTableSalaryFull.php</code>, <code>ExportTableSalaryDetail.php</code>, <code>ExportTableSalary13thFull.php</code>, <code>ExportTableSalary13thDetail.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tbldetailusersalarybymonthhistories</code>, <code class="table-chip">tbl_allowance_per_month</code>, <code class="table-chip">tbl_salary_13th</code>, <code class="table-chip">tblallowancetypes</code>, <code class="table-chip">tblparameters</code>, <code class="table-chip">tblsalaryperiods</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbldepartments</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span>
+                        <br/>- Khi chọn <strong>Xuất bảng lương tổng hợp (<code>ExportTableSalaryFull.php</code>)</strong>: Xuất file <code>Payroll_&lt;month&gt;&lt;year&gt;.xls</code> gồm 2 Sheet: <strong>Sheet 0 (Summary)</strong> chứa Bảng tổng hợp thanh toán lương toàn công ty và <strong>Bảng định khoản hạch toán chi phí lương - BHXH - Kinh phí công đoàn - Thuế TNCN (Debit/Credit theo tài khoản kế toán 622, 6271, 6411, 64211, 3341, 3382, 3383, 3384, 3386, 3335)</strong> để trình Ban Giám đốc phê duyệt và bộ phận Kế toán hạch toán sổ sách; <strong>Sheet 1 (Detail)</strong> chứa toàn bộ chi tiết công, đơn giá ngày/giờ/phút, từng khoản phụ cấp, tăng ca, bảo hiểm, thuế TNCN của từng nhân viên để kiểm toán nội bộ.
+                        <br/>- Khi chọn <strong>Xuất phiếu lương chi tiết (<code>ExportTableSalaryDetail.php</code>)</strong>: Xuất file <code>Payslip&lt;month&gt;&lt;year&gt;.xls</code> (chia 2 sheet <code>HANOI</code> và <code>VSIP_HCM</code>) dùng để in và phát <strong>Phiếu lương (Payslip)</strong> cho từng cán bộ nhân viên đối chiếu thu nhập hàng tháng.
+                        <br/>- Khi chọn kỳ lương tháng 13: Xuất <strong>Bảng tổng hợp lương tháng 13</strong> (<code>ExportTableSalary13thFull.php</code>) và <strong>Phiếu lương tháng 13</strong> (<code>ExportTableSalary13thDetail.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Report / Export">
+                <td class="col-stt">48</td>
+                <td class="col-name">
+                    Xuất bảng lương chuyển NH
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportSalaryToBank.php</code> (Xử lý xuất Excel: <code>ExportSalaryToBank_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tbldetailusersalarybymonthhistories</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbloffices</code>, <code class="table-chip">tblsalaryperiods</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel Ủy nhiệm chi / Danh sách chuyển khoản lương thực lĩnh (Họ tên, Số tài khoản ATM <code>atmnumber</code>, Ngân hàng, Chi nhánh văn phòng, Số tiền lương thực nhận làm tròn) để bộ phận Kế toán gửi trực tiếp cho Ngân hàng thực hiện chi trả lương tự động vào tài khoản của nhân viên.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Report / Export">
+                <td class="col-stt">49</td>
+                <td class="col-name">
+                    Xuất quyết toán thuế
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportTaxFinalization.php</code> (Xử lý xuất Excel: <code>ExportTaxFinalization_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tbldetailusersalarybymonthhistories</code>, <code class="table-chip">tbl_allowance_per_month</code>, <code class="table-chip">tblallowancetypes</code>, <code class="table-chip">tblparameters</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel tổng hợp thu nhập chịu thuế, các khoản phụ cấp miễn thuế (cơm, trang phục, điện thoại, tăng ca chênh lệch...), tổng giảm trừ bản thân &amp; người phụ thuộc, tiền đóng BHXH/BHYT/BHTN và tổng số thuế TNCN đã khấu trừ của từng nhân viên trong cả năm (12 tháng) dùng để Kế toán lập tờ khai <strong>Quyết toán thuế TNCN năm</strong> nộp cơ quan Thuế.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 3: Quản lý lương" data-type="Report / Export">
+                <td class="col-stt">50</td>
+                <td class="col-name">
+                    Xuất tạm ứng chuyển ngân hàng
+                    <div><span class="module-tag">Ảnh 3: Quản lý lương &rsaquo; Báo cáo</span></div>
+                    <div><span class="type-badge badge-report">Report / Export</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ExportAdvanceToBank.php</code> (Xử lý xuất Excel: <code>ExportAdvanceToBank_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc từ <code class="table-chip">tbladvance</code>, <code class="table-chip">tblusers</code>, <code class="table-chip">tbloffices</code>, <code class="table-chip">tblsalaryperiods</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu xuất ra (Report Output):</span> Xuất file Excel danh sách chuyển khoản tiền tạm ứng lương kỳ 1 (giữa tháng) kèm số tài khoản ngân hàng (<code>atmnumber</code>) và số tiền tạm ứng (<code>advanceamount</code>) để Kế toán trình ký và gửi Ngân hàng giải ngân tiền tạm ứng cho nhân viên.</div>
+                </td>
+            </tr>
+
+            <!-- ==================== ẢNH 4: CÀI ĐẶT ==================== -->
+            <tr data-module="Ảnh 4: Cài đặt" data-type="Import / Category Data">
+                <td class="col-stt">51</td>
+                <td class="col-name">
+                    Tổ chức
+                    <div><span class="module-tag">Ảnh 4: Cài đặt &rsaquo; Cấu trúc công ty</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>Organization.php</code> (Xử lý Backend: <code>Organization_Data.php</code>, <code>OrganizationTree.php</code>, <code>OrganizationTree_Data.php</code>, <code>CompanyInfo.php</code>, <code>CompanyInfo_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblcompanies</code>, <code class="table-chip">tbldivisions</code>, <code class="table-chip">tbldepartments</code>, <code class="table-chip">tblsections</code>, <code class="table-chip">tblgroups</code>, <code class="table-chip">tblcompanypositions</code>; Đọc <code class="table-chip">tblemployeepositions</code>, <code class="table-chip">tblgrouphistory</code>, <code class="table-chip">tblusers</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category Data):</span> Thiết lập danh mục sơ đồ tổ chức phân cấp của công ty (Công ty &rarr; Khối <code>tbldivisions</code> &rarr; Phòng ban <code>tbldepartments</code> kèm mã tài khoản hạch kế toán <code>acc_code</code> <code>622, 6271, 6411, 64211</code> &rarr; Bộ phận <code>tblsections</code> &rarr; Tổ/Nhóm <code>tblgroups</code>) và danh mục Chức vụ (<code>tblcompanypositions</code>). Dữ liệu này được dùng để:
+                        (1) Phân bổ nhân viên vào đúng phòng ban/chức vụ trong Hồ sơ nhân sự và Import nhân viên mới;
+                        (2) Lọc dữ liệu chấm công, nghỉ phép, tăng ca, tính lương theo từng phòng ban;
+                        (3) Phân nhóm chi phí tiền lương &amp; trích BHXH theo mã tài khoản kế toán (<code>acc_code</code>) trên <strong>Bảng hạch toán kế toán</strong> trong <code>ExportTableSalaryFull.php</code>.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 4: Cài đặt" data-type="Import / Category Data">
+                <td class="col-stt">52</td>
+                <td class="col-name">
+                    Cài đặt các tham số
+                    <div><span class="module-tag">Ảnh 4: Cài đặt &rsaquo; Thiết lập hệ thống</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>Settings.php</code> (Xử lý Backend: <code>Settings_Data.php</code>, <code>AllowanceTypes_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Quản lý <strong>13 bảng danh mục chuẩn (Category Data)</strong> qua 13 Tab:
+                        <code class="table-chip">tblallowancetypes</code> (Loại phụ cấp),
+                        <code class="table-chip">tblcountries</code> (Quốc tịch),
+                        <code class="table-chip">tblskills</code> (Kỹ năng),
+                        <code class="table-chip">tblqualifications</code> (Trình độ chuyên môn),
+                        <code class="table-chip">tblcontracttypes</code> (Loại hợp đồng),
+                        <code class="table-chip">tblfamilyrelations</code> (Quan hệ gia đình),
+                        <code class="table-chip">tbleducationtypes</code> (Loại hình đào tạo),
+                        <code class="table-chip">tbllevelgrades</code> (Xếp loại/Cấp bậc),
+                        <code class="table-chip">tbluserstatus</code> (Trạng thái nhân viên),
+                        <code class="table-chip">tblleavetypes</code> (Loại nghỉ phép &amp; tỷ lệ hưởng lương <code>paidrate</code>),
+                        <code class="table-chip">tblovertime</code> (Loại tăng ca &amp; % hệ số OT),
+                        <code class="table-chip">tblworkshifts</code> (Danh mục ca làm việc, giờ bắt đầu/kết thúc, ca đêm),
+                        <code class="table-chip">tblsalaryperiods</code> (Danh mục Kỳ lương <code>fromdate</code>, <code>todate</code>, <code>standardworkingday</code>).</div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category Data):</span> Đây là kho danh mục gốc (Master Categories) điều khiển toàn bộ nghiệp vụ của hệ thống:
+                        (1) <code>tblworkshifts</code>, <code>tblovertime</code>, <code>tblleavetypes</code> dùng để nhận diện ca làm việc, tính giờ tăng ca, giờ đi trễ về sớm và tỷ lệ hưởng lương ngày phép khi chạy <strong>Xử lý lại dữ liệu</strong> (<code>PreprocessData.php</code>) và <strong>Tổng hợp công</strong> (<code>FinalProcessedTimesheet.php</code>);
+                        (2) <code>tblsalaryperiods</code> xác định khoảng thời gian đầu kỳ - cuối kỳ cho mọi chức năng chấm công, phép năm, tính lương và xuất báo cáo;
+                        (3) <code>tblallowancetypes</code> xác định khoản phụ cấp nào chịu thuế TNCN (<code>taxable</code>) để tính thuế trong <code>CalculateSalary.php</code>;
+                        (4) Các danh mục Quốc tịch, Kỹ năng, Bằng cấp, Loại HĐ, Quan hệ gia đình, Trạng thái NV dùng để chuẩn hóa nhập liệu trong Hồ sơ nhân viên.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 4: Cài đặt" data-type="Import / Category Data">
+                <td class="col-stt">53</td>
+                <td class="col-name">
+                    Các tham số tính lương
+                    <div><span class="module-tag">Ảnh 4: Cài đặt &rsaquo; Thiết lập hệ thống</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ApplicationParameter.php</code> (Xử lý Backend: <code>ApplicationParameter_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblparameters</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/Parameter Data):</span> Cấu hình các hằng số và tỷ lệ tính lương theo quy định pháp luật hiện hành trong bảng <code>tblparameters</code>, bao gồm:
+                        Tỷ lệ trích BHXH, BHYT, BHTN, Kinh phí Công đoàn của Người lao động (<code>EMP_SOCIAL_INS=8%</code>, <code>EMP_HEALTH_INS=1.5%</code>, <code>EMP_UNEMP_INS=1%</code>, <code>EMP_UNION=1%</code>) và của Doanh nghiệp (<code>COM_SOCIAL_INS=17.5%</code>, <code>COM_HEALTH_INS=3%</code>, <code>COM_UNEMP_INS=1%</code>, <code>COM_UNION=2%</code>); Mức trần đóng BHXH/BHYT (<code>MAX_S_H_INS_SAL</code>) và trần BHTN (<code>MAX_U_INS_SAL</code>); Mức giảm trừ gia cảnh bản thân (<code>TAX_PERSONAL_DEDUCTION = 11,000,000</code>) và người phụ thuộc (<code>TAX_DEPENDENT = 4,400,000</code>); Đơn giá phụ cấp đi lại/cơm. Dữ liệu này được đọc trực tiếp bởi <strong>Quản lý tính lương</strong> (<code>CalculateSalary.php</code>), <strong>Bảng lương</strong> (<code>ExportTableSalaryFull.php</code>) và <strong>Xuất quyết toán thuế</strong> (<code>ExportTaxFinalization.php</code>).</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 4: Cài đặt" data-type="Import / Category Data">
+                <td class="col-stt">54</td>
+                <td class="col-name">
+                    Các Module của phần mềm
+                    <div><span class="module-tag">Ảnh 4: Cài đặt &rsaquo; Bảo mật</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ApplicationEditor.php</code> (Xử lý Backend: <code>ApplicationEditor_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblapplicationmodules</code>, <code class="table-chip">tblapplicationfunctiongroups</code>, <code class="table-chip">tblfunctionassignment</code>; Đọc/Cập nhật <code class="table-chip">tblapplicationresources</code>, <code class="table-chip">tbllanguagetranslate</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/System Data):</span> Quản lý cấu trúc các Phân hệ lớn (Modules như Quản lý nhân sự, Quản lý chấm công, Quản lý lương, Cài đặt), các Nhóm chức năng (Function Groups) và gán các màn hình chức năng (<code>tblfunctionassignment</code>) kèm thứ tự hiển thị (<code>displayorder</code>). Dữ liệu này được dùng để dựng thanh Menu ngang (<code>HorizontalMenu.php</code>) và Menu cây dọc (<code>VerticalTreeViewMenu.php</code>) của toàn phần mềm.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 4: Cài đặt" data-type="Import / Category Data">
+                <td class="col-stt">55</td>
+                <td class="col-name">
+                    Các chức năng của phần mềm
+                    <div><span class="module-tag">Ảnh 4: Cài đặt &rsaquo; Bảo mật</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>ApplicationResource.php</code> (Xử lý Backend: <code>ApplicationResource_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblapplicationresources</code>; Đọc <code class="table-chip">tblfunctionassignment</code>, <code class="table-chip">tbllanguagetranslate</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Category/System Data):</span> Khai báo danh mục toàn bộ các trang chức năng (file <code>.php</code>, mã ngôn ngữ <code>applicationresource</code>, cấp độ bảo mật <code>pagesecurity</code>, biểu tượng) trong bảng <code>tblapplicationresources</code>. Dữ liệu này được dùng để gán chức năng vào các nhóm Menu tại <code>ApplicationEditor.php</code> và làm danh mục gốc để cấp quyền truy cập (Xem / Sửa / Duyệt) tại màn hình <strong>Phân quyền cho nhóm</strong> và <strong>Phân quyền nhân viên</strong>.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 4: Cài đặt" data-type="Import / Category Data">
+                <td class="col-stt">56</td>
+                <td class="col-name">
+                    Phần quyền cho nhóm
+                    <div><span class="module-tag">Ảnh 4: Cài đặt &rsaquo; Bảo mật</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>EmployeeActionList.php</code> (Xử lý Backend: <code>EmployeeActionGroup_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblgroupaction</code>, <code class="table-chip">tblemployeeactions</code>; Cập nhật <code class="table-chip">tblusers</code>; Đọc <code class="table-chip">tblapplicationresources</code>, <code class="table-chip">tblactions</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Security Category Data):</span> Tạo các Nhóm quyền người dùng (<code>tblgroupaction</code>), thiết lập quyền thao tác (<code>Read Only</code>, <code>Approval</code>) trên từng màn hình chức năng cho nhóm đó và gán nhân viên vào nhóm quyền. Dữ liệu này được kiểm tra tự động ở đầu mỗi trang (qua hàm <code>showErrorPermission</code> và <code>getAuthorizationGroup</code> trong <code>includes/session.inc</code> / <code>includes/UtilFunctions.inc</code>) để ẩn/hiện menu và khóa/mở nút Chỉnh sửa, Duyệt, Tính lương hay Xuất báo cáo.</div>
+                </td>
+            </tr>
+
+            <tr data-module="Ảnh 4: Cài đặt" data-type="Import / Category Data">
+                <td class="col-stt">57</td>
+                <td class="col-name">
+                    Phân quyền nhân viên
+                    <div><span class="module-tag">Ảnh 4: Cài đặt &rsaquo; Bảo mật</span></div>
+                    <div><span class="type-badge badge-cat">Import / Category Data</span></div>
+                </td>
+                <td>
+                    <div class="desc-item"><span class="desc-label">• URL:</span> <code>EmployeActionEditor.php</code> (Xử lý Backend: <code>EmployeActionEditor_Data.php</code>, <code>EmployeeSecurity_Data.php</code>)</div>
+                    <div class="desc-item"><span class="desc-label">• Bảng dữ liệu:</span> Đọc/Ghi/Xóa <code class="table-chip">tblemployeeactions</code>; Cập nhật <code class="table-chip">tblusers</code>; Đọc <code class="table-chip">tblapplicationresources</code>, <code class="table-chip">tblactions</code>, <code class="table-chip">tblgroupaction</code>, <code class="table-chip">tbldepartments</code>, <code class="table-chip">tblemployeepositions</code>, <code class="table-chip">tblcompanypositions</code></div>
+                    <div class="desc-item"><span class="desc-label">• Mục đích sử dụng dữ liệu (Security Category Data):</span> Phân quyền chi tiết đến từng tài khoản nhân viên cụ thể (cấp mật khẩu đăng nhập, chọn quyền Quản trị hệ thống <code>IsSysAdmin</code>, gán nhóm quyền hoặc cấp/thu hồi quyền <code>ReadOnly</code> / <code>Approval</code> trên từng chức năng riêng lẻ trong <code>tblemployeeactions</code>). Dữ liệu này quyết định trực tiếp danh sách Module/Chức năng mà người dùng nhìn thấy trên Menu sau khi đăng nhập (<code>$_SESSION['ListOfMod']</code>, <code>$_SESSION['ListOfGroupFunc']</code>, <code>$_SESSION['ListOfFunc']</code>).</div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+function filterTable() {
+    var input = document.getElementById("searchInput").value.toLowerCase();
+    var moduleFilter = document.getElementById("moduleFilter").value;
+    var typeFilter = document.getElementById("typeFilter").value;
+    var rows = document.querySelectorAll("#featureTable tbody tr");
+
+    rows.forEach(function(row) {
+        var text = row.innerText.toLowerCase();
+        var rowModule = row.getAttribute("data-module") || "";
+        var rowType = row.getAttribute("data-type") || "";
+
+        var matchSearch = text.indexOf(input) > -1;
+        var matchModule = !moduleFilter || rowModule === moduleFilter;
+        var matchType = !typeFilter || rowType === typeFilter;
+
+        if (matchSearch && matchModule && matchType) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+</script>
+</body>
+</html>
+

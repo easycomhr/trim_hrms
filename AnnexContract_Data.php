@@ -6,7 +6,7 @@ $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : 'get';
 
 if($action == 'get'){
 
-	$userId = isset($_REQUEST['user_id']) ? $_REQUEST['user_id'] : '';
+	$userId = isset($_REQUEST['userid']) ? $_REQUEST['userid'] : '';
 	$userName = isset($_REQUEST['user_name']) ? $_REQUEST['user_name'] : '';
 
 	$data = "{success:true";
@@ -48,7 +48,7 @@ if($action == 'get'){
 	
 }else if($action == 'contractno'){
 
-	$userId = isset($_REQUEST['user_id']) ? $_REQUEST['user_id'] : '';
+	$userId = isset($_REQUEST['userid']) ? $_REQUEST['userid'] : '';
 
 	$data = "{success:true";
 	$data .= ", 'rows': [";
@@ -123,7 +123,7 @@ elseif($action == 'update'){
 //insert new data
 elseif($action == 'insert'){
 
-	$userId = isset($_REQUEST['user_id']) ? $_REQUEST['user_id'] : '';
+	$userId = isset($_REQUEST['userid']) ? $_REQUEST['userid'] : '';
 
 	$sql = "SELECT userid, realname FROM tblusers WHERE userid='$userId'";
 	$result = DB_query($sql, $db);

@@ -28,7 +28,7 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `annual_leaves` (
   `id` int(11) NOT NULL,
-  `user_id` varchar(20) NOT NULL,
+  `userid` varchar(20) NOT NULL,
   `of_year` int(11) DEFAULT NULL,
   `note` varchar(255) DEFAULT NULL,
   `amount` double NOT NULL DEFAULT '0' COMMENT 'Tổng ngày phép',
@@ -42,7 +42,7 @@ CREATE TABLE `annual_leaves` (
 -- Dumping data for table `annual_leaves`
 --
 
-INSERT INTO `annual_leaves` (`id`, `user_id`, `of_year`, `note`, `amount`, `used_amount`, `remain`, `created_at`, `updated_at`) VALUES
+INSERT INTO `annual_leaves` (`id`, `userid`, `of_year`, `note`, `amount`, `used_amount`, `remain`, `created_at`, `updated_at`) VALUES
 (1, '240801-XUANLT', 2024, NULL, 12, 0, 12, '2024-10-13 16:49:38', NULL),
 (2, '240801-THAONTT', 2024, NULL, 12, 0, 12, '2024-10-13 16:49:38', NULL),
 (3, '240401-KIEUNVM', 2024, NULL, 12, 0, 12, '2024-10-13 16:49:38', NULL),

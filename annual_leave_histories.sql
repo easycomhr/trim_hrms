@@ -28,7 +28,7 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `annual_leave_histories` (
   `id` int(11) NOT NULL,
-  `user_id` varchar(20) NOT NULL,
+  `userid` varchar(20) NOT NULL,
   `of_year` int(11) DEFAULT NULL,
   `of_month` tinyint(3) DEFAULT NULL,
   `note` varchar(255) DEFAULT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE `annual_leave_histories` (
 -- Dumping data for table `annual_leave_histories`
 --
 
-INSERT INTO `annual_leave_histories` (`id`, `user_id`, `of_year`, `of_month`, `note`, `amount`, `amount_increase`, `used_amount`, `remain`, `created_at`, `updated_at`) VALUES
+INSERT INTO `annual_leave_histories` (`id`, `userid`, `of_year`, `of_month`, `note`, `amount`, `amount_increase`, `used_amount`, `remain`, `created_at`, `updated_at`) VALUES
 (1, '240801-XUANLT', 2024, 8, NULL, 12, 0, 0, 12, '2024-10-13 16:34:39', '2024-10-13 18:49:38'),
 (2, '240801-THAONTT', 2024, 8, NULL, 12, 0, 0, 12, '2024-10-13 16:34:39', '2024-10-13 18:49:38'),
 (3, '240401-KIEUNVM', 2024, 8, NULL, 12, 0, 0, 12, '2024-10-13 16:34:39', '2024-10-13 18:49:38'),

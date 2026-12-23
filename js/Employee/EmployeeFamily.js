@@ -43,7 +43,7 @@ Ext.onReady(function(){
 
 	    renderer : function(v, p, record){
 			
-//			if(user_id != 'admin')
+//			if(userid != 'admin')
 //				return '<div class="approved-column x-grid3-check-col'+(v?'-on':'')+' x-grid3-cc-">&#160;</div>';;
 	        p.css += ' x-grid3-check-col-td'; 
 	        return '<div class="approved-column x-grid3-check-col'+(v?'-on':'')+' x-grid3-cc-'+this.id+'">&#160;</div>';
@@ -75,6 +75,9 @@ Ext.onReady(function(){
 			'familyrelation',
 			'nameofrelatives',
 			'birthday',
+			'carrier',
+			'tax',
+			'notes',
 			'taxcodeeffectivedate'
 		]);
 	var storeFamily = new Ext.data.Store({
@@ -210,7 +213,7 @@ Ext.onReady(function(){
        				var conn = new Ext.data.Connection();
 					var update_id = e.record.id;
 					if(e.field == 'birthday' || e.field == 'taxcodeeffectivedate'){
-						post_data = e.value.dateFormat('Y-m-d');
+						post_data = e.value ? e.value.dateFormat('Y-m-d') : '0000-00-00';
 					}else{
 						post_data = e.value;
 					}	

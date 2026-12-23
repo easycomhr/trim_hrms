@@ -44,7 +44,7 @@ Ext.onReady(function(){
 			totalProperty: 'results',
 			root: "rows",
 			id: "id",
-			fields: ['id', 'user_id', 'realname', 'of_year', 'amount', 'used_amount', 'opening_balance', 'total_increase',
+			fields: ['id', 'userid', 'realname', 'of_year', 'amount', 'used_amount', 'opening_balance', 'total_increase',
 				'remain',{name: 'terminatedate',type: 'date', dateFormat: 'Y-m-d'}, 'note']
 		}),
 		proxy: new Ext.data.HttpProxy({
@@ -76,7 +76,7 @@ Ext.onReady(function(){
 
 	var cm_Annual_Kind = new Ext.grid.ColumnModel([{
 		header: "Mã NV",
-		dataIndex: 'user_id',
+		dataIndex: 'userid',
 		width: 120
 	},{
 		header: "Họ Tên",

@@ -8,19 +8,24 @@
 	$THUMB_HEIGHT = 100;
 
 	// SECURITY: the MIME type sent by the browser can be forged -> verify the real image content and use a whitelist of extensions
-	$allowedImageTypes = array('jpeg' => 'jpeg', 'jpg' => 'jpg', 'pjpeg' => 'pjpeg', 'png' => 'png', 'x-png' => 'x-png', 'gif' => 'gif', 'bmp' => 'bmp');
-	$isImage = isset($_FILES['photo-path']) && is_uploaded_file($_FILES['photo-path']['tmp_name']) && @getimagesize($_FILES['photo-path']['tmp_name']) !== false;
+	$allowedImageTypes = array('jpeg' => 'jpeg', 'jpg' => 'jpg', 'pjpeg' => 'pjpeg', 'png' => 'png', 'x-png' => 'png', 'gif' => 'gif', 'bmp' => 'bmp', 'webp' => 'webp');
+	$imgInfo = (isset($_FILES['photo-path']) && is_uploaded_file($_FILES['photo-path']['tmp_name'])) ? @getimagesize($_FILES['photo-path']['tmp_name']) : false;
+	$isImage = ($imgInfo !== false);
 
-	if($isImage && preg_match('/image\//', $_FILES['photo-path']['type'])){
-		
-		$file_name = (isset($_REQUEST['file_name']) and ($_REQUEST['file_name'] != '')) ? SafeFileName($_REQUEST['file_name']) : '';
+	if($isImage){
+		$employeeId = (isset($_REQUEST['EmployeeID']) && $_REQUEST['EmployeeID'] != '') ? $_REQUEST['EmployeeID'] : ((isset($_REQUEST['file_name']) && $_REQUEST['file_name'] != '') ? $_REQUEST['file_name'] : '');
+		$file_name = ($employeeId != '') ? SafeFileName($employeeId) : '';
+		$ext = strtolower(pathinfo($_FILES['photo-path']['name'], PATHINFO_EXTENSION));
+		if (!isset($allowedImageTypes[$ext])) {
+			$mimeType = isset($imgInfo['mime']) ? strtolower(preg_replace('/^image\//', '', $imgInfo['mime'])) : strtolower(preg_replace('/^image\//', '', $_FILES['photo-path']['type']));
+			$ext = isset($allowedImageTypes[$mimeType]) ? $allowedImageTypes[$mimeType] : '';
+		}
 		if($file_name != ''){
-			$imageType = strtolower(preg_replace('/image\//', '', $_FILES['photo-path']['type']));
-			if (!isset($allowedImageTypes[$imageType])) {
+			if ($ext === '') {
 				echo '{success:false, file:'.json_encode($_FILES['photo-path']['name']).'}';
 				exit;
 			}
-			$file_name = $file_name.'.'.$allowedImageTypes[$imageType];
+			$file_name = $file_name.'.'.$ext;
 		}else{
 			$file_name = SafeUploadPath('', $_FILES['photo-path']['name'], array_keys($allowedImageTypes));
 			if ($file_name === false) {
@@ -29,6 +34,12 @@
 			}
 			$file_name = basename($file_name);
 		}
+		if (!is_dir($uploaddir)) {
+			@mkdir($uploaddir, 0775, true);
+		}
+		if (!is_dir($uploaddir . $THUMB_NAILS)) {
+			@mkdir($uploaddir . $THUMB_NAILS, 0775, true);
+		}
 		$uploadfile = $uploaddir . $file_name;
 
 		if(move_uploaded_file($_FILES['photo-path']['tmp_name'], $uploadfile)){
@@ -36,7 +47,7 @@
 			
 			$thumbnail = $uploaddir . $THUMB_NAILS . $file_name;//thumbnail
 
-			list($width, $height) = getimagesize($uploadfile) ; 
+			list($width, $height) = $imgInfo; 
 			
 			$modwidth = 80; 
  
@@ -59,6 +70,11 @@
             }
 
             imagejpeg($tn, $thumbnail, 100) ;
+
+			if ($employeeId != '') {
+				$sqlUpdatePhoto = "UPDATE tblusers SET photopath = '" . DB_escape_string($file_name) . "' WHERE userid = '" . DB_escape_string($employeeId) . "'";
+				DB_query($sqlUpdatePhoto, $db);
+			}
        
 			echo '{success:true, file:'.json_encode($file_name).', full_path:'.json_encode($uploaddir . $file_name).', thumbnail_path:'.json_encode($uploaddir . $THUMB_NAILS. $file_name).'}';
 		 	exit;

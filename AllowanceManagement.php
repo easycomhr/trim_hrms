@@ -57,7 +57,7 @@ echo
 $title = $translate['ALLOWANCE_MANAGEMENT'];
 include_once('includes/xheader.inc');
 
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 $fileName = "AllowanceManagement.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);
 

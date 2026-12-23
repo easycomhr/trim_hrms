@@ -36,24 +36,24 @@ $sql = "
     AND of_month = '$of_month'
  ";
 
-$list = BaseService::convertKeyData($sql, 'user_id');
+$list = BaseService::convertKeyData($sql, 'userid');
 
 $dem = 0;
 $listData = array();
 $updated_at = date('Y-m-d H:i:s');
 for ($j = 2; $j <= Num($highestRow); $j++){
 
-    $user_id        = trim($objWorksheet->getCell('A'.$j)->getvalue());
+    $userid        = trim($objWorksheet->getCell('A'.$j)->getvalue());
     // PHP 8: round('') throws a TypeError, Num() converts like PHP 5.6 did
     $amount         = round(Num(trim($objWorksheet->getCell('C'.$j)->getvalue())), 4);
     $used_amount    = round(Num(trim($objWorksheet->getCell('D'.$j)->getvalue())), 4);
     $remain         = round(Num(trim($objWorksheet->getCell('E'.$j)->getvalue())), 4);
 
-    if(!isset($listWoman[$user_id])){
+    if(!isset($listWoman[$userid])){
         continue;
     }
 
-    $id = isset($list[$user_id]['id']) ? $list[$user_id]['id'] : null;
+    $id = isset($list[$userid]['id']) ? $list[$userid]['id'] : null;
 
     $dem++;
     if(!empty($id)){
@@ -68,7 +68,7 @@ for ($j = 2; $j <= Num($highestRow); $j++){
     }else{
         DBService::table(TABLE)->insert(
             array(
-                'user_id'     => $user_id,
+                'userid'     => $userid,
                 'of_year'     => $of_year,
                 'of_month'     => $of_month,
                 'amount'      => $amount,

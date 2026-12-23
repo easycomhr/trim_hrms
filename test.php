@@ -34,7 +34,7 @@ $data = [
 
 foreach($data as $userid => $remain){
 	$sql = "
-		UPDATE `annual_leave_histories` SET `remain` = '$remain' WHERE `user_id` = '$userid' AND of_month=10 AND of_year=2024; 
+		UPDATE `annual_leave_histories` SET `remain` = '$remain' WHERE `userid` = '$userid' AND of_month=10 AND of_year=2024; 
 	";
 	DB_query($sql, $db);
 }
@@ -55,7 +55,7 @@ $data = array(
 
 foreach ($data as $userid => $remain) {
     DBService::table('annual_leaves')->insert(array(
-        'user_id' => $userid,
+        'userid' => $userid,
         'of_year' => 2023,
         'note' => 'Auto created',
         'amount' => $remain,

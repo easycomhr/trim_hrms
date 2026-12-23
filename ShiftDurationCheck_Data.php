@@ -8,10 +8,10 @@ $translate = translate("'EMPLOYEE_ID','DOES_NOT_EXIST','MONTH','HASNT_VALID_DAY_
 
 if($action == 'insert'){
 
-	$user_id = (isset($_REQUEST['user_id']) and ($_REQUEST['user_id'] != '')) ? $_REQUEST['user_id'] : '0';
+	$userid = (isset($_REQUEST['userid']) and ($_REQUEST['userid'] != '')) ? $_REQUEST['userid'] : '0';
 
 	//Check user exist
-	$sql = "SELECT realname FROM tblusers WHERE userid='$user_id'";
+	$sql = "SELECT realname FROM tblusers WHERE userid='$userid'";
 	$result = DB_query($sql,$db);
 
 	if($result && $row = DB_fetch_array($result)){
@@ -23,7 +23,7 @@ if($action == 'insert'){
 
 	$date = '0000-00-00';
 
-	$sql = "INSERT INTO tblshiftdurationcheck(userid, iodate) VALUES('$user_id', '$date')";
+	$sql = "INSERT INTO tblshiftdurationcheck(userid, iodate) VALUES('$userid', '$date')";
 	$success = DB_query($sql, $db);
 
 	$result = array();

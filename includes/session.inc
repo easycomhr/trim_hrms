@@ -3,6 +3,7 @@ include_once('config.php');
 include_once('constant.php');
 include_once('BaseService.php');
 include_once('AttendanceService.php');
+include_once('TimeAttendanceService.php');
 include_once('DBService.php');
 
 if(!session_id()){

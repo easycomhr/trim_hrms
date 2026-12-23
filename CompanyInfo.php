@@ -28,14 +28,14 @@ if( $result ) {
 	DB_free_result($result);
 }
 
-$user_id = $_SESSION['UserID'];
-if($user_id != 'admin' && $user_id != '10049' && $user_id != '11644'){
+$userid = $_SESSION['UserID'];
+if($userid != 'admin' && $userid != '10049' && $userid != '11644'){
 	$sql = 'SELECT applicationresourceid FROM tblapplicationresources WHERE filename="CompanyInfo.php"';
 	$result = DB_query($sql, $db);
 	$row = DB_fetch_array($result);
 	DB_free_result($result);
 	$resourceid = $row['applicationresourceid'];
-	$sql = "SELECT COUNT(*) total FROM tblemployeeactions WHERE userid='$user_id' AND applicationresourceid=$resourceid";
+	$sql = "SELECT COUNT(*) total FROM tblemployeeactions WHERE userid='$userid' AND applicationresourceid=$resourceid";
 	$result = DB_query($sql, $db);
 	$row = DB_fetch_array($result);
 	DB_free_result($result);
@@ -45,7 +45,7 @@ if($user_id != 'admin' && $user_id != '10049' && $user_id != '11644'){
 		include_once('includes/xfooter.inc');
 		exit();
 	}else{
-		$sql = "SELECT actionname FROM tblactions WHERE actionid IN(SELECT actionid FROM tblemployeeactions WHERE userid='$user_id' AND applicationresourceid=$resourceid)";
+		$sql = "SELECT actionname FROM tblactions WHERE actionid IN(SELECT actionid FROM tblemployeeactions WHERE userid='$userid' AND applicationresourceid=$resourceid)";
 		$result = DB_query($sql, $db);
 		$row = DB_fetch_array($result);
 		DB_free_result($result);
@@ -63,7 +63,7 @@ if($user_id != 'admin' && $user_id != '10049' && $user_id != '11644'){
 ?>
 <script type="text/javascript">
 var menuVertical = '<?php echo $menuVertical; ?>';
-var userid = '<?php echo $user_id; ?>';
+var userid = '<?php echo $userid; ?>';
 var coyname = '<?php echo $coyname; ?>';
 var companynumber = '<?php echo $companynumber; ?>';
 var regoffice1 = '<?php echo $regoffice1; ?>';

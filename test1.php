@@ -147,7 +147,7 @@ while($row = DB_fetch_array($result)){
 
 	}
 
-	$sqlLog = "INSERT INTO tbl_annual_increase (user_id, month, year, annual_increase) VALUES ('$userId', '$month', '$year', $annualAdd)";
+	$sqlLog = "INSERT INTO tbl_annual_increase (userid, month, year, annual_increase) VALUES ('$userId', '$month', '$year', $annualAdd)";
 	//DB_query($sqlLog, $db);
 
 }*/

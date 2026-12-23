@@ -320,22 +320,22 @@ class BaseService
         $sqlAnnualIncrease = " SELECT * FROM tbl_annual_increase WHERE month='$ofMonth' AND year='$ofYear' ";
 
         if($employeeID != ""){
-            $sqlLeaveHistoryPre .= " AND user_id = '$employeeID' ";
-            $sqlLeaveHistory .= " AND user_id = '$employeeID' ";
+            $sqlLeaveHistoryPre .= " AND userid = '$employeeID' ";
+            $sqlLeaveHistory .= " AND userid = '$employeeID' ";
             $sqlUserLeave .= " AND userid = '$employeeID' ";
             $sqlUserLeaveInMonth .= " AND userid = '$employeeID' ";
             $sqlUser .= " AND userid = '$employeeID' ";
-            $sqlAnnualIncrease .= " AND user_id = '$employeeID' ";
+            $sqlAnnualIncrease .= " AND userid = '$employeeID' ";
         }
 
         $sqlUserLeave .= " GROUP BY userid ";
         $sqlUserLeaveInMonth .= " GROUP BY userid ";
 
-        $listLeaveHistoryPre = self::convertKeyData($sqlLeaveHistoryPre, 'user_id');
-        $listLeaveHistory = self::convertKeyData($sqlLeaveHistory, 'user_id');
+        $listLeaveHistoryPre = self::convertKeyData($sqlLeaveHistoryPre, 'userid');
+        $listLeaveHistory = self::convertKeyData($sqlLeaveHistory, 'userid');
         $listUserLeave = self::convertKeyData($sqlUserLeave, 'userid');
         $listUserLeaveInMonth = self::convertKeyData($sqlUserLeaveInMonth, 'userid');
-        $listAnnualIncrease = self::convertKeyData($sqlAnnualIncrease, 'user_id');
+        $listAnnualIncrease = self::convertKeyData($sqlAnnualIncrease, 'userid');
 
         $listUser = self::getList($sqlUser);
 
@@ -375,7 +375,7 @@ class BaseService
                 ));
             }else{
                 DBService::table('annual_leave_histories')->insert(array(
-                    'user_id'           => $userid,
+                    'userid'           => $userid,
                     'of_year'           => $ofYear,
                     'of_month'          => $ofMonth,
                     'amount'            => $amount,
@@ -410,21 +410,21 @@ class BaseService
         $sqlAnnualLeave = " SELECT * FROM `annual_leaves` WHERE of_year = '$ofYear' ";
         $sqlUser = " SELECT userid, realname, joindate, probationstart FROM `tblusers` WHERE userid <> 'admin' AND (`terminatedate`='' OR `terminatedate`='0000-00-00' OR `terminatedate` >= '$fromDate') ";
         $sqlLeaveHistory = " SELECT * FROM `annual_leave_histories` WHERE `of_month` = '$ofMonth' AND `of_year` = '$ofYear' ";
-        $sqlLeaveHistorySummaries = " SELECT sum(used_amount) as total_used_amount, sum(amount_increase) as total_amount_increase, user_id FROM `annual_leave_histories` WHERE of_year = '$ofYear' and of_month <= '$ofMonth'  ";
+        $sqlLeaveHistorySummaries = " SELECT sum(used_amount) as total_used_amount, sum(amount_increase) as total_amount_increase, userid FROM `annual_leave_histories` WHERE of_year = '$ofYear' and of_month <= '$ofMonth'  ";
 
 
         if($employeeID != ""){
-            $sqlLeaveHistory .= " AND user_id = '$employeeID' ";
-            $sqlLeaveHistorySummaries .= " AND user_id = '$employeeID' ";
+            $sqlLeaveHistory .= " AND userid = '$employeeID' ";
+            $sqlLeaveHistorySummaries .= " AND userid = '$employeeID' ";
             $sqlUser .= " AND userid = '$employeeID' ";
-            $sqlAnnualLeave .= " AND user_id = '$employeeID' ";
+            $sqlAnnualLeave .= " AND userid = '$employeeID' ";
         }
 
-        $sqlLeaveHistorySummaries .= " GROUP BY user_id ";
+        $sqlLeaveHistorySummaries .= " GROUP BY userid ";
 
-        $listLeaveHistory = self::convertKeyData($sqlLeaveHistory, 'user_id');
-        $listLeaveHistorySummaries = self::convertKeyData($sqlLeaveHistorySummaries, 'user_id');
-        $listAnnualLeave = self::convertKeyData($sqlAnnualLeave, 'user_id');
+        $listLeaveHistory = self::convertKeyData($sqlLeaveHistory, 'userid');
+        $listLeaveHistorySummaries = self::convertKeyData($sqlLeaveHistorySummaries, 'userid');
+        $listAnnualLeave = self::convertKeyData($sqlAnnualLeave, 'userid');
 
         $listUser = self::getList($sqlUser);
 
@@ -437,7 +437,7 @@ class BaseService
             $total_used_amount = isset($leaveHistorySummaries['total_used_amount'] )? $leaveHistorySummaries['total_used_amount'] : 0;
             $total_amount_increase = isset($leaveHistorySummaries['total_amount_increase']) ? $leaveHistorySummaries['total_amount_increase'] : 0;
 
-            $sqlOpeningBalance = " SELECT * FROM `annual_leave_histories` WHERE `user_id` = '$userid' AND `of_year` = '$ofYear' ORDER BY of_month ASC  ";
+            $sqlOpeningBalance = " SELECT * FROM `annual_leave_histories` WHERE `userid` = '$userid' AND `of_year` = '$ofYear' ORDER BY of_month ASC  ";
             $opening_balance_data = BaseService::first($sqlOpeningBalance);
             $opening_balance = isset($opening_balance_data['amount']) ? $opening_balance_data['amount'] : 0;
 
@@ -463,7 +463,7 @@ class BaseService
                 ));
             }else{
                 DBService::table('annual_leaves')->insert(array(
-                    'user_id'           => $userid,
+                    'userid'           => $userid,
                     'of_year'           => $ofYear,
                     'opening_balance'   => $opening_balance,
                     'amount'            => $amount,
@@ -516,31 +516,31 @@ class BaseService
         ";
 
         if(!empty($userid)){
-            $sqlAnnualIncrease .= " AND user_id='$userid' ";
+            $sqlAnnualIncrease .= " AND userid='$userid' ";
             $sqlUserList .= " AND userid='$userid' ";
         }
 
-        $arrAnnualIncrease = BaseService::pluck($sqlAnnualIncrease, 'id', 'user_id');
+        $arrAnnualIncrease = BaseService::pluck($sqlAnnualIncrease, 'id', 'userid');
         $listUser = BaseService::getList($sqlUserList);
 
         foreach ($listUser as $key => $user){
-            $user_id = $user['userid'];
+            $userid = $user['userid'];
             $probationstart = $user['probationstart'];
 
             if($probationstart == '' || $probationstart == '0000-00-00'){
-                return array('success' => false, 'message' => 'Nhân viên '.$user_id.' chưa được cập nhật thông tin ngày vào làm!');
+                return array('success' => false, 'message' => 'Nhân viên '.$userid.' chưa được cập nhật thông tin ngày vào làm!');
             }
         }
 
         $count = 0;
         foreach ($listUser as $key => $user){
-            $user_id = $user['userid'];
+            $userid = $user['userid'];
             $probationstart = $user['probationstart'];
 
             $probation_day = date('d', strtotime($probationstart));
             $is_join_in_month = AttendanceService::checkJoinInMonth($probationstart, $from_date);
             $is_join_before = strtotime($probationstart) <= strtotime($previous_year.'-'.$previous_month.'-'.$previous_last_day);
-            $id = isset($arrAnnualIncrease[$user_id]) ? $arrAnnualIncrease[$user_id] : null;
+            $id = isset($arrAnnualIncrease[$userid]) ? $arrAnnualIncrease[$userid] : null;
 
 
 
@@ -556,7 +556,7 @@ class BaseService
             }
 //            pr(array(
 //                'id'                => $id,
-//                'user_id'           => $user_id,
+//                'userid'           => $userid,
 //                'month'             => $month,
 //                'year'              => $year,
 //                'previous_month'    => $previous_month,
@@ -574,7 +574,7 @@ class BaseService
                 ));
             }else{
                 DBService::table('tbl_annual_increase')->insert(array(
-                    'user_id'           => $user_id,
+                    'userid'           => $userid,
                     'month'             => $month,
                     'year'              => $year,
                     'annual_increase'   => $annual_increase,

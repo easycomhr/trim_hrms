@@ -190,7 +190,7 @@ Ext.onReady(function(){
        				var conn = new Ext.data.Connection();
 					var update_id = e.record.id;
 					if(e.field == 'fromdate' || e.field == 'todate'){
-						post_data = e.value.dateFormat('Y-m-d');
+						post_data = e.value ? e.value.dateFormat('Y-m-d') : '0000-00-00';
 					}else{
 						post_data = e.value;
        				}
@@ -247,6 +247,7 @@ Ext.onReady(function(){
 									 	},
 									 	success: function(resp,opt){
 									 		grid.getStore().remove(sel);
+									 		grid.bottomToolbar.items.get('add_education').enable();
 									 	},
 									 	failure: function(resp,opt){
 									 		Ext.Msg.alert(ERROR, UNABLE_TO_DELETE+' '+EDUCATION);
@@ -317,6 +318,7 @@ Ext.onReady(function(){
 								 	},
 								 	success: function(resp,opt){
 								 		grid.getStore().remove(sel);
+								 		grid.bottomToolbar.items.get('add_education').enable();
 								 	},
 								 	failure: function(resp,opt){
 								 		Ext.Msg.alert(ERROR, UNABLE_TO_DELETE+' '+EDUCATION);

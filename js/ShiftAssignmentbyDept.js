@@ -90,7 +90,14 @@ Ext.onReady(function(){
 							day: record.data.dateworked.dateFormat('d')
 	   					},//save success
 	   					success: function(resp,opt) {
-	   						record.commit();
+	   						var r = null;
+	   						try{ r = Ext.util.JSON.decode(resp.responseText); }catch(ex){}
+	   						if(r && r.success === false){
+	   							Ext.Msg.alert(ERROR, r.msg || '');
+	   							record.reject();
+	   						}else{
+	   							record.commit();
+	   						}
 	   					},//save failure
 	   					failure: function(resp,opt){
 	   						record.reject();
@@ -110,7 +117,7 @@ Ext.onReady(function(){
 		dataIndex: 'locked',
 		editable: true,
 		align: 'center',
-		width: 60
+		width: 50
     });
 
 	var check_meal = new Ext.grid.CheckColumn({
@@ -118,7 +125,7 @@ Ext.onReady(function(){
 		dataIndex: 'is_meal',
 		editable: false,
 		align: 'center',
-		width: 90
+		width: 70
 	});
 	
 	var store_workshift = new Ext.data.Store({
@@ -155,24 +162,43 @@ Ext.onReady(function(){
 		return value;
 	}
 
-	 var cm = new Ext.grid.ColumnModel([{
+	var ERROR_LABELS = {
+		MISSING_IN: 'Thiếu quẹt vào',
+		MISSING_OUT: 'Thiếu quẹt ra',
+		WRONG_SHIFT: 'Sai ca',
+		SHORT_HOURS: 'Thiếu giờ làm'
+	};
+
+	function render_symbol(value, meta, record){
+		if(value == null || value == '')
+			return '';
+		return record.data.manual_edited ? '<b>' + value + '</b>*' : value;
+	}
+
+	function render_error(value){
+		if(value == null || value == '')
+			return '';
+		return '<span style="color:#C00000;font-weight:bold;">' + (ERROR_LABELS[value] || value) + '</span>';
+	}
+
+	var cm = new Ext.grid.ColumnModel([{
 	        header: EMPLOYEE_ID,
 	        dataIndex: 'userid',
-	        width: 80
+	        width: 95
         },{
 		   header: FULL_NAME,
            dataIndex: 'realname',
-           width: 180
+           width: 150
         },{
 		   header: DATE,
            dataIndex: 'dateworked',
-           width: 90,
+           width: 95,
 		   renderer: date_format
         },{
 		   header: TIME_IN,
            dataIndex: 'fromdatetime',
 		   renderer: time_format,
-           width: 90,
+           width: 75,
 		   editable: !read_only,
 		   editor: new fm.TimeField({
 		      allowBlank: false,
@@ -183,7 +209,7 @@ Ext.onReady(function(){
 		   header: OUT_TIME,
            dataIndex: 'todatetime',
 		   renderer: time_format,
-           width: 90,
+           width: 75,
 		   editable: !read_only,
 		   editor: new fm.TimeField({
 		      allowBlank: false,
@@ -193,7 +219,7 @@ Ext.onReady(function(){
         },{
 		   header: 'Ca LV',
            dataIndex: 'shiftid',
-           width: 75,
+           width: 55,
            align: 'center',
 		   editable: !read_only,
 		   renderer: render_shiftkey,
@@ -204,8 +230,14 @@ Ext.onReady(function(){
         },{
 		   header: 'Giờ tăng ca',
            dataIndex: 'totalovertime',
-           width: 85,
+           width: 80,
+           renderer: function(v){ var m = parseFloat(v); return (isNaN(m) || m === 0) ? '' : (m/60).toFixed(2); },
            align: 'center'
+        },{
+		   header: 'Lỗi',
+           dataIndex: 'error_flag',
+           width: 120,
+           renderer: render_error
         },check_meal, check_locked
     ]);
 	cm.defaultSortable = true;
@@ -215,7 +247,7 @@ Ext.onReady(function(){
               totalProperty: 'results', // The property which contains the total dataset size (optional)
               root: "rows", // The property which contains an Array of row objects
 			  id: "id",  // The property within each row object that provides an ID for the record (optional)
-			  fields: ['id', 'userid', 'realname', {name: 'dateworked',type: 'date', dateFormat: 'Y-m-d'}, {name: 'fromdatetime', mapping: 'fromdatetime'}, {name: 'todatetime', mapping: 'todatetime'}, 'shiftid',{name: 'locked', type:'boolean'},{name: 'is_meal', type:'boolean'}, 'flagcolor', 'totalovertime']
+			  fields: ['id', 'userid', 'realname', {name: 'dateworked',type: 'date', dateFormat: 'Y-m-d'}, {name: 'fromdatetime', mapping: 'fromdatetime'}, {name: 'todatetime', mapping: 'todatetime'}, 'shiftid',{name: 'locked', type:'boolean'},{name: 'is_meal', type:'boolean'}, 'flagcolor', 'totalovertime', 'attendance_symbol', 'error_flag', {name: 'manual_edited', type:'boolean'}]
            }),
         proxy: new Ext.data.HttpProxy({
 			timeout: TIME_OUT,
@@ -261,6 +293,7 @@ Ext.onReady(function(){
 
 		store_user.baseParams.fromdate = fromdateParam;
 		store_user.baseParams.todate = todateParam;
+		store_user.baseParams.error_status = Ext.getCmp('error_status') ? Ext.getCmp('error_status').getValue() : 'ALL';
 
 		if(employee_id != ''){
 			store_user.baseParams.userid = employee_id;
@@ -274,7 +307,7 @@ Ext.onReady(function(){
     var grid_userworkhour = new Ext.grid.EditorGridPanel({
         store: store_user,
         cm: cm,
-        width: 830,
+        width: 870,
         height:450,
 		loadMask : true,
         frame:true,
@@ -295,6 +328,9 @@ Ext.onReady(function(){
 		viewConfig:{
 			forceFit: true,
 			getRowClass: function(record, index){
+				if(record.data.error_flag){
+					return 'ts-row-error';
+				}
 				if(Ext.util.Format.date(new Date(record.data.dateworked), "N") == 7){
 					return 'red';
 				}
@@ -347,12 +383,15 @@ Ext.onReady(function(){
        						if(obj.success == true){
        							
 								e.record.data.totalovertime= obj.totalOT;
+								e.record.data.attendance_symbol = obj.attendance_symbol;
+								e.record.data.error_flag = obj.error_flag;
+								e.record.data.manual_edited = true;
 								e.record.data.locked = 1;
 								e.record.commit();
 								store_log.reload();
 
        						}else{
-       							Ext.Msg.alert(ERROR, YOU_MUST_UNCHECK_LOCKED_COLUMN_TO_MODIFY);
+       							Ext.Msg.alert(ERROR, obj.period_locked ? obj.msg : YOU_MUST_UNCHECK_LOCKED_COLUMN_TO_MODIFY);
        							e.record.reject();
        						}	
        					},
@@ -429,6 +468,24 @@ Ext.onReady(function(){
 								}
 							}	
 						}
+		    	  	,'-',{
+							xtype: 'tbtext',
+							text: 'Trạng thái lỗi'
+						},{
+							xtype: 'combo',
+							id: 'error_status',
+							mode: 'local',
+							triggerAction: 'all',
+							editable: false,
+							width: 130,
+							value: 'ALL',
+							store: new Ext.data.SimpleStore({
+								fields: ['code', 'label'],
+								data: [['ALL', 'Tất cả'], ['MISSING', 'Thiếu quẹt thẻ'], ['LATE_EARLY', 'Đi trễ về sớm'], ['WRONG_SHIFT', 'Sai ca'], ['HAS_OT', 'Có tăng ca']]
+							}),
+							valueField: 'code',
+							displayField: 'label'
+						}
 		    	  	]	
 		      	},{
 		    	  xtype: 'toolbar',
@@ -488,6 +545,32 @@ Ext.onReady(function(){
 					  }
 				  }
 		    	  ]
+		      },{
+		    	  xtype: 'toolbar',
+		    	  id: 'linktbar',
+		    	  items:[{
+					  xtype: 'tbtext',
+					  text: 'Hiệu chỉnh nhanh:'
+				  },{
+					  xtype: 'tbbutton',
+					  text: 'Nghỉ phép',
+					  tooltip: 'Mở UserLeaveByDept.php',
+					  handler: function(){ window.location.href = 'UserLeaveByDept.php'; }
+				  },{
+					  xtype: 'tbbutton',
+					  text: 'Tăng ca',
+					  tooltip: 'Mở OverTimeList.php',
+					  handler: function(){ window.location.href = 'OverTimeList.php'; }
+				  },{
+					  xtype: 'tbbutton',
+					  text: 'Kiểm tra ca',
+					  tooltip: 'Mở ShiftDurationCheck.php',
+					  handler: function(){ window.location.href = 'ShiftDurationCheck.php'; }
+				  },'->',{
+					  xtype: 'tbbutton',
+					  text: 'Chuyển sang [B4] Tổng hợp công tháng',
+					  handler: function(){ window.location.href = 'MonthlyTimesheetSummary.php'; }
+				  }]
 		      }]
 		})
     });
@@ -525,7 +608,7 @@ Ext.onReady(function(){
 	    	id:'attime',
 	        header: AT_TIME,
 	        dataIndex: 'attime',
-	        width: 60
+	        width: 50
         },{
 	        header: DIRECTION,
 		   	dataIndex: 'direction',
@@ -593,11 +676,11 @@ Ext.onReady(function(){
         labelAlign: 'left',
         title: SHIFT_ASSIGNMENT_BY_DEPARTMENT,
         bodyStyle:'padding:5px',
-        width: 880,
+        width: 1130,
 		renderTo: 'editor-shiftkeys',
         layout: 'column',
 		items:[{
-            columnWidth: 0.766,
+            width: 880,
             layout: 'fit',
             items: grid_userworkhour
         },{

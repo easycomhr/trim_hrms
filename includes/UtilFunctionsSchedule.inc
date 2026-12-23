@@ -220,133 +220,12 @@ function GetFileName($fullFilePath){
  * 			- Parse and write data to
  */
 function TimeRecorderLogScanner($date) {
-
-    global $db;
-    global $TA_LOG_PATH;
-    global $selectedDatabase;
-   
-
-    $logFilePath = 'C:\Program Files (x86)\MitaProV2\\';
-
-    $fileName = $logFilePath . 'MITACOACCESS.mdb';
-    $stringData = "";
-
-    if(!file_exists($fileName)){
-        $myFile = "E:\\xampp\\htdocs\\trim\\log\\LogProcess.txt";
-        $fh = fopen($myFile, 'a') or die("can't open file office");
-        $stringData = "\n Can not open file  \n";
-        fwrite($fh, $stringData);
-        fclose($fh);
-        //exit();
-        echo '{success:false,msg:"Can not read database file at '.$fileName.'"}';die;
+    if (!class_exists('TimeAttendanceService')) {
+        include_once(dirname(__FILE__) . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'TimeAttendanceService.php');
     }
 
-    $db_access = odbc_connect("DRIVER={Microsoft Access Driver (*.mdb)}; DBQ=$fileName", "ADODB.Connection", "Wse@2021!#$", SQL_CUR_USE_ODBC);
-
-    $sqlAccess = "SELECT C.MaChamCong, C.NgayCham, FORMAT(C.GioCham,'hh:mm:ss') AS ATTIME ".
-        "FROM CheckInOut C ".
-        "WHERE FORMAT(C.GioCham,'yyyy-mm-dd')='$date' ".
-        "ORDER BY C.GioCham";
-
-    $resultAccess = odbc_exec($db_access,$sqlAccess);
-
-    $count = 0;
-
-	$sqlUser = "SELECT userid, employeecardid FROM tblusers ".
-        "WHERE  (terminatedate='0000-00-00' OR terminatedate>='$date') AND probationstart<='$date' ".
-        "ORDER BY probationstart DESC ";
-    $listUser = BaseService::pluck($sqlUser, 'userid', 'employeecardid');
-
-    $sqlTALog = " SELECT * FROM `tbltimerecorderlog` WHERE `ondate`='$date' ";
-    $listTALogDB = BaseService::pluck($sqlTALog, 'timerecorderlogid', 'atdatetime');
-
-    $listTALog = array();
-    while($row = odbc_fetch_array($resultAccess)){
-        $cardId = $row['MaChamCong'];
-        $onDate = $date;
-        $direction = 1; //No in out
-        $time = $onDate.' '.$row['ATTIME'];
-
-        $listTALog[] = array(
-            'employeecardid' => $cardId,
-            'ondate' => $onDate,
-            'direction' => $direction,
-            'atdatetime' => $time,
-        );
-
-    }
-
-    $list = array();
-    foreach ($listTALog as $key => $item){
-        $userid = isset($listUser[$item['employeecardid']]) ? $listUser[$item['employeecardid']] : null;
-        $id = isset($listTALogDB[$item['atdatetime']]) ? $listTALogDB[$item['atdatetime']] : null;
-        if(empty($cardId) || !empty($id)){continue;}
-        $item['userid'] = $userid;
-        $list[] = $item;
-    }
-	
-    foreach ($list as $key => $item){
-        DBService::table('tbltimerecorderlog')->insert($item);
-    }
-    $count = count($list);
-	
-	/*
-    while($row = odbc_fetch_array($resultAccess)){
-
-        //$cardId = str_pad($row['MaChamCong'], 5, '0',STR_PAD_LEFT);
-        $cardId = $row['MaChamCong'];
-        $onDate = $date;
-        $direction = 1; //No in out
-        //$time = is_object($row['ATTIME']) ? $row['ATTIME']->format('Y-m-d H:i:s') : '';
-        $time = $row['ATTIME'];
-        $time = $onDate.' '.$row['ATTIME'];
-
-        $sqlUser = "SELECT userid FROM tblusers ".
-            "WHERE employeecardid='$cardId' AND (terminatedate='0000-00-00' OR terminatedate>='$onDate') AND probationstart<='$onDate' ".
-            "ORDER BY probationstart DESC LIMIT 0,1";
-        $resultUser = DB_query($sqlUser, $db);
-
-        if(DB_num_rows($resultUser) <= 0){
-            continue;
-        }
-
-        $rowUser = DB_fetch_array($resultUser);
-        $userId = $rowUser['userid'];
-
-        $sqlCheck = "SELECT COUNT(*) AS total FROM tbltimerecorderlog ".
-            "WHERE ondate='$onDate' AND employeecardid='$cardId' AND atdatetime='$time' AND direction=$direction";
-        $resultCheck = DB_query($sqlCheck,$db);
-        $rowCheck = DB_fetch_array($resultCheck);
-
-        if($rowCheck['total'] == 0){
-
-            $sqlIn = "INSERT INTO tbltimerecorderlog(userid,ondate,atdatetime,employeecardid,direction) " .
-                "VALUES ('$userId','$onDate','$time','$cardId', $direction) ";
-
-            mysqli_query($db,"SET NAMES 'utf8'");
-            $result = mysqli_query($db,$sqlIn, MYSQLI_USE_RESULT);
-
-            if ($result){
-                $count ++;
-            }
-
-        }
-
-    }
-	*/
-
-    //write log for scan
-    $myFile = $TA_LOG_PATH;
-    $fh = fopen($myFile, 'a') or die("can't open file");
-    $stringData .= "\n $selectedDatabase $date: Scaned $count record \n";
-    fwrite($fh, $stringData);
-    fclose($fh);
-    //end write log for scan
-
-    unset($sql);
-    unset($result);
-    unset($count);
-
+    $scanResult = TimeAttendanceService::syncRawLogs($date, $date);
+    return isset($scanResult['inserted']) ? (int)$scanResult['inserted'] : 0;
 }
 
 /**
@@ -999,8 +878,8 @@ function CalculateAnnual($userId, $month, $year, $note = ''){
     $lastDay = getLastDayOfMonth($month, $year);
     $sql = "SELECT al.userid, al.terminatedate, al.annual_remain, abm.start_annual, ai.annual_increase, us.probationend FROM tblannualleaves al ".
         "LEFT JOIN tblusers us ON us.userid=al.userid ".
-        "LEFT JOIN tbl_annual_by_month abm ON abm.user_id=al.userid AND abm.year=al.ofyear AND abm.month=$month ".
-        "LEFT JOIN tbl_annual_increase ai ON ai.user_id=al.userid AND ai.year=al.ofyear AND ai.month=$month ".
+        "LEFT JOIN tbl_annual_by_month abm ON abm.userid=al.userid AND abm.year=al.ofyear AND abm.month=$month ".
+        "LEFT JOIN tbl_annual_increase ai ON ai.userid=al.userid AND ai.year=al.ofyear AND ai.month=$month ".
         "WHERE al.userid='$userId' AND al.ofyear=$year";
     $result = DB_query($sql, $db);
 

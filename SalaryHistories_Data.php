@@ -57,7 +57,9 @@ if($action == 'get'){
 			$row['is_calc_ins'],
 			$row['salary']);
 	}
-	$data = substr($data, 0, strlen($data) -1);
+	if(Num($num_row) > 0){
+		$data = substr($data, 0, strlen($data) -1);
+	}
 	$data .= '],sql:'.json_encode($sql).'}';
 	echo $data;
 
@@ -111,7 +113,7 @@ elseif($action == 'insert'){
 	if($result)
 		echo '{success:true,id:'.DB_Last_Insert_ID($db, 'tblsalaryhistory', '').'}';
 	else
-		echo '{success:false, msg: "'. $sql. '"}';
+		echo '{success:false, msg: '. json_encode($sql). '}';
 
 }
 //delete data
@@ -123,17 +125,18 @@ elseif($action == 'delete'){
 	
 	if(!$result){
 		
-		echo '{success: false, msg:'. $sql. '}';
+		echo '{success: false, msg:'. json_encode($sql). '}';
 		
 	}else{
 		
-		echo "{success:true, msg: $sql}";
+		echo '{success:true, msg: '. json_encode($sql). '}';
 	}
 	
 }elseif($action == 'getIndex'){
 
 		$sql = "SELECT DISTINCT salaryindex FROM tblsalarymatrixdetail";
 		$result = DB_query($sql,$db);
+		$num_row = DB_num_rows($result);
 		$data = "{success:true";
 		$data .= ", 'rows': [";
 
@@ -142,7 +145,9 @@ elseif($action == 'delete'){
 		 	$data .= sprintf("{ 'index': %d},"
 		 					, $row['salaryindex']);
 		}
-		$data = substr($data, 0, strlen($data) -1);
+		if(Num($num_row) > 0){
+			$data = substr($data, 0, strlen($data) -1);
+		}
 		$data .= '],sql:'.json_encode($sql).'}';
 		//$data .= ", 'sql': '".$sql."'}";
 		echo $data;
@@ -151,6 +156,7 @@ elseif($action == 'delete'){
 
 		$sql = "SELECT DISTINCT salaryrank FROM tblsalarymatrixdetail";
 		$result = DB_query($sql,$db);
+		$num_row = DB_num_rows($result);
 		$data = "{success:true";
 		$data .= ", 'rows': [";
 
@@ -159,7 +165,9 @@ elseif($action == 'delete'){
 		 	$data .= sprintf("{ 'rank': %d},"
 		 					, $row['salaryrank']);
 		}
-		$data = substr($data, 0, strlen($data) -1);
+		if(Num($num_row) > 0){
+			$data = substr($data, 0, strlen($data) -1);
+		}
 		$data .= '],sql:'.json_encode($sql).'}';
 		//$data .= ", 'sql': '".$sql."'}";
 		echo $data;
@@ -170,15 +178,18 @@ elseif($action == 'delete'){
 	$data .= ", 'rows': [";
 	$sql = "SELECT * FROM tblcompanypositions";
 	$result = DB_query($sql, $db);
+	$num_row = DB_num_rows($result);
 
 	while($row = DB_fetch_array($result)){
 
 		$data .= sprintf("{ 'id': %d, 'companyposition': '%s'},"
 		 					, $row['companypositionid'],
-		 					$row['companyposition']);
+		 					addslashes($row['companyposition']));
 	}
 	DB_free_result($result);
-	$data = substr($data, 0,  strlen($data)-1);
+	if(Num($num_row) > 0){
+		$data = substr($data, 0,  strlen($data)-1);
+	}
 	$data .= ']}';
 	echo $data;
 
@@ -188,6 +199,7 @@ elseif($action == 'delete'){
 	$data .= ", 'rows': [";
 	$sql = "SELECT * FROM tbldepartments WHERE departmentname<>'System Admin'";
 	$result = DB_query($sql, $db);
+	$num_row = DB_num_rows($result);
 
 	while($row = DB_fetch_array($result)){
 
@@ -196,7 +208,9 @@ elseif($action == 'delete'){
 		 					addslashes($row['departmentname']));
 	}
 	DB_free_result($result);
-	$data = substr($data, 0,  strlen($data)-1);
+	if(Num($num_row) > 0){
+		$data = substr($data, 0,  strlen($data)-1);
+	}
 	$data .= ']}';
 	echo $data;
 }

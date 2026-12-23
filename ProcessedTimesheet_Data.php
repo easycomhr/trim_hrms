@@ -88,13 +88,13 @@ if($action == 'update'){
     $list_overtimes = BaseService::getList($sql_overtimes);
 
     $sql_annual_leave = " SELECT * FROM `annual_leaves` WHERE `of_year` = '$ofYear' ";
-    if($employeeID != ''){ $sql_annual_leave .= " AND `user_id`='$employeeID' "; }
-    $list_annual_leave = BaseService::pluck($sql_annual_leave, 'remain', 'user_id');
+    if($employeeID != ''){ $sql_annual_leave .= " AND `userid`='$employeeID' "; }
+    $list_annual_leave = BaseService::pluck($sql_annual_leave, 'remain', 'userid');
 		
 	
     $sql_woman_leave = " SELECT * FROM `women_annual_leaves` WHERE `of_year` = '$ofYear' ";
-    if($employeeID != ''){ $sql_woman_leave .= " AND `user_id`='$employeeID' "; }
-    $list_woman_leave = BaseService::pluck($sql_woman_leave, 'remain', 'user_id');
+    if($employeeID != ''){ $sql_woman_leave .= " AND `userid`='$employeeID' "; }
+    $list_woman_leave = BaseService::pluck($sql_woman_leave, 'remain', 'userid');
 
     $sql_timesheet = " SELECT * FROM `timesheets` WHERE `ofyear` = '$ofYear' AND `ofmonth`='$ofMonth' ";
     if($employeeID != ''){ $sql_timesheet .= " AND `userid`='$employeeID' "; }

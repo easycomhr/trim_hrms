@@ -25,12 +25,12 @@ if($type == 'annualLeave'){
         $sql  = "
             SELECT al.*, us.realname, us.terminatedate
             FROM `annual_leaves` al 
-            INNER JOIN `tblusers` us ON us.userid = al.user_id
+            INNER JOIN `tblusers` us ON us.userid = al.userid
             WHERE `of_year` = '$ofYear'
         ";
 
         if(!empty($userId)){
-            $sql .= " AND `user_id`='$userId' ";
+            $sql .= " AND `userid`='$userId' ";
         }
 
         $list = BaseService::getList($sql);

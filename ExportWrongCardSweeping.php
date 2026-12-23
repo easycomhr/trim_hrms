@@ -19,7 +19,7 @@ echo
 
 $title = $translate['REPORT_WRONG_CARD_SWEEPING'];
 include_once('includes/xheader.inc');
-$user_id = $_SESSION['UserID'];
+$userid = $_SESSION['UserID'];
 
 $fileName = "ExportWrongCardSweeping.php";
 showErrorPermission($_SESSION['IsSysAdmin'],$_SESSION['groupAction'],$fileName);

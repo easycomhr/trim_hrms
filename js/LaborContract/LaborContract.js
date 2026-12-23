@@ -373,7 +373,7 @@ Ext.onReady(function(){
 					url: controllerUrl,
 					params: {
 						action: 'insert',
-						user_id: employeeID
+						userid: employeeID
 					},
 					success: function(resp,opt){
 
@@ -388,7 +388,7 @@ Ext.onReady(function(){
 
 						insert_id = obj.id;
 						var contractNo = obj.contract_no;
-						var userId = obj.user_id;
+						var userId = obj.userid;
 						var realName = obj.real_name;
 						var department = obj.department;
 

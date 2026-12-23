@@ -16,7 +16,7 @@ $file_name = basename($file_name);
 
 if(!is_dir("tmp/files/".$folder."/")){
 	
-	mkdir("tmp/files/".$folder."/");
+	@mkdir("tmp/files/".$folder."/", 0775, true);
 	
 }
 
