@@ -8,7 +8,7 @@
  *
  * Ký hiệu công: X (đủ công), X/2 (nửa công), P (phép năm), P/2, PN (phép phụ nữ), L (lễ),
  *               KL (nghỉ không lương/không phép/vắng), CT (công tác), NP (nghỉ hưởng lương khác: cưới/tang/bù...),
- *               W (nghỉ tuần), ERR (lỗi quẹt thẻ - xem error_flag).
+ *               W (nghỉ tuần). Ngày lỗi quẹt thẻ (thiếu IN/OUT...) được xếp KL, chi tiết lỗi xem error_flag.
  */
 
 if (!defined('TS_FULL_DAY_HOURS')) define('TS_FULL_DAY_HOURS', 8);
@@ -95,8 +95,9 @@ function ComputeDailyAttendanceSymbols($fromDate, $toDate, $userID = '', $overwr
             }
         }
 
-        // Lỗi quẹt thẻ
-        if ($hasIn && !$hasOut) $err = 'MISSING_OUT';
+        // Lỗi quẹt thẻ (bỏ qua ngày hôm nay/tương lai: có thể chưa quẹt ra hoặc đang làm ca đêm)
+        if ($date >= $today) { /* chưa kết thúc ngày -> không đánh giá lỗi */ }
+        elseif ($hasIn && !$hasOut) $err = 'MISSING_OUT';
         elseif (!$hasIn && $hasOut) $err = 'MISSING_IN';
         elseif ($hasIn && $hasOut && (strtotime($row['todatetime']) - strtotime($row['fromdatetime'])) < 3600) $err = 'MISSING_OUT'; // quẹt đôi liền nhau
         elseif ($hasIn && $hasOut && !$dayOff && $row['workstart'] && $row['workstart'] !== '00:00:00') {
@@ -115,7 +116,8 @@ function ComputeDailyAttendanceSymbols($fromDate, $toDate, $userID = '', $overwr
         }
 
         if ($err !== '' ) {
-            $symbol = 'ERR';
+            // Không có đủ IN/OUT hợp lệ -> xếp vào nghỉ không lương KL (giữ error_flag để HR rà soát/giải trình)
+            $symbol = 'KL';
         } elseif (isset($holidays[$date])) {
             $symbol = $hasIn && $hasOut ? 'X' : 'L';
         } elseif ($leaveSym !== '' && $leaveHours > 0) {
@@ -127,12 +129,12 @@ function ComputeDailyAttendanceSymbols($fromDate, $toDate, $userID = '', $overwr
                 $symbol = $leaveSym;
             }
         } elseif ($hasIn && $hasOut) {
-            $symbol = $hours >= TS_MIN_FULL_WORK_HOURS ? 'X' : ($hours >= TS_MIN_HALF_WORK_HOURS ? 'X/2' : 'ERR');
-            if ($symbol === 'ERR') $err = 'SHORT_HOURS';
+            $symbol = $hours >= TS_MIN_FULL_WORK_HOURS ? 'X' : ($hours >= TS_MIN_HALF_WORK_HOURS ? 'X/2' : 'KL');
+            if ($symbol === 'KL') $err = 'SHORT_HOURS';
         } elseif ($dayOff) {
             $symbol = 'W';
         } else {
-            $symbol = $date <= $today ? 'KL' : '';
+            $symbol = $date < $today ? 'KL' : ''; // hôm nay chưa kết thúc -> để trống
         }
         if ($err !== '') $stat['errors']++;
         $updates[] = array($row['userworkhourid'], $symbol, $err);
@@ -256,7 +258,7 @@ function RunMonthlyTimesheetSummary($year, $month, $deptId = 0, $by = '', $userI
         DB_query($sqlIns, $db);
         $n++;
     }
-    return array('success' => true, 'count' => $n, 'errors' => $errTotal, 'msg' => "Đã tổng hợp $n nhân viên" . ($errTotal ? ", còn $errTotal ngày lỗi chưa xử lý" : ''));
+    return array('success' => true, 'count' => $n, 'errors' => $errTotal, 'msg' => "Đã tổng hợp $n nhân viên" . ($errTotal ? ", có $errTotal ngày lỗi quẹt thẻ đã xếp vào nghỉ KL" : ''));
 }
 
 /** Khóa / mở khóa kỳ công */

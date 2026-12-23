@@ -105,17 +105,18 @@ foreach ($rows as $it) {
     $ws->setCellValue("D$row", $it['departmentname']);
     $ws->setCellValue("E$row", $it['position']);
 
+    $errAsKL = 0; // so ngay ERR (thieu IN/OUT...) chuyen thanh KL
     for ($d = 1; $d <= $days; $d++) {
         $c = rpt_col($gridStart + $d - 1);
         $dow = (int)date('w', strtotime(sprintf('%04d-%02d-%02d', $year, $month, $d)));
         $g = isset($grid[$uid][$d]) ? $grid[$uid][$d] : null;
         $sym = $g ? (string)$g['sym'] : '';
+        // Ngay loi quet the (ERR: khong co IN/OUT) -> xep vao nghi khong luong KL
+        if ($sym === 'ERR') { $sym = 'KL'; $errAsKL++; }
         if ($sym !== '') $ws->setCellValueExplicit("$c$row", $sym, PHPExcel_Cell_DataType::TYPE_STRING);
         if ($sym === 'X') $dayTot[$d] += 1; elseif ($sym === 'X/2') $dayTot[$d] += 0.5;
 
-        if ($g && ($sym === 'ERR' || ($g['err'] !== null && $g['err'] !== ''))) {
-            $specialCells[] = array("$c$row", 'FFD6D6', 'C00000', true);
-        } elseif (isset($holidays[$d])) {
+        if (isset($holidays[$d])) {
             $specialCells[] = array("$c$row", 'FFF2CC', '7F6000', false);
         } elseif ($dow == 0 || $dow == 6) {
             $specialCells[] = array("$c$row", 'F2F2F2', '595959', false);
@@ -131,7 +132,7 @@ foreach ($rows as $it) {
         (float)$it['paid_leave_days'],
         (float)$it['women_leave_hours'] / TS_FULL_DAY_HOURS,
         (float)$it['holiday_days'],
-        (float)$it['unpaid_leave_days'],
+        (float)$it['unpaid_leave_days'] + $errAsKL,
         (float)$it['total_payable_days']
     );
     foreach ($vals as $i => $v) {
@@ -184,7 +185,7 @@ $ws->freezePane('F' . $r0);
 // Chú giải gọn trong khung nhạt
 $lg = $row + 2;
 $ws->mergeCells("A{$lg}:{$lastCol}{$lg}");
-$ws->setCellValue("A{$lg}", 'Chú giải ký hiệu:  X = Đủ công  |  X/2 = Nửa công  |  P = Phép năm  |  PN = Phép phụ nữ  |  L = Nghỉ lễ  |  KL = Nghỉ không lương/Vắng  |  CT = Công tác  |  NP = Nghỉ hưởng lương khác  |  W = Nghỉ tuần  |  ERR = Lỗi quẹt thẻ (ô đỏ)  |  Ô vàng = Lễ  |  Ô xám = Cuối tuần.');
+$ws->setCellValue("A{$lg}", 'Chú giải ký hiệu:  X = Đủ công  |  X/2 = Nửa công  |  P = Phép năm  |  PN = Phép phụ nữ  |  L = Nghỉ lễ  |  KL = Nghỉ không lương/Vắng  |  CT = Công tác  |  NP = Nghỉ hưởng lương khác  |  W = Nghỉ tuần  |  Ô vàng = Lễ  |  Ô xám = Cuối tuần.');
 $ws->getStyle("A{$lg}")->getFont()->setItalic(true)->setSize(9)->getColor()->setRGB('404040');
 $ws->getStyle("A{$lg}:{$lastCol}{$lg}")->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setRGB('F5F7FA');
 rpt_style_border($ws, "A{$lg}:{$lastCol}{$lg}", 'D9E1F2');

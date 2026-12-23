@@ -4,7 +4,7 @@
  *
  * Dich vu xu ly nghiep vu cham cong:
  *  - Ket noi SQL Server may cham cong (ZK / BioTime - DB HRM) qua sqlsrv / PDO_SQLSRV / PHP ODBC
- *  - Keo du lieu tho (dbo.CHECKINOUT + dbo.USERINFO) va ghi vao MySQL HRMS (tbltimerecorderlog)
+ *  - Keo du lieu tho (dbo.acc_monitor_log: pin -> employeecardid, time -> atdatetime) va ghi vao MySQL HRMS (tbltimerecorderlog)
  *  - Xu ly tong hop cong (PreprocessData.php): tao ngay cong, ghep In/Out, tinh ca/OT/tre/som/phep
  *
  * Tuong thich PHP 5.5 -> PHP 8.3
@@ -327,7 +327,7 @@ class TimeAttendanceService
     }
 
     /**
-     * Keo du lieu tho tu bang dbo.CHECKINOUT (join dbo.USERINFO) tren SQL Server theo khoang ngay
+     * Keo du lieu tho tu bang dbo.acc_monitor_log (pin = ma NV/cardId, time = thoi diem quet) tren SQL Server theo khoang ngay
      *
      * @param string $fromDate YYYY-MM-DD
      * @param string|null $toDate YYYY-MM-DD
@@ -367,45 +367,36 @@ class TimeAttendanceService
             );
         }
 
-        $sqlWithJoin = "SELECT " .
-            "c.USERID, " .
-            "u.Badgenumber, " .
-            "CONVERT(varchar(19), c.CHECKTIME, 120) AS CHECKTIME_STR, " .
-            "c.CHECKTYPE, " .
-            "c.SENSORID, " .
-            "c.LOGID " .
-            "FROM dbo.CHECKINOUT c " .
-            "LEFT JOIN dbo.USERINFO u ON c.USERID = u.USERID " .
-            "WHERE c.CHECKTIME >= '" . $fromDate . " 00:00:00' " .
-            "AND c.CHECKTIME < '" . $nextDay . " 00:00:00' " .
-            "ORDER BY c.CHECKTIME ASC";
+        // Log tho may cham cong ZKAccess: bang dbo.acc_monitor_log
+        //  - pin  : ma nhan vien (cardId) -> map voi tblusers.employeecardid
+        //  - time : thoi diem quet the
+        // Bo qua cac dong su kien he thong khong co pin (vd: event_type=100000)
+        $sql = "SELECT " .
+            "l.id, " .
+            "LTRIM(RTRIM(CAST(l.pin AS varchar(50)))) AS PIN, " .
+            "CONVERT(varchar(19), l.[time], 120) AS CHECKTIME_STR, " .
+            "l.device_id, " .
+            "l.device_name, " .
+            "l.event_type, " .
+            "l.state, " .
+            "l.verified " .
+            "FROM dbo.acc_monitor_log l " .
+            "WHERE l.[time] >= '" . $fromDate . " 00:00:00' " .
+            "AND l.[time] < '" . $nextDay . " 00:00:00' " .
+            "AND l.pin IS NOT NULL " .
+            "AND LTRIM(RTRIM(CAST(l.pin AS varchar(50)))) <> '' " .
+            "ORDER BY l.[time] ASC";
 
-        $qRes = self::querySqlServer($connInfo, $sqlWithJoin);
-
-        // Fallback neu DB khong co bang USERINFO -> doc truc tiep CHECKINOUT
-        if (!$qRes['success']) {
-            $sqlFallback = "SELECT " .
-                "c.USERID, " .
-                "CAST(c.USERID AS varchar(50)) AS Badgenumber, " .
-                "CONVERT(varchar(19), c.CHECKTIME, 120) AS CHECKTIME_STR, " .
-                "c.CHECKTYPE, " .
-                "c.SENSORID, " .
-                "c.LOGID " .
-                "FROM dbo.CHECKINOUT c " .
-                "WHERE c.CHECKTIME >= '" . $fromDate . " 00:00:00' " .
-                "AND c.CHECKTIME < '" . $nextDay . " 00:00:00' " .
-                "ORDER BY c.CHECKTIME ASC";
-            $qRes = self::querySqlServer($connInfo, $sqlFallback);
-        }
+        $qRes = self::querySqlServer($connInfo, $sql);
 
         $driverUsed = $connInfo['driver'];
         self::closeSqlServer($connInfo);
 
         if (!$qRes['success']) {
-            self::writeLog('ERROR query dbo.CHECKINOUT [' . $fromDate . ' -> ' . $toDate . ']: ' . $qRes['error']);
+            self::writeLog('ERROR query dbo.acc_monitor_log [' . $fromDate . ' -> ' . $toDate . ']: ' . $qRes['error']);
             return array(
                 'success' => false,
-                'message' => 'Loi doc du lieu bang dbo.CHECKINOUT: ' . $qRes['error'],
+                'message' => 'Loi doc du lieu bang dbo.acc_monitor_log: ' . $qRes['error'],
                 'driver'  => $driverUsed,
                 'rows'    => array(),
             );
@@ -413,9 +404,7 @@ class TimeAttendanceService
 
         $rows = array();
         foreach ($qRes['rows'] as $r) {
-            $badge = isset($r['Badgenumber']) ? trim((string)$r['Badgenumber']) : '';
-            $sqlUid = isset($r['USERID']) ? trim((string)$r['USERID']) : '';
-            $cardId = ($badge !== '') ? $badge : $sqlUid;
+            $cardId = isset($r['PIN']) ? trim((string)$r['PIN']) : '';
 
             $atDateTime = self::formatSqlDateTime(isset($r['CHECKTIME_STR']) ? $r['CHECKTIME_STR'] : '');
             if ($cardId === '' || strlen($atDateTime) < 10) {
@@ -425,13 +414,13 @@ class TimeAttendanceService
             $onDate = substr($atDateTime, 0, 10);
             $rows[] = array(
                 'employeecardid' => $cardId,
-                'sql_userid'     => $sqlUid,
+                'sql_userid'     => $cardId,
                 'ondate'         => $onDate,
                 'atdatetime'     => $atDateTime,
                 'direction'      => 1,
-                'checktype'      => isset($r['CHECKTYPE']) ? trim((string)$r['CHECKTYPE']) : '',
-                'sensorid'       => isset($r['SENSORID']) ? trim((string)$r['SENSORID']) : '',
-                'logid'          => isset($r['LOGID']) ? trim((string)$r['LOGID']) : '',
+                'checktype'      => isset($r['event_type']) ? trim((string)$r['event_type']) : '',
+                'sensorid'       => isset($r['device_id']) ? trim((string)$r['device_id']) : '',
+                'logid'          => isset($r['id']) ? trim((string)$r['id']) : '',
             );
         }
 
@@ -445,7 +434,7 @@ class TimeAttendanceService
 
     /**
      * Keo du lieu tho tu SQL Server va ghi vao bang tbltimerecorderlog trong MySQL HRMS
-     * Tu dong map Badgenumber -> tblusers.employeecardid -> userid va chong insert trung
+     * Tu dong map acc_monitor_log.pin -> tblusers.employeecardid -> userid va chong insert trung
      *
      * @param string $fromDate YYYY-MM-DD
      * @param string|null $toDate YYYY-MM-DD
